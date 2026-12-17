@@ -1,6 +1,6 @@
 // scripts/test-images.mjs
 //
-// Regression test for optimized icons (64x64, 1x/2x/3x WebP + SVG),
+// Regression test for optimized icons (64x64, 1x/2x/3x AVIF/WebP + SVG),
 // Google Cloud logo size, and responsive LCP hero images across ES/EN routes.
 //
 // Runs against the built site, so run `pnpm build` first.
@@ -121,7 +121,7 @@ try {
           renderedHeight: Math.round(rect.height),
           renderedLeft: Math.round(rect.left),
           inAnimate: Boolean(img.closest(".animate")),
-          isIcon: img.getAttribute("width") === "64" && img.getAttribute("height") === "64",
+          isIcon: img.hasAttribute("data-icon-image"),
         };
       })
     );
@@ -129,10 +129,12 @@ try {
 
   console.log("Listings & icons");
 
-  for (const route of ["/", "/blog/", "/projects/", "/work/", "/en/work/"]) {
+  for (const route of ["/", "/blog/", "/projects/", "/work/", "/en/", "/en/blog/", "/en/projects/", "/en/work/"]) {
     await step(`${route} — all images sized, loaded, HiDPI raster icons (1x/2x/3x), lightweight`, async () => {
       const imgs = await inspectImages(route);
       assert.ok(imgs.length > 0, `expected images on ${route}`);
+      const icons = imgs.filter(i => i.isIcon);
+      assert.ok(icons.length > 0, `expected icon images on ${route}`);
       for (const img of imgs) {
         assert.ok(img.widthAttr && img.heightAttr, `missing width/height on ${img.src}`);
         assert.ok(img.complete && img.naturalWidth > 0, `failed to load ${img.src}`);
@@ -144,6 +146,7 @@ try {
           assert.ok(img.renderedLeft <= 40, `icon shifted right (${img.renderedLeft}px) on ${img.src}`);
           if (img.src.endsWith(".svg")) {
             assert.equal(img.srcset, "", `SVG icon should not have srcset: ${img.src}`);
+            assert.equal(img.avifSrcset, "", `SVG icon should not have AVIF srcset: ${img.src}`);
           } else {
             for (const set of [img.srcset, img.avifSrcset]) {
               assert.match(set, /1x/, `raster icon missing 1x: ${img.src}`);

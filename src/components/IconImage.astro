@@ -20,6 +20,7 @@ const { src, alt, class: className, loading = "lazy" } = Astro.props;
     height={64}
     loading={loading}
     decoding="async"
+    data-icon-image
     class={className}
   />
 ) : (
@@ -34,6 +35,7 @@ const { src, alt, class: className, loading = "lazy" } = Astro.props;
     quality={65}
     loading={loading}
     decoding="async"
+    data-icon-image
     pictureAttributes={{ class: `block ${className ?? ""}`.trim() }}
     class="size-full rounded object-cover"
   />
