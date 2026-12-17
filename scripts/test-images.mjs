@@ -153,9 +153,9 @@ try {
               assert.match(set, /2x/, `raster icon missing 2x: ${img.src}`);
               assert.match(set, /3x/, `raster icon missing 3x: ${img.src}`);
             }
-            const bytes = getImageBytes(img.currentSrc);
-            assert.ok(bytes > 0 && bytes <= 30 * 1024, `icon ${img.currentSrc} too large: ${bytes} bytes`);
           }
+          const bytes = getImageBytes(img.currentSrc);
+          assert.ok(bytes > 0 && bytes <= 30 * 1024, `icon ${img.currentSrc} too large: ${bytes} bytes`);
         }
       }
     });
