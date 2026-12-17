@@ -1,22 +1,30 @@
 ---
+import type { ImageMetadata } from "astro";
 import type { CollectionEntry } from "astro:content";
+import IconImage from "@components/IconImage.astro";
 
 type Props = {
   entry: CollectionEntry<"blog-es" | "blog-en" | "projects-es" | "projects-en" | "work-es" | "work-en">;
   href: string;
-  icon?: string;
+  icon?: ImageMetadata;
   iconClass?: string;
+  iconLoading?: "lazy" | "eager";
   tag?: string;
 };
 
-const { entry, href, icon, iconClass, tag } = Astro.props;
+const { entry, href, icon, iconClass, iconLoading = "lazy", tag } = Astro.props;
 const title = "company" in entry.data ? entry.data.company : entry.data.title;
 const description = "company" in entry.data ? entry.data.role : entry.data.description;
 ---
 
 <a href={href} class="relative group flex flex-nowrap gap-4 py-3 px-4 pr-10 rounded-lg border border-black/15 dark:border-white/20 hover:bg-black/5 dark:hover:bg-white/5 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
   {icon && (
-    <img src={icon} alt={`${title} logo`} width="64" height="64" class={`size-16 rounded object-cover shrink-0 self-center${iconClass ? ` ${iconClass}` : ""}`} />
+    <IconImage
+      src={icon}
+      alt={`${title} logo`}
+      loading={iconLoading}
+      class={`size-16 rounded object-cover shrink-0 self-center${iconClass ? ` ${iconClass}` : ""}`}
+    />
   )}
   <div class="flex flex-col flex-1 min-w-0 justify-center">
     <div class="font-semibold truncate">

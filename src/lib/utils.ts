@@ -1,3 +1,4 @@
+import type { ImageMetadata } from "astro";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -36,7 +37,7 @@ export function idToSlug(id: string): string {
   return id.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
 }
 
-export function getIconMap(globResult: Record<string, { default: { src: string } }>): Record<string, string> {
+export function getIconMap(globResult: Record<string, { default: ImageMetadata }>): Record<string, ImageMetadata> {
   return Object.fromEntries(
     Object.entries(globResult).map(([p, mod]) => {
       const filename = p.split("/").at(-1)!;
@@ -45,7 +46,7 @@ export function getIconMap(globResult: Record<string, { default: { src: string }
       const key = filename.startsWith("icon.")
         ? p.split("/").at(-2)!
         : filename.replace(/\.[^.]+$/, "");
-      return [key, mod.default.src];
+      return [key, mod.default];
     })
   );
 }

@@ -1,0 +1,37 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+type Props = {
+  src: ImageMetadata;
+  alt: string;
+  class?: string;
+  loading?: "lazy" | "eager";
+};
+
+const { src, alt, class: className, loading = "lazy" } = Astro.props;
+---
+
+{src.format === "svg" ? (
+  <img
+    src={src.src}
+    alt={alt}
+    width={64}
+    height={64}
+    loading={loading}
+    decoding="async"
+    class={className}
+  />
+) : (
+  <Image
+    src={src}
+    alt={alt}
+    width={64}
+    height={64}
+    densities={[1, 2, 3]}
+    quality={85}
+    loading={loading}
+    decoding="async"
+    class={className}
+  />
+)}
