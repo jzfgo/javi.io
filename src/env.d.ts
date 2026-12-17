@@ -8,7 +8,6 @@ interface ImportMetaEnv {
 
 interface Window {
   themeInitialized?: boolean;
-  gtmInitialized?: boolean;
   gaInitialized?: boolean;
   cookieBannerInitialized?: boolean;
   dataLayer?: unknown[];

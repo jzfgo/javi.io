@@ -2,6 +2,7 @@
 import Head from "@components/Head.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
+import CookieBanner from "@components/CookieBanner.astro";
 import { AUTHOR } from "@consts";
 
 type Props = {
@@ -21,16 +22,11 @@ const pageTitle = title.startsWith(AUTHOR.NAME) ? title : `${title} | ${AUTHOR.N
     <Head title={pageTitle} description={description} image={image} alternateUrls={alternateUrls} />
   </head>
   <body>
-    <!-- Google Tag Manager (noscript) -->
-    <noscript>
-      <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N7RN8K79"
-        height="0" width="0" style="display:none;visibility:hidden"></iframe>
-    </noscript>
-    <!-- End Google Tag Manager (noscript) -->
     <Header />
     <main>
       <slot />
     </main>
     <Footer />
+    <CookieBanner />
   </body>
 </html>
