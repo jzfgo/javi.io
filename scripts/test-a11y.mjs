@@ -87,6 +87,7 @@ await step("all non-redirect pages have one leading <h1> and no skipped heading 
   assert.ok(pages.length > 0, "expected at least one non-redirect HTML file in dist/");
   for (const { path, html } of pages) {
     const stripped = html
+      .replace(/<!--[\s\S]*?-->/g, "")
       .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
       .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
       .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, "")
@@ -115,7 +116,7 @@ await step("all Shiki code block tokens meet WCAG AA contrast (>= 4.5:1)", async
     for (const blockMatch of html.matchAll(/<pre[^>]*class="astro-code[^"]*"[^>]*style="[^"]*background-color:\s*(#[0-9a-f]{6})[^"]*"[^>]*>([\s\S]*?)<\/pre>/gi)) {
       codeBlockCount++;
       const bg = blockMatch[1].toLowerCase();
-      for (const tokenMatch of blockMatch[2].matchAll(/style="[^"]*\bcolor:\s*(#[0-9a-f]{6})/gi)) {
+      for (const tokenMatch of blockMatch[2].matchAll(/style="[^"]*?(?<![\w-])color:\s*(#[0-9a-f]{6})/gi)) {
         tokenCount++;
         const fg = tokenMatch[1].toLowerCase();
         const key = `${fg} on ${bg}`;
