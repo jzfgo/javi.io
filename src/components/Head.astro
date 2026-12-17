@@ -82,16 +82,22 @@ const rssHref = new URL(`${locale === "en" ? "/en" : ""}/rss.xml`, Astro.site ??
 
 <script>
   import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
-  document.addEventListener("astro:before-swap", (e) =>
+  import { getStoredConsent } from "@lib/analytics";
+  document.addEventListener("astro:before-swap", (e) => {
+    const swapEvent = e as TransitionBeforeSwapEvent;
+    const consent = getStoredConsent() ?? document.documentElement.dataset.cookieConsent;
+    if (consent) {
+      swapEvent.newDocument.documentElement.dataset.cookieConsent = consent;
+    }
     [
-      ...(e as TransitionBeforeSwapEvent).newDocument.head.querySelectorAll(
+      ...swapEvent.newDocument.head.querySelectorAll(
         "link[as=\"font\"]"
       ),
-    ].forEach((link) => link.remove())
-  );
+    ].forEach((link) => link.remove());
+  });
 </script>
 
-<!-- Minimal inline script: applies theme immediately to prevent FOUC -->
+<!-- Minimal inline script: applies theme and cookie consent state before first paint -->
 <script is:inline>
   (function () {
     function toggleTheme(dark) {
@@ -112,6 +118,14 @@ const rssHref = new URL(`${locale === "en" ? "/en" : ""}/rss.xml`, Astro.site ??
     } catch (_) {
       // localStorage may be blocked by privacy settings
       toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
+    }
+
+    try {
+      const consent = localStorage.getItem("cookie-consent");
+      document.documentElement.dataset.cookieConsent =
+        consent === "accepted" || consent === "rejected" ? consent : "pending";
+    } catch (_) {
+      document.documentElement.dataset.cookieConsent = "pending";
     }
   })();
 </script>
@@ -208,25 +222,3 @@ const rssHref = new URL(`${locale === "en" ? "/en" : ""}/rss.xml`, Astro.site ??
   // Re-run on every page load (initial + client-side navigation)
   document.addEventListener("astro:page-load", init);
 </script>
-
-<!-- Google Tag Manager -->
-<script is:inline>
-if (!window.gtmInitialized) {
-  window.gtmInitialized = true;
-  (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":
-  new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src=
-  "https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,"script","dataLayer","GTM-N7RN8K79");
-  let initialLoad = true;
-  document.addEventListener("astro:page-load", () => {
-    if (initialLoad) {
-      initialLoad = false;
-      return;
-    }
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: "page_view", page_path: window.location.pathname, page_title: document.title });
-  });
-}
-</script>
-<!-- End Google Tag Manager -->

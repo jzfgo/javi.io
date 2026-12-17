@@ -27,7 +27,7 @@ pnpm lint             # ESLint
 pnpm lint:fix         # ESLint with auto-fix
 pnpm astro check      # TypeScript / Astro type-checking only (faster than full build)
 pnpm generate:cv      # generate CV PDF + DOCX from src/cv/
-pnpm test:e2e         # Playwright check of the ?type= filters + language switch (needs pnpm build)
+pnpm test:e2e         # Playwright checks for ?type= filters, language switch, cookie banner & GA4 (needs pnpm build)
 pnpm deploy           # push dist/ to GitHub Pages (run pnpm build first)
 ```
 
@@ -99,7 +99,7 @@ Before pushing any change:
 
 - [ ] `pnpm lint` passes
 - [ ] `pnpm build` passes (includes `astro check`)
-- [ ] If filter tabs, `Header.astro` or `/work`·`/projects` pages changed: `pnpm test:e2e` passes (`PW_CHANNEL=chrome` locally if Playwright's Chromium isn't installed)
+- [ ] If filter tabs, `Header.astro`, `/work`·`/projects`, `CookieBanner.astro`, `Footer.astro`, `Head.astro`, or `src/lib/analytics.ts` changed: `pnpm test:e2e` passes (`PW_CHANNEL=chrome` locally if Playwright's Chromium isn't installed)
 - [ ] If `src/cv/` changed: `pnpm generate:cv` run and output committed
 - [ ] Only intentional files changed (no `pnpm-lock.yaml` platform churn)
 
@@ -125,11 +125,12 @@ src/
   content/          # Content collections (blog, work, projects, education)
   cv/               # CV data (sections.ts) and page
   layouts/          # PageLayout.astro
+  lib/              # Client-side utilities (analytics.ts)
   pages/            # ES pages (default locale) + en/ subfolder for EN
   styles/           # global.css (Tailwind entry point)
   consts.ts         # Site metadata, section metadata, author bio, socials
   content.config.ts # Collection schemas (Zod)
   types.ts          # Shared TypeScript types
-scripts/            # CV generation scripts (Playwright PDF, docx)
+scripts/            # CV generation (Playwright PDF, docx) and Playwright E2E test scripts
 public/             # Static assets, CNAME, cv/ output
 ```

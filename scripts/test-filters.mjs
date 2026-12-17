@@ -21,7 +21,7 @@ if (!existsSync("dist/index.html")) {
   process.exit(1);
 }
 
-const server = spawn("pnpm", ["exec", "astro", "preview", "--port", String(PORT)], {
+const server = spawn("pnpm", ["exec", "astro", "preview", "--port", String(PORT), "--ignore-lock"], {
   stdio: ["ignore", "pipe", "inherit"],
   detached: true,
 });
@@ -53,7 +53,10 @@ async function step(name, fn) {
 let browser;
 try {
   await waitForServer();
-  browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
+  browser = await chromium.launch({
+    channel: process.env.PW_CHANNEL || undefined,
+    executablePath: process.env.PW_EXECUTABLE_PATH || undefined,
+  });
   const page = await browser.newPage();
 
   /** State of the filter UI as a user sees it. */

@@ -1,5 +1,7 @@
 import type { Metadata, Site, Socials } from "@types";
 
+export const GA_MEASUREMENT_ID = "G-XC1PL1R71D";
+
 export const SITE: Site = {
   NAME: "Hic sunt dracones",
   EMAIL: "javierzapata82@gmail.com",

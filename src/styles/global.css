@@ -76,3 +76,14 @@ html #back-to-top {
 html.scrolled #back-to-top {
   @apply opacity-100 pointer-events-auto;
 }
+
+#cookie-banner,
+html:not([data-cookie-consent]) #cookie-settings-button,
+html:not([data-cookie-consent]) [data-cookie-settings-separator] {
+  display: none;
+}
+
+html[data-cookie-consent="pending"] #cookie-banner,
+#cookie-banner[data-open="true"] {
+  display: block;
+}
