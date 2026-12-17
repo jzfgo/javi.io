@@ -199,6 +199,22 @@ try {
       assert.equal(afterEsc.visible, false);
       assert.equal(afterEsc.stored, "rejected");
       assert.equal(afterEsc.activeId, "cookie-settings-button");
+
+      await page.click("#cookie-settings-button");
+      await page.click("#cookie-accept-button");
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.id),
+        "cookie-settings-button",
+        "accepting from reopened banner must restore focus to footer trigger",
+      );
+
+      await page.click("#cookie-settings-button");
+      await page.click("#cookie-reject-button");
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.id),
+        "cookie-settings-button",
+        "rejecting from reopened banner must restore focus to footer trigger",
+      );
     } finally {
       await context.close();
     }
@@ -283,6 +299,45 @@ try {
       await page.click("#cookie-reject-button");
       assert.equal(await page.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), false);
       assert.deepEqual(errors, [], `unexpected page errors: ${errors.join("; ")}`);
+    } finally {
+      await context.close();
+    }
+  });
+
+  await step("accepting still tracks page_views when localStorage.setItem throws QuotaExceededError", async () => {
+    const { context, page, requests } = await createContext();
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => { throw new DOMException("quota exceeded", "QuotaExceededError"); };
+    });
+    try {
+      await page.goto(`${BASE}/`);
+      await page.click("#cookie-accept-button");
+      assert.deepEqual(requests, [`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`]);
+      const views = await getPageViews(page);
+      assert.equal(views.length, 1, "initial page_view must still fire when setItem throws");
+      assert.equal(views[0].page_path, "/");
+
+      await navigateBy(page, () => page.click("header a[href=\"/blog/\"]"));
+      const viewsAfterNav = await getPageViews(page);
+      assert.equal(viewsAfterNav.length, 2, "subsequent SPA page_view must still fire when setItem throws");
+    } finally {
+      await context.close();
+    }
+  });
+
+  await step("no-JS hides both cookie banner and footer Cookies button", async () => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      const page = await context.newPage();
+      await page.goto(`${BASE}/`);
+      const vis = await page.evaluate(() => ({
+        banner: document.querySelector("#cookie-banner")?.checkVisibility(),
+        footerBtn: document.querySelector("#cookie-settings-button")?.checkVisibility(),
+        footerSep: document.querySelector("[data-cookie-settings-separator]")?.checkVisibility(),
+      }));
+      assert.equal(vis.banner, false);
+      assert.equal(vis.footerBtn, false, "footer Cookies button must be hidden when JS is disabled");
+      assert.equal(vis.footerSep, false, "footer separator before Cookies must be hidden when JS is disabled");
     } finally {
       await context.close();
     }

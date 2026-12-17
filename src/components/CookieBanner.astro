@@ -83,16 +83,24 @@ const copy = locale === "es"
       if (!target) return;
 
       if (target.closest("#cookie-accept-button")) {
+        const wasReopened = document.getElementById("cookie-banner")?.dataset.open === "true";
         setStoredConsent("accepted");
         closeBanner();
+        if (wasReopened) {
+          document.getElementById("cookie-settings-button")?.focus();
+        }
         loadGa4(GA_MEASUREMENT_ID);
         trackPageView(GA_MEASUREMENT_ID);
         return;
       }
 
       if (target.closest("#cookie-reject-button")) {
+        const wasReopened = document.getElementById("cookie-banner")?.dataset.open === "true";
         setStoredConsent("rejected");
         closeBanner();
+        if (wasReopened) {
+          document.getElementById("cookie-settings-button")?.focus();
+        }
         disableGa4(GA_MEASUREMENT_ID);
         return;
       }

@@ -77,7 +77,9 @@ html.scrolled #back-to-top {
   @apply opacity-100 pointer-events-auto;
 }
 
-#cookie-banner {
+#cookie-banner,
+html:not([data-cookie-consent]) #cookie-settings-button,
+html:not([data-cookie-consent]) [data-cookie-settings-separator] {
   display: none;
 }
 

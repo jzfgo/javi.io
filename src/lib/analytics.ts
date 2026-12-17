@@ -6,21 +6,28 @@ function isConsentChoice(value: string | null | undefined): value is ConsentChoi
   return value === "accepted" || value === "rejected";
 }
 
+let storageWriteFailed = false;
+
 export function getStoredConsent(): ConsentChoice | null {
-  try {
-    const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
-    return isConsentChoice(stored) ? stored : null;
-  } catch {
-    const fallback = document.documentElement.dataset.cookieConsent;
-    return isConsentChoice(fallback) ? fallback : null;
+  if (!storageWriteFailed) {
+    try {
+      const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
+      if (isConsentChoice(stored)) return stored;
+    } catch {
+      // Fall back to document dataset
+    }
   }
+  const fallback = document.documentElement.dataset.cookieConsent;
+  return isConsentChoice(fallback) ? fallback : null;
 }
 
 export function setStoredConsent(choice: ConsentChoice): void {
   try {
     localStorage.setItem(CONSENT_STORAGE_KEY, choice);
+    storageWriteFailed = false;
   } catch {
-    // localStorage may be blocked in strict privacy modes
+    // localStorage may be blocked or full in strict privacy modes
+    storageWriteFailed = true;
   }
   document.documentElement.dataset.cookieConsent = choice;
 }
