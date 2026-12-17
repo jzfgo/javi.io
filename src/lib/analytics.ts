@@ -17,6 +17,8 @@ export function getStoredConsent(): ConsentChoice | null {
       // Fall back to document dataset
     }
   }
+  // Falls back to the <html> attribute when storage is blocked, empty, or failed on write
+  // (QuotaExceededError). "pending" is not a ConsentChoice and maps to null.
   const fallback = document.documentElement.dataset.cookieConsent;
   return isConsentChoice(fallback) ? fallback : null;
 }

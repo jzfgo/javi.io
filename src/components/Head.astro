@@ -82,9 +82,10 @@ const rssHref = new URL(`${locale === "en" ? "/en" : ""}/rss.xml`, Astro.site ??
 
 <script>
   import type { TransitionBeforeSwapEvent } from "astro:transitions/client";
+  import { getStoredConsent } from "@lib/analytics";
   document.addEventListener("astro:before-swap", (e) => {
     const swapEvent = e as TransitionBeforeSwapEvent;
-    const consent = document.documentElement.dataset.cookieConsent;
+    const consent = getStoredConsent() ?? document.documentElement.dataset.cookieConsent;
     if (consent) {
       swapEvent.newDocument.documentElement.dataset.cookieConsent = consent;
     }

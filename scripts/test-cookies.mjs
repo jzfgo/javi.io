@@ -104,13 +104,13 @@ try {
           visible: el ? el.checkVisibility() : false,
           accept: document.querySelector("#cookie-accept-button")?.textContent?.trim(),
           reject: document.querySelector("#cookie-reject-button")?.textContent?.trim(),
-          hasNoscriptGtm: document.body.innerHTML.includes("GTM-N7RN8K79"),
+          hasGtm: document.documentElement.innerHTML.includes("GTM-N7RN8K79"),
         };
       });
       assert.equal(esBanner.visible, true, "ES banner should be visible on first visit");
       assert.equal(esBanner.accept, "Aceptar");
       assert.equal(esBanner.reject, "Rechazar");
-      assert.equal(esBanner.hasNoscriptGtm, false, "GTM noscript should be removed");
+      assert.equal(esBanner.hasGtm, false, "GTM markup should be removed");
       assert.deepEqual(requests, [], `unexpected third-party requests: ${requests.join(", ")}`);
 
       await navigateBy(page, () => page.click("a[data-lang-switch]"));
@@ -165,10 +165,12 @@ try {
         visible: document.querySelector("#cookie-banner")?.checkVisibility(),
         stored: localStorage.getItem("cookie-consent"),
         attr: document.documentElement.dataset.cookieConsent,
+        activeTag: document.activeElement?.tagName,
       }));
       assert.equal(afterReject.visible, false);
       assert.equal(afterReject.stored, "rejected");
       assert.equal(afterReject.attr, "rejected");
+      assert.equal(afterReject.activeTag, "MAIN", "first-visit reject must move focus to <main>");
 
       await page.reload();
       assert.equal(await page.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), false);
@@ -228,6 +230,7 @@ try {
 
       assert.equal(await page.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), false);
       assert.equal(await page.evaluate(() => localStorage.getItem("cookie-consent")), "accepted");
+      assert.equal(await page.evaluate(() => document.activeElement?.tagName), "MAIN", "first-visit accept must move focus to <main>");
       assert.deepEqual(requests, [`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`]);
 
       let views = await getPageViews(page);
@@ -247,6 +250,14 @@ try {
       views = await getPageViews(page);
       assert.equal(views.length, 3);
       assert.equal(views[2].page_path, "/en/blog/");
+
+      await page.reload();
+      assert.equal(await page.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), false);
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.cookieConsent), "accepted");
+      assert.equal(requests.length, 2, "reloaded page should load gtag.js once");
+      views = await getPageViews(page);
+      assert.equal(views.length, 1, "reloaded page should record one page_view");
+      assert.equal(views[0].page_path, "/en/blog/");
     } finally {
       await context.close();
     }
@@ -280,6 +291,78 @@ try {
       await navigateBy(page, () => page.click("header a[href=\"/blog/\"]"));
       const countAfterNav = (await getPageViews(page)).length;
       assert.equal(countAfterNav, countBeforeNav, "no page_view should fire after consent is revoked");
+    } finally {
+      await context.close();
+    }
+  });
+
+  await step("re-accepting after a reject in the same session resumes tracking without re-injecting gtag.js", async () => {
+    const { context, page, requests } = await createContext();
+    try {
+      await page.goto(`${BASE}/`);
+      await page.click("#cookie-accept-button");
+      assert.equal(requests.length, 1);
+      assert.equal((await getPageViews(page)).length, 1);
+
+      await page.click("#cookie-settings-button");
+      await page.click("#cookie-reject-button");
+      assert.equal(await page.evaluate(id => window[`ga-disable-${id}`], GA_ID), true);
+
+      await page.click("#cookie-settings-button");
+      await page.click("#cookie-accept-button");
+      assert.equal(await page.evaluate(id => window[`ga-disable-${id}`], GA_ID), false, "ga-disable must reset on re-accept");
+      assert.equal(requests.length, 1, "re-accepting must not inject a second gtag.js script");
+      assert.equal((await getPageViews(page)).length, 2, "re-accepting must send a page_view");
+
+      await navigateBy(page, () => page.click("header a[href=\"/blog/\"]"));
+      const views = await getPageViews(page);
+      assert.equal(views.length, 3, "subsequent navigation must resume page_view tracking");
+      assert.equal(views[2].page_path, "/blog/");
+    } finally {
+      await context.close();
+    }
+  });
+
+  await step("cross-tab consent changes sync banner visibility and GA4 state", async () => {
+    const { context, page: pageA } = await createContext();
+    const pageB = await context.newPage();
+    pageB.setDefaultTimeout(5000);
+    try {
+      await pageA.goto(`${BASE}/`);
+      await pageB.goto(`${BASE}/`);
+      assert.equal(await pageA.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), true);
+      assert.equal(await pageB.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), true);
+
+      // Accepting in tab B immediately hides the banner in tab A via the storage event
+      await pageB.click("#cookie-accept-button");
+      await pageA.waitForFunction(() => document.documentElement.dataset.cookieConsent === "accepted");
+      assert.equal(await pageA.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), false);
+
+      // Simulate stale dataset before ClientRouter navigation to verify astro:before-swap re-reads storage
+      await pageA.evaluate(() => {
+        document.documentElement.dataset.cookieConsent = "pending";
+      });
+      await navigateBy(pageA, () => pageA.click("header a[href=\"/blog/\"]"));
+      assert.equal(await pageA.evaluate(() => document.documentElement.dataset.cookieConsent), "accepted");
+      assert.equal(await pageA.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), false);
+      assert.equal((await getPageViews(pageA)).length, 1);
+
+      // Rejecting in tab B disables GA4 and stops tracking in tab A
+      await pageA.evaluate(() => {
+        document.cookie = "_ga=GA1.1.555555.6666; path=/";
+      });
+      await pageB.click("#cookie-settings-button");
+      await pageB.click("#cookie-reject-button");
+      await pageA.waitForFunction(id => window[`ga-disable-${id}`] === true, GA_ID);
+      const afterCrossTabReject = await pageA.evaluate(() => ({
+        attr: document.documentElement.dataset.cookieConsent,
+        cookies: document.cookie,
+      }));
+      assert.equal(afterCrossTabReject.attr, "rejected");
+      assert.equal(afterCrossTabReject.cookies.includes("_ga="), false, "cross-tab reject must clear _ga cookies");
+
+      await navigateBy(pageA, () => pageA.click("header a[href=\"/projects/\"]"));
+      assert.equal((await getPageViews(pageA)).length, 1, "no page_view after cross-tab reject");
     } finally {
       await context.close();
     }

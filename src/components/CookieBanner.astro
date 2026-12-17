@@ -16,6 +16,8 @@ const copy = locale === "es"
       reject: "Reject",
       accept: "Accept",
     };
+const btnClass =
+  "min-h-9 px-3 py-1.5 text-xs font-medium rounded-md border border-black/20 dark:border-white/25 text-stone-800 dark:text-stone-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white";
 ---
 
 <aside
@@ -34,14 +36,14 @@ const copy = locale === "es"
           <button
             id="cookie-reject-button"
             type="button"
-            class="min-h-9 px-3 py-1.5 text-xs font-medium rounded-md border border-black/20 dark:border-white/25 text-stone-800 dark:text-stone-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white"
+            class={btnClass}
           >
             {copy.reject}
           </button>
           <button
             id="cookie-accept-button"
             type="button"
-            class="min-h-9 px-3 py-1.5 text-xs font-medium rounded-md border border-black/20 dark:border-white/25 text-stone-800 dark:text-stone-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white"
+            class={btnClass}
           >
             {copy.accept}
           </button>
@@ -54,6 +56,7 @@ const copy = locale === "es"
 <script>
   import { GA_MEASUREMENT_ID } from "@consts";
   import {
+    CONSENT_STORAGE_KEY,
     disableGa4,
     getStoredConsent,
     loadGa4,
@@ -61,10 +64,17 @@ const copy = locale === "es"
     trackPageView,
   } from "@lib/analytics";
 
-  function closeBanner() {
+  function closeBanner(restoreFocus: boolean) {
     const banner = document.getElementById("cookie-banner");
+    const wasReopened = banner?.dataset.open === "true";
     if (banner) {
       delete banner.dataset.open;
+    }
+    if (!restoreFocus) return;
+    if (wasReopened) {
+      document.getElementById("cookie-settings-button")?.focus();
+    } else {
+      document.querySelector("main")?.focus({ preventScroll: true });
     }
   }
 
@@ -72,6 +82,8 @@ const copy = locale === "es"
     if (getStoredConsent() === "accepted") {
       loadGa4(GA_MEASUREMENT_ID);
       trackPageView(GA_MEASUREMENT_ID);
+    } else if (window.gaInitialized) {
+      disableGa4(GA_MEASUREMENT_ID);
     }
   }
 
@@ -79,28 +91,20 @@ const copy = locale === "es"
     window.cookieBannerInitialized = true;
 
     document.addEventListener("click", (event) => {
-      const target = event.target as HTMLElement | null;
-      if (!target) return;
+      if (!(event.target instanceof Element)) return;
+      const target = event.target;
 
       if (target.closest("#cookie-accept-button")) {
-        const wasReopened = document.getElementById("cookie-banner")?.dataset.open === "true";
         setStoredConsent("accepted");
-        closeBanner();
-        if (wasReopened) {
-          document.getElementById("cookie-settings-button")?.focus();
-        }
+        closeBanner(true);
         loadGa4(GA_MEASUREMENT_ID);
         trackPageView(GA_MEASUREMENT_ID);
         return;
       }
 
       if (target.closest("#cookie-reject-button")) {
-        const wasReopened = document.getElementById("cookie-banner")?.dataset.open === "true";
         setStoredConsent("rejected");
-        closeBanner();
-        if (wasReopened) {
-          document.getElementById("cookie-settings-button")?.focus();
-        }
+        closeBanner(true);
         disableGa4(GA_MEASUREMENT_ID);
         return;
       }
@@ -118,8 +122,23 @@ const copy = locale === "es"
       if (event.key !== "Escape") return;
       const banner = document.getElementById("cookie-banner");
       if (banner?.dataset.open === "true") {
-        delete banner.dataset.open;
-        document.getElementById("cookie-settings-button")?.focus();
+        closeBanner(true);
+      }
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key !== CONSENT_STORAGE_KEY && event.key !== null) return;
+      const next = event.newValue === "accepted" || event.newValue === "rejected"
+        ? event.newValue
+        : "pending";
+      document.documentElement.dataset.cookieConsent = next;
+      if (next === "accepted") {
+        closeBanner(false);
+      } else if (next === "rejected") {
+        closeBanner(false);
+        disableGa4(GA_MEASUREMENT_ID);
+      } else if (window.gaInitialized) {
+        disableGa4(GA_MEASUREMENT_ID);
       }
     });
 
