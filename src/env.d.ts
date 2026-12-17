@@ -9,7 +9,11 @@ interface ImportMetaEnv {
 interface Window {
   themeInitialized?: boolean;
   gtmInitialized?: boolean;
-  dataLayer?: Record<string, unknown>[];
+  gaInitialized?: boolean;
+  cookieBannerInitialized?: boolean;
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
   appInitialized?: boolean;
+  [key: `ga-disable-${string}`]: boolean | undefined;
 }
 
