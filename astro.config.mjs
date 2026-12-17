@@ -15,6 +15,25 @@ export default defineConfig({
       filter: (page) => !/\/cv\/?$/.test(page),
     }),
   ],
+  markdown: {
+    shikiConfig: {
+      theme: "github-dark",
+      transformers: [
+        {
+          name: "accessible-comment-contrast",
+          tokens(lines) {
+            for (const line of lines) {
+              for (const token of line) {
+                if (token.color?.toLowerCase() === "#6a737d") {
+                  token.color = "#959da5";
+                }
+              }
+            }
+          },
+        },
+      ],
+    },
+  },
   redirects: {
     "/diez-cosas-que-he-aprendido-tras-tres-anos-yendo-al-gimnasio":
       "/blog/diez-cosas-que-he-aprendido-tras-tres-anos-yendo-al-gimnasio/",

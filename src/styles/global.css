@@ -87,8 +87,3 @@ html[data-cookie-consent="pending"] #cookie-banner,
 #cookie-banner[data-open="true"] {
   display: block;
 }
-
-/* Shiki github-dark comments (#6A737D) fall below WCAG AA (3.05:1 on #24292e) */
-.astro-code.github-dark span[style*="color:#6A737D" i] {
-  color: #959da5 !important;
-}

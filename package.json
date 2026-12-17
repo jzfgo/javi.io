@@ -16,7 +16,7 @@
     "generate:pdf": "node scripts/generate-pdf.mjs",
     "generate:docx": "node scripts/generate-docx.mjs",
     "generate:cv": "pnpm run generate:pdf && pnpm run generate:docx",
-    "test:e2e": "node scripts/test-filters.mjs && node scripts/test-cookies.mjs && node scripts/test-images.mjs"
+    "test:e2e": "node scripts/test-filters.mjs && node scripts/test-cookies.mjs && node scripts/test-images.mjs && node scripts/test-a11y.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
