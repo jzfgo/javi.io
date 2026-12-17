@@ -11,8 +11,34 @@ export default defineConfig({
   site: "https://javi.io",
   integrations: [
     mdx(),
-    sitemap(),
+    sitemap({
+      filter: (page) => !/\/cv\/?$/.test(page),
+    }),
   ],
+  redirects: {
+    "/diez-cosas-que-he-aprendido-tras-tres-anos-yendo-al-gimnasio":
+      "/blog/diez-cosas-que-he-aprendido-tras-tres-anos-yendo-al-gimnasio/",
+    "/my-recap-of-scrimba's-javascriptmas":
+      "/en/blog/my-recap-of-scrimbas-javascriptmas/",
+    "/servicios-de-pago-ofrecidos-gratuitamente-debido-al-coronavirus-covid-19":
+      "/blog/servicios-de-pago-ofrecidos-gratuitamente-debido-al-coronavirus-covid-19/",
+    "/hola-mundo!": "/blog/hola-mundo/",
+    "/authors/javier-zapata": "/",
+    "/es": "/",
+    "/es/projects": "/projects/",
+    "/work/bahiazul": "/work/",
+    "/work/fly-fut": "/work/",
+    "/work/interacso": "/work/",
+    "/work/neolabels": "/work/",
+    "/work/piensa-diferente": "/work/",
+    "/work/sharemusic": "/work/",
+    "/en/work/bahiazul": "/en/work/",
+    "/en/work/fly-fut": "/en/work/",
+    "/en/work/interacso": "/en/work/",
+    "/en/work/neolabels": "/en/work/",
+    "/en/work/piensa-diferente": "/en/work/",
+    "/en/work/sharemusic": "/en/work/",
+  },
   vite: {
     plugins: [tailwindcss()],
     define: {
