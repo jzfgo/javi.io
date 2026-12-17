@@ -46,5 +46,5 @@ Algunas de estas herramientas son: un software de edición de vídeo basado en n
 
 ## Proyectos Clave
 
-- [**Fly-Fut Ligas**](/projects/fly-fut-ligas)
-- [**Fly-Fut Pro**](/projects/fly-fut-pro)
+- [**Fly-Fut Ligas**](/projects/fly-fut-ligas/)
+- [**Fly-Fut Pro**](/projects/fly-fut-pro/)

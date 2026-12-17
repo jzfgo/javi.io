@@ -46,5 +46,5 @@ Some of these tools are: a browser-based video editing software, a fully automat
 
 ## Key Projects
 
-- [**Fly-Fut Ligas**](/en/projects/fly-fut-ligas)
-- [**Fly-Fut Pro**](/en/projects/fly-fut-pro)
+- [**Fly-Fut Ligas**](/en/projects/fly-fut-ligas/)
+- [**Fly-Fut Pro**](/en/projects/fly-fut-pro/)

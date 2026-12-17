@@ -52,14 +52,14 @@ const projectIcons = getIconMap(import.meta.glob("/src/assets/projects/*/icon.*"
           <h5 class="font-semibold text-black dark:text-white">
             Latest posts
           </h5>
-          <Link href="/en/blog">
+          <Link href="/en/blog/">
             See all
           </Link>
         </div>
         <ul class="flex flex-col gap-4">
           {blog.map(post => (
             <li>
-              <ArrowCard entry={post} href={`/en/blog/${idToSlug(post.id)}`} icon={blogIcons[post.data.translationKey ?? idToSlug(post.id)]} />
+              <ArrowCard entry={post} href={`/en/blog/${idToSlug(post.id)}/`} icon={blogIcons[post.data.translationKey ?? idToSlug(post.id)]} />
             </li>
           ))}
         </ul>
@@ -70,14 +70,14 @@ const projectIcons = getIconMap(import.meta.glob("/src/assets/projects/*/icon.*"
           <h5 class="font-semibold text-black dark:text-white">
             Work
           </h5>
-          <Link href="/en/work">
+          <Link href="/en/work/">
             See all
           </Link>
         </div>
         <ul class="flex flex-col gap-4">
           {work.map(entry => (
             <li>
-              <ArrowCard entry={entry} href={`/en/work#${idToSlug(entry.id)}`} icon={workIcons[idToSlug(entry.id)]} />
+              <ArrowCard entry={entry} href={`/en/work/#${idToSlug(entry.id)}`} icon={workIcons[idToSlug(entry.id)]} />
             </li>
           ))}
         </ul>
@@ -88,14 +88,14 @@ const projectIcons = getIconMap(import.meta.glob("/src/assets/projects/*/icon.*"
           <h5 class="font-semibold text-black dark:text-white">
             Projects
           </h5>
-          <Link href="/en/projects">
+          <Link href="/en/projects/">
             See all
           </Link>
         </div>
         <ul class="flex flex-col gap-4">
           {projects.map(project => (
             <li>
-              <ArrowCard entry={project} href={`/en/projects/${idToSlug(project.id)}`} icon={projectIcons[idToSlug(project.id)]} />
+              <ArrowCard entry={project} href={`/en/projects/${idToSlug(project.id)}/`} icon={projectIcons[idToSlug(project.id)]} />
             </li>
           ))}
         </ul>

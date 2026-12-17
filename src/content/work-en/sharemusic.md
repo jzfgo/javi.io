@@ -21,6 +21,6 @@ I transitioned from designer to Creative Director, driving the branding, UX/UI, 
 
 ## Key Projects
 
-- [**Atopechavalote!**](/en/projects/atopechavalote)
+- [**Atopechavalote!**](/en/projects/atopechavalote/)
 - **PlayStation MegaPanic**
 - **Madrid Traffic Festival**

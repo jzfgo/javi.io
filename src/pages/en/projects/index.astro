@@ -33,7 +33,7 @@ const icons = getIconMap(import.meta.glob("/src/assets/projects/*/icon.*", { eag
         {
           projects.map((project) => (
             <li data-filter-show={`all ${project.data.type}`}>
-              <ArrowCard entry={project} href={`/en/projects/${idToSlug(project.id)}`} icon={icons[idToSlug(project.id)]} tag={project.data.type} />
+              <ArrowCard entry={project} href={`/en/projects/${idToSlug(project.id)}/`} icon={icons[idToSlug(project.id)]} tag={project.data.type} />
             </li>
           ))
         }

@@ -37,6 +37,6 @@ For the Digital Kiosk, I chose Svelte, a fast and lightweight library for buildi
 
 ## Key Projects
 
-- [**Website**](/en/projects/bahiazul-website)
-- [**Email Marketing Campaigns**](/en/projects/bahiazul-email-marketing)
-- [**Digital Kiosk**](/en/projects/bahiazul-kiosk)
+- [**Website**](/en/projects/bahiazul-website/)
+- [**Email Marketing Campaigns**](/en/projects/bahiazul-email-marketing/)
+- [**Digital Kiosk**](/en/projects/bahiazul-kiosk/)

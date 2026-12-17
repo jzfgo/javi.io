@@ -29,11 +29,11 @@ if (blogDetailMatch) {
   const slug = blogDetailMatch[1];
   const currentPost = (await getCollection(`blog-${locale}` as "blog-en" | "blog-es"))
     .find(p => idToSlug(p.id) === slug);
-  altPath = `${prefix(otherLocale)}/blog`;
+  altPath = `${prefix(otherLocale)}/blog/`;
   if (currentPost?.data.translationKey) {
     const translation = (await getCollection(`blog-${otherLocale}` as "blog-en" | "blog-es"))
       .find(p => p.data.translationKey === currentPost.data.translationKey);
-    if (translation) altPath = `${prefix(otherLocale)}/blog/${idToSlug(translation.id)}`;
+    if (translation) altPath = `${prefix(otherLocale)}/blog/${idToSlug(translation.id)}/`;
   }
 } else if (projectDetailMatch) {
   const slug = projectDetailMatch[1];
@@ -46,10 +46,11 @@ if (blogDetailMatch) {
           : idToSlug(p.id) === slug)
     : undefined;
   altPath = translation
-    ? `${prefix(otherLocale)}/projects/${idToSlug(translation.id)}`
-    : `${prefix(otherLocale)}/projects`;
+    ? `${prefix(otherLocale)}/projects/${idToSlug(translation.id)}/`
+    : `${prefix(otherLocale)}/projects/`;
 } else {
-  altPath = `${prefix(otherLocale)}${basePath}`;
+  const normalizedBase = basePath.endsWith("/") ? basePath : `${basePath}/`;
+  altPath = `${prefix(otherLocale)}${normalizedBase}`;
 }
 
 const nav = locale === "es"
@@ -64,15 +65,15 @@ const nav = locale === "es"
         <Logo />
       </Link>
       <nav class="flex gap-1 items-center">
-        <Link href={`${prefix(locale)}/blog`}>
+        <Link href={`${prefix(locale)}/blog/`}>
           {nav.blog}
         </Link>
         <span>{`/`}</span>
-        <Link href={`${prefix(locale)}/work`}>
+        <Link href={`${prefix(locale)}/work/`}>
           {nav.work}
         </Link>
         <span>{`/`}</span>
-        <Link href={`${prefix(locale)}/projects`}>
+        <Link href={`${prefix(locale)}/projects/`}>
           {nav.projects}
         </Link>
         <span>{`/`}</span>

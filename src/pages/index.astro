@@ -52,14 +52,14 @@ const projectIcons = getIconMap(import.meta.glob("/src/assets/projects/*/icon.*"
           <h5 class="font-semibold text-black dark:text-white">
             Últimas entradas
           </h5>
-          <Link href="/blog">
+          <Link href="/blog/">
             Ver todas
           </Link>
         </div>
         <ul class="flex flex-col gap-4">
           {blog.map(post => (
             <li>
-              <ArrowCard entry={post} href={`/blog/${idToSlug(post.id)}`} icon={blogIcons[post.data.translationKey ?? idToSlug(post.id)]} />
+              <ArrowCard entry={post} href={`/blog/${idToSlug(post.id)}/`} icon={blogIcons[post.data.translationKey ?? idToSlug(post.id)]} />
             </li>
           ))}
         </ul>
@@ -70,14 +70,14 @@ const projectIcons = getIconMap(import.meta.glob("/src/assets/projects/*/icon.*"
           <h5 class="font-semibold text-black dark:text-white">
             Experiencia
           </h5>
-          <Link href="/work">
+          <Link href="/work/">
             Ver todo
           </Link>
         </div>
         <ul class="flex flex-col gap-4">
           {work.map(entry => (
             <li>
-              <ArrowCard entry={entry} href={`/work#${idToSlug(entry.id)}`} icon={workIcons[idToSlug(entry.id)]} />
+              <ArrowCard entry={entry} href={`/work/#${idToSlug(entry.id)}`} icon={workIcons[idToSlug(entry.id)]} />
             </li>
           ))}
         </ul>
@@ -88,14 +88,14 @@ const projectIcons = getIconMap(import.meta.glob("/src/assets/projects/*/icon.*"
           <h5 class="font-semibold text-black dark:text-white">
             Proyectos
           </h5>
-          <Link href="/projects">
+          <Link href="/projects/">
             Ver todos
           </Link>
         </div>
         <ul class="flex flex-col gap-4">
           {projects.map(project => (
             <li>
-              <ArrowCard entry={project} href={`/projects/${idToSlug(project.id)}`} icon={projectIcons[idToSlug(project.id)]} />
+              <ArrowCard entry={project} href={`/projects/${idToSlug(project.id)}/`} icon={projectIcons[idToSlug(project.id)]} />
             </li>
           ))}
         </ul>

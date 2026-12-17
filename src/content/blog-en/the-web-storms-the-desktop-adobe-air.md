@@ -25,4 +25,4 @@ But wouldn't it be great if — additionally or alternatively — the user could
 
 **AIR makes this possible**, and best of all, developing it would be practically identical to building any website in terms of time, effort, and budget. And for the same price, you don't need to build a separate version for Windows XP, Vista, Mac, Linux, and so on.
 
-In the next instalment we'll look at the Mozilla Foundation's alternative, [**Prism**](/en/blog/the-web-storms-the-desktop-mozilla-prism), and we'll close with [**Silverlight**](/en/blog/the-web-storms-the-desktop-silverlight), Microsoft's entry into the race. **Stay tuned!**
+In the next instalment we'll look at the Mozilla Foundation's alternative, [**Prism**](/en/blog/the-web-storms-the-desktop-mozilla-prism/), and we'll close with [**Silverlight**](/en/blog/the-web-storms-the-desktop-silverlight/), Microsoft's entry into the race. **Stay tuned!**

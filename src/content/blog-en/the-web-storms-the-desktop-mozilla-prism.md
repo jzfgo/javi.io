@@ -7,7 +7,7 @@ translationKey: "web-desktop-mozilla-prism"
 
 The Mozilla Foundation's entry in this particular race to conquer the desktop is called [Prism](http://labs.mozilla.com/2007/10/prism/).
 
-While it shares the same core concept as [Adobe AIR](/en/blog/the-web-storms-the-desktop-adobe-air) — running web applications on the desktop — the way it generates those applications is entirely different.
+While it shares the same core concept as [Adobe AIR](/en/blog/the-web-storms-the-desktop-adobe-air/) — running web applications on the desktop — the way it generates those applications is entirely different.
 
 Previously known as **WebRunner**, the _leitmotif_ of Prism is to give users a tool for **creating desktop applications** from any web application, in an **extremely simple** way.
 
@@ -29,4 +29,4 @@ In short, while Prism is very attractive and above all _useful_ as a user, as a 
 
 It's still in development, but if you want to try it, you can download it from [Mozilla Labs](http://labs.mozilla.com/).
 
-In the next and final instalment we'll look at the third contender, [**Microsoft's Silverlight**](/en/blog/the-web-storms-the-desktop-silverlight).
+In the next and final instalment we'll look at the third contender, [**Microsoft's Silverlight**](/en/blog/the-web-storms-the-desktop-silverlight/).

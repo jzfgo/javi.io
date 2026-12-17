@@ -197,7 +197,7 @@ try {
 
   await step("leaving a filtered page drops ?type= from the language link", async () => {
     await page.goto(`${BASE}/work?type=work`);
-    await navigateBy(() => page.click("header a[href=\"/blog\"]"));
+    await navigateBy(() => page.click("header a[href=\"/blog/\"]"));
     assert.equal((await state()).lang, "/en/blog");
   });
 
@@ -209,7 +209,7 @@ try {
   await step("the language link stays relative", async () => {
     await page.goto(`${BASE}/work?type=certifications`);
     const href = await page.getAttribute("a[data-lang-switch]", "href");
-    assert.match(href, /^\/en\/work\/?\?type=certifications$/);
+    assert.equal(href, "/en/work/?type=certifications");
   });
 } finally {
   await browser?.close();
