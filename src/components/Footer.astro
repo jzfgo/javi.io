@@ -11,7 +11,7 @@ const labels = locale === "es"
   : { light: "Light theme", dark: "Dark theme", system: "System theme" };
 ---
 
-<footer class="animate">
+<footer>
   <Container>
     <div class="relative">
       <div class="absolute right-0 -top-20">
@@ -23,19 +23,19 @@ const labels = locale === "es"
         <div>
           &copy; {year} {`|`} {SITE.NAME}
         </div>
-        <span class="hidden sm:inline text-neutral-300 dark:text-neutral-600">&middot;</span>
+        <span aria-hidden="true" class="hidden sm:inline text-neutral-300 dark:text-neutral-600">&middot;</span>
         <div class="flex items-center gap-3">
           <a
             href={`${prefix(locale)}/credits/`}
-            class="text-sm text-neutral-500 dark:text-neutral-400 hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out"
+            class="text-sm text-neutral-600 dark:text-neutral-400 hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out"
           >
             {locale === "es" ? "Créditos" : "Credits"}
           </a>
-          <span data-cookie-settings-separator class="text-neutral-300 dark:text-neutral-600">&middot;</span>
+          <span aria-hidden="true" data-cookie-settings-separator class="text-neutral-300 dark:text-neutral-600">&middot;</span>
           <button
             id="cookie-settings-button"
             type="button"
-            class="text-sm text-neutral-500 dark:text-neutral-400 hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out cursor-pointer"
+            class="text-sm text-neutral-600 dark:text-neutral-400 hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out cursor-pointer"
           >
             Cookies
           </button>

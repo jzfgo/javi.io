@@ -13,11 +13,11 @@ Anteriormente conocido como **WebRunner** el _leitmotiv_ de Prism es el de prove
 
 Si con AIR, Adobe había abierto las puertas del escritorio a los desarrolladores web, con Prism, Mozilla abre esta misma puerta a cualquiera.
 
-#### ¿Qué sentido tiene esto?
+## ¿Qué sentido tiene esto?
 
 Si no estás familiarizado con servicios web como [GMail](http://mail.google.com/), [Google Calendar](http://www.google.com/calendar), [Facebook](http://es.facebook.com/) o [Meebo](http://www.meebo.com/), no mucho; pero si los utilizas a diario, la cosa cambia. Prism te ahorra el proceso de abrir tu navegador, teclear la dirección web, identificarte y demás para acceder a tu servicio web preferido poniéndolo a un sólo click de distancia (en tu escritorio, dock, menú inicio, donde quieras…), además de otras ventajas como una mejor integración con el sistema operativo (soporte para arrastrar y soltar archivos, por ejemplo) o la posibilidad de aplicar hojas de estilo personalizadas a tu aplicación.
 
-#### ¿Cuáles son sus desventajas?
+## ¿Cuáles son sus desventajas?
 
 Su talón de Aquiles está en que **las aplicaciones resultantes no son tan ricas visualmente** como puede ser una aplicación para AIR ya que, en principio, una aplicación generada con Prism no sería más que una web encerrada en una ventana clásica de aplicación, mientras que con AIR (gracias a Flash principalmente) podría tener una forma e interfaz completamente personalizada. Aunque con un poco de creatividad y CSS se pueden hacer cosas increíbles, el diseño web _clásico_ tiene sus limitaciones.
 

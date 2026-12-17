@@ -12,7 +12,7 @@ I’ve been doing them since day one and I have to say that I’m having a blast
 
 So, if you haven’t joined yet, what are your waiting for? It’s a lot of fun and you could end up winning the big prize! 🤑
 
-### What is Scrimba?
+## What is Scrimba?
 
 In case you didn’t know already, **Scrimba** is a learning platform for developers that teaches coding and other related skills through interactive screencasts, called "scrims" (they’re pretty neat, you can actually pause them at any time, edit and run code directly!). I’ve been using it since 2018 and it has become one of my favourite learning platforms. By the way, they have a lot of [**free courses**](https://scrimba.com/topic/free) if you want to check them out!.
 
@@ -887,7 +887,7 @@ string.addEventListener('keyup', (event) => {
 
 N/A
 
-# Day 24: Test your agility
+## Day 24: Test your agility
 
 **Note:** This challenge involves additional HTML and CSS, so I recommend checking the solutions directly at Scrimba.
 

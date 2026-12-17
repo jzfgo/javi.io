@@ -25,7 +25,7 @@ body {
   @apply font-sans antialiased;
   @apply flex flex-col;
   @apply bg-stone-100 dark:bg-stone-900;
-  @apply text-black/50 dark:text-white/75;
+  @apply text-black/70 dark:text-white/75;
 }
 
 header {
@@ -86,4 +86,9 @@ html:not([data-cookie-consent]) [data-cookie-settings-separator] {
 html[data-cookie-consent="pending"] #cookie-banner,
 #cookie-banner[data-open="true"] {
   display: block;
+}
+
+/* Shiki github-dark comments (#6A737D) fall below WCAG AA (3.05:1 on #24292e) */
+.astro-code.github-dark span[style*="color:#6A737D" i] {
+  color: #959da5 !important;
 }
