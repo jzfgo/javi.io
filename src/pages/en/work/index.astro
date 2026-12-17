@@ -1,8 +1,10 @@
 ---
+import type { ImageMetadata } from "astro";
 import { getCollection, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FilterTabs from "@components/FilterTabs.astro";
+import IconImage from "@components/IconImage.astro";
 import { dateRange, getIconMap, idToSlug, institutionToSlug } from "@lib/utils";
 import { WORK_EN as WORK } from "@consts";
 
@@ -17,13 +19,13 @@ const work = await Promise.all(
   })
 );
 
-const icons = getIconMap(import.meta.glob("/src/assets/work/*/icon.*", { eager: true }) as Record<string, { default: { src: string } }>);
+const icons = getIconMap(import.meta.glob<{ default: ImageMetadata }>("/src/assets/work/*/icon.*", { eager: true }));
 
 const education = (await getCollection("education"))
   .filter(e => e.data.include?.web !== false)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const educationIcons = getIconMap(import.meta.glob("/src/assets/education/*.{svg,png,webp}", { eager: true }) as Record<string, { default: { src: string } }>);
+const educationIcons = getIconMap(import.meta.glob<{ default: ImageMetadata }>("/src/assets/education/*.{svg,png,webp}", { eager: true }));
 
 const cvHash = import.meta.env.PUBLIC_CV_HASH ?? "latest";
 const cvUpdated = import.meta.env.PUBLIC_CV_UPDATED ?? "";
@@ -86,12 +88,17 @@ const updatedLabel = cvUpdated
       <div id="work-content" role="tabpanel" aria-labelledby="tab-work" class="animate" data-filter-show="all work">
         <ul class="flex flex-col space-y-4">
           {
-            work.map(entry => {
+            work.map((entry, index) => {
               const { Content } = entry;
               return (
                 <li id={idToSlug(entry.id)} class="flex gap-4">
                   {icons[idToSlug(entry.id)] && (
-                    <img src={icons[idToSlug(entry.id)]} alt="" class="size-16 rounded object-cover shrink-0 mt-1" />
+                    <IconImage
+                      src={icons[idToSlug(entry.id)]}
+                      alt=""
+                      loading={index < 3 ? "eager" : "lazy"}
+                      class="size-16 rounded object-cover shrink-0 mt-1"
+                    />
                   )}
                   <div>
                     <div class="text-sm opacity-75">
@@ -123,9 +130,10 @@ const updatedLabel = cvUpdated
               {education.map(cert => (
                 <li class="flex gap-4">
                   {educationIcons[institutionToSlug(cert.data.institution)] && (
-                    <img
+                    <IconImage
                       src={educationIcons[institutionToSlug(cert.data.institution)]}
                       alt={`${cert.data.institution} logo`}
+                      loading="lazy"
                       class="size-16 rounded object-cover shrink-0 mt-1"
                     />
                   )}

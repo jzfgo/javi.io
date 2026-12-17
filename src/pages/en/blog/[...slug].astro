@@ -5,6 +5,7 @@ import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime, idToSlug } from "@lib/utils";
 import BackToPrev from "@components/BackToPrev.astro";
+import HeroImage from "@components/HeroImage.astro";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("blog-en"))
@@ -45,13 +46,7 @@ const alternateUrls = {
       </div>
     )}
     {post.data.hero && (
-      <div class="animate my-10">
-        <img
-          src={post.data.hero?.src}
-          alt={post.data.title}
-          class="w-full rounded-lg object-cover max-h-96"
-        />
-      </div>
+      <HeroImage src={post.data.hero} alt={post.data.title} />
     )}
     <div class="space-y-1 my-10">
       <div class="animate flex items-center gap-1.5">
