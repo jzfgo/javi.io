@@ -7,7 +7,9 @@ const robotsTxt = `
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+Allow: /cv/$
 Disallow: /cv/
+Allow: /en/cv/$
 Disallow: /en/cv/
 
 # AI search & user-triggered browsing agents (allowed)
@@ -21,7 +23,9 @@ User-agent: MistralAI-User
 User-agent: DuckAssistBot
 User-agent: Meta-ExternalFetcher
 Allow: /
+Allow: /cv/$
 Disallow: /cv/
+Allow: /en/cv/$
 Disallow: /en/cv/
 
 # AI model training crawlers (blocked)

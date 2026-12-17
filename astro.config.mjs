@@ -12,7 +12,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !page.endsWith("/cv/"),
+      filter: (page) => !/\/cv\/?$/.test(page),
     }),
   ],
   redirects: {
@@ -26,6 +26,18 @@ export default defineConfig({
     "/authors/javier-zapata": "/",
     "/es": "/",
     "/es/projects": "/projects/",
+    "/work/bahiazul": "/work/",
+    "/work/fly-fut": "/work/",
+    "/work/interacso": "/work/",
+    "/work/neolabels": "/work/",
+    "/work/piensa-diferente": "/work/",
+    "/work/sharemusic": "/work/",
+    "/en/work/bahiazul": "/en/work/",
+    "/en/work/fly-fut": "/en/work/",
+    "/en/work/interacso": "/en/work/",
+    "/en/work/neolabels": "/en/work/",
+    "/en/work/piensa-diferente": "/en/work/",
+    "/en/work/sharemusic": "/en/work/",
   },
   vite: {
     plugins: [tailwindcss()],
