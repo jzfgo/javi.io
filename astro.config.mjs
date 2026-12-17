@@ -11,8 +11,22 @@ export default defineConfig({
   site: "https://javi.io",
   integrations: [
     mdx(),
-    sitemap(),
+    sitemap({
+      filter: (page) => !page.endsWith("/cv/"),
+    }),
   ],
+  redirects: {
+    "/diez-cosas-que-he-aprendido-tras-tres-anos-yendo-al-gimnasio":
+      "/blog/diez-cosas-que-he-aprendido-tras-tres-anos-yendo-al-gimnasio/",
+    "/my-recap-of-scrimba's-javascriptmas":
+      "/en/blog/my-recap-of-scrimbas-javascriptmas/",
+    "/servicios-de-pago-ofrecidos-gratuitamente-debido-al-coronavirus-covid-19":
+      "/blog/servicios-de-pago-ofrecidos-gratuitamente-debido-al-coronavirus-covid-19/",
+    "/hola-mundo!": "/blog/hola-mundo/",
+    "/authors/javier-zapata": "/",
+    "/es": "/",
+    "/es/projects": "/projects/",
+  },
   vite: {
     plugins: [tailwindcss()],
     define: {
