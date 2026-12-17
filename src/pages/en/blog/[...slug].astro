@@ -27,21 +27,21 @@ const translation = post.data.translationKey
 
 const siteBase = (Astro.site?.href ?? "https://javi.io/").replace(/\/$/, "");
 const alternateUrls = {
-  es: translation ? `${siteBase}/blog/${idToSlug(translation.id)}` : `${siteBase}/blog`,
-  en: `${siteBase}/en/blog/${idToSlug(post.id)}`,
+  es: translation ? `${siteBase}/blog/${idToSlug(translation.id)}/` : `${siteBase}/blog/`,
+  en: `${siteBase}/en/blog/${idToSlug(post.id)}/`,
 };
 ---
 
 <PageLayout title={post.data.title} description={post.data.description} image={post.data.hero?.src} alternateUrls={alternateUrls}>
   <Container>
     <div class="animate">
-      <BackToPrev href="/en/blog">
+      <BackToPrev href="/en/blog/">
         Back to blog
       </BackToPrev>
     </div>
     {translation && (
       <div class="animate text-sm mt-4 opacity-75">
-        <a href={`/blog/${idToSlug(translation.id)}`}>Leer en español →</a>
+        <a href={`/blog/${idToSlug(translation.id)}/`}>Leer en español →</a>
       </div>
     )}
     {post.data.hero && (

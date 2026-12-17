@@ -24,7 +24,7 @@ Over seven years, I performed a wide variety of roles ranging from UX and UI des
 
 ## Key Projects
 
-- [**English Monstruo**](/en/projects/english-monstruo)
-- [**Adrià en casa**](/en/projects/adria-en-casa)
-- [**Movistar Bike & Go**](/en/projects/movistar-bike-go)
-- [**Aramón Snow & Go**](/en/projects/aramon-snow-go)
+- [**English Monstruo**](/en/projects/english-monstruo/)
+- [**Adrià en casa**](/en/projects/adria-en-casa/)
+- [**Movistar Bike & Go**](/en/projects/movistar-bike-go/)
+- [**Aramón Snow & Go**](/en/projects/aramon-snow-go/)

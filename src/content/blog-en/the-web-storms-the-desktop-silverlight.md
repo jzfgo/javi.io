@@ -5,11 +5,11 @@ date: 2008-03-25
 translationKey: "web-desktop-silverlight"
 ---
 
-Strictly speaking, Silverlight is really a browser plug-in (it's **_Microsoft's Flash_**, to put it bluntly), but WPF (Windows Presentation Foundation) — the technology it's built on — could legitimately be placed on the same level as [AIR](/en/blog/the-web-storms-the-desktop-adobe-air).
+Strictly speaking, Silverlight is really a browser plug-in (it's **_Microsoft's Flash_**, to put it bluntly), but WPF (Windows Presentation Foundation) — the technology it's built on — could legitimately be placed on the same level as [AIR](/en/blog/the-web-storms-the-desktop-adobe-air/).
 
 That's because WPF allows desktop RIAs (Rich Internet Applications) to be created from any Silverlight application — and [apparently it's quite straightforward](http://weblogs.asp.net/scottgu/pages/silverlight-tutorial-part-8-creating-a-digg-desktop-application-using-wpf.aspx).
 
-Like [Adobe AIR](/en/blog/the-web-storms-the-desktop-adobe-air) and [Mozilla Prism](/en/blog/the-web-storms-the-desktop-mozilla-prism), Silverlight is cross-browser and cross-platform — available for both Windows and Mac — and **has a GNU/Linux version** ([Moonlight](http://www.mono-project.com/Moonlight)) currently in development.
+Like [Adobe AIR](/en/blog/the-web-storms-the-desktop-adobe-air/) and [Mozilla Prism](/en/blog/the-web-storms-the-desktop-mozilla-prism/), Silverlight is cross-browser and cross-platform — available for both Windows and Mac — and **has a GNU/Linux version** ([Moonlight](http://www.mono-project.com/Moonlight)) currently in development.
 
 According to Microsoft, one of its advantages over Flash, Flex, or AIR is that it's somewhat more "accessible" and "secure": a Silverlight application uses [XAML](http://es.wikipedia.org/wiki/XAML) (eXtensible Application Markup Language) for the interface, **Javascript** for dynamic effects, and WPF for multimedia content. In other words, what Silverlight processes is "plain text" rather than binary code, as is the case with Flash.
 

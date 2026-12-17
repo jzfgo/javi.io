@@ -35,9 +35,9 @@ I oversaw all technical aspects of the business, including Cloud Architecture an
 
 ## Key Projects
 
-- [**Un Mundo Aparte**](/en/projects/un-mundo-aparte)
-- [**Fuera de Juego**](/en/projects/fuera-de-juego)
-- [**Telefónica SDiE 2017**](/en/projects/telefonica-sdie-2017)
-- [**Bahiazul Website (v1)**](/en/projects/bahiazul-website-v1)
-- [**Bahiazul PMS**](/en/projects/bahiazul-pms)
+- [**Un Mundo Aparte**](/en/projects/un-mundo-aparte/)
+- [**Fuera de Juego**](/en/projects/fuera-de-juego/)
+- [**Telefónica SDiE 2017**](/en/projects/telefonica-sdie-2017/)
+- [**Bahiazul Website (v1)**](/en/projects/bahiazul-website-v1/)
+- [**Bahiazul PMS**](/en/projects/bahiazul-pms/)
 - **Miscellaneous Design Work**

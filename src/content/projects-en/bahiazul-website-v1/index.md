@@ -28,4 +28,4 @@ Built the platform using a traditional server-side stack:
 - **PHP** with **CodeIgniter** as the web framework.
 - **jQuery** for frontend interactivity.
 
-This website was later replaced by a modernized [v2](/en/projects/bahiazul-website) built with Next.js and TypeScript.
+This website was later replaced by a modernized [v2](/en/projects/bahiazul-website/) built with Next.js and TypeScript.

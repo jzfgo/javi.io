@@ -24,7 +24,7 @@ A lo largo de siete años, desempeñé una gran variedad de roles que abarcaron 
 
 ## Proyectos Clave
 
-- [**English Monstruo**](/projects/english-monstruo)
-- [**Adrià en casa**](/projects/adria-en-casa)
-- [**Movistar Bike & Go**](/projects/movistar-bike-go)
-- [**Aramón Snow & Go**](/projects/aramon-snow-go)
+- [**English Monstruo**](/projects/english-monstruo/)
+- [**Adrià en casa**](/projects/adria-en-casa/)
+- [**Movistar Bike & Go**](/projects/movistar-bike-go/)
+- [**Aramón Snow & Go**](/projects/aramon-snow-go/)
