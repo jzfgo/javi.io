@@ -206,7 +206,13 @@ try {
       assert.equal(afterInlineReject.visible, false);
       assert.equal(afterInlineReject.restoredToTrigger, true, "Reject must return focus to inline cookie trigger");
 
+      await page.click("[data-cookie-settings-trigger]");
       await navigateBy(page, () => page.click("header a[href=\"/en/\"]"));
+      assert.equal(
+        await page.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()),
+        false,
+        "Banner must remain closed after navigating away from policy page",
+      );
       await page.click("#cookie-settings-button");
       await page.keyboard.press("Escape");
       const afterFooterReopen = await page.evaluate(() => ({
@@ -217,7 +223,7 @@ try {
       assert.equal(
         afterFooterReopen.activeId,
         "cookie-settings-button",
-        "Footer trigger must restore focus to #cookie-settings-button after visiting policy page",
+        "Reopening from footer after navigating away with an inline-opened banner must restore focus to #cookie-settings-button",
       );
     } finally {
       await context.close();
@@ -544,13 +550,11 @@ try {
       const vis = await page.evaluate(() => ({
         banner: document.querySelector("#cookie-banner")?.checkVisibility(),
         footerBtn: document.querySelector("#cookie-settings-button")?.checkVisibility(),
-        footerSep: document.querySelector("[data-cookie-settings-separator]")?.checkVisibility(),
         footerPolicyVisible: document.querySelector("[data-footer-cookie-policy]")?.checkVisibility(),
         footerPolicyHref: document.querySelector("[data-footer-cookie-policy]")?.getAttribute("href"),
       }));
       assert.equal(vis.banner, false);
-      assert.equal(vis.footerBtn, false, "footer Cookies button must be hidden when JS is disabled");
-      assert.equal(vis.footerSep, false, "footer separator before Cookies must be hidden when JS is disabled");
+      assert.equal(vis.footerBtn, false, "footer Cookie settings button must be hidden when JS is disabled");
       assert.equal(vis.footerPolicyVisible, true, "footer cookie policy link must remain visible when JS is disabled");
       assert.equal(vis.footerPolicyHref, "/cookies/");
 
