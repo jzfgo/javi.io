@@ -1,0 +1,358 @@
+---
+import Container from "@components/Container.astro";
+import PageLayout from "@layouts/PageLayout.astro";
+import Link from "@components/Link.astro";
+import { AUTHOR, COOKIES_EN, COOKIES_ES, GA_MEASUREMENT_ID, SITE } from "@consts";
+
+type Props = {
+  locale: "es" | "en";
+};
+
+type StorageItem = {
+  name: string;
+  provider: string;
+  purpose: string;
+  duration: string;
+};
+
+const { locale } = Astro.props;
+const meta = locale === "es" ? COOKIES_ES : COOKIES_EN;
+const gaSessionCookie = `_ga_${GA_MEASUREMENT_ID.replace(/^G-/, "")}`;
+
+const content = locale === "es"
+  ? {
+      heading: "Política de cookies",
+      intro:
+        "Esta página detalla las cookies y el almacenamiento local utilizados en javi.io. Ningún script ni cookie de analítica se carga hasta que das tu consentimiento explícito.",
+      updated: "Última actualización: 18 de diciembre de 2026",
+      labels: {
+        provider: "Proveedor",
+        purpose: "Finalidad",
+        duration: "Duración",
+      },
+      controller: {
+        heading: "Responsable del sitio",
+        textBefore: "Este sitio web (javi.io) es titularidad de",
+        textMiddle: ". Para cualquier consulta relacionada con la privacidad o el uso de cookies, puedes escribir a",
+      },
+      whatAre: {
+        heading: "Qué son las cookies y el almacenamiento local",
+        body:
+          "Las cookies son pequeños archivos de texto que los sitios web guardan en tu navegador para recordar información entre visitas o medir el uso del sitio. De forma similar, el almacenamiento local del navegador (localStorage) permite guardar preferencias técnicas directamente en tu dispositivo sin enviarse automáticamente en cada petición HTTP.",
+      },
+      inventory: {
+        heading: "Cookies y almacenamiento que utiliza este sitio",
+        technical: {
+          heading: "Almacenamiento técnico (exento de consentimiento)",
+          intro:
+            "Se guarda en el almacenamiento local (localStorage) del navegador y es estrictamente necesario para recordar tus preferencias de privacidad y apariencia.",
+          items: [
+            {
+              name: "cookie-consent",
+              provider: "Propio (javi.io)",
+              purpose:
+                "Guarda tu elección de consentimiento (\"accepted\" o \"rejected\") para no volver a mostrar el aviso ni cargar analítica sin permiso.",
+              duration: "Persistente hasta que borres los datos del sitio.",
+            },
+            {
+              name: "theme",
+              provider: "Propio (javi.io)",
+              purpose:
+                "Guarda tu preferencia de tema visual (claro, oscuro o del sistema).",
+              duration: "Persistente hasta que borres los datos del sitio.",
+            },
+          ] satisfies StorageItem[],
+        },
+        analytics: {
+          heading: "Cookies analíticas (requieren consentimiento explícito)",
+          intro: `Solo se instalan si pulsas «Aceptar» en el aviso de cookies, mediante Google Analytics 4 (${GA_MEASUREMENT_ID}).`,
+          items: [
+            {
+              name: "_ga",
+              provider: "Tercero (Google LLC · Google Analytics 4)",
+              purpose:
+                "Distingue usuarios de forma seudonimizada para medir visitas y saber qué contenidos resultan más útiles.",
+              duration: "Hasta 2 años (valor por defecto de GA4).",
+            },
+            {
+              name: `${gaSessionCookie} (_ga_*)`,
+              provider: "Tercero (Google LLC · Google Analytics 4)",
+              purpose:
+                "Mantiene el estado de la sesión para Google Analytics 4.",
+              duration: "Hasta 2 años (valor por defecto de GA4).",
+            },
+          ] satisfies StorageItem[],
+        },
+      },
+      thirdParties: {
+        heading: "Terceros y transferencias internacionales",
+        bodyBefore:
+          "El servicio de analítica Google Analytics 4 es prestado por Google Ireland Limited y Google LLC. Su uso puede implicar transferencias internacionales de datos a Estados Unidos amparadas en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo. Puedes consultar más información en la",
+        linkLabel: "Política de privacidad de Google",
+      },
+      manage: {
+        heading: "Cómo gestionar o revocar tu consentimiento",
+        body:
+          "Puedes aceptar, rechazar o cambiar tu decisión en cualquier momento pulsando el botón «Cookies» en el pie de página de cualquier ruta o utilizando el botón siguiente.",
+        revokeNote: `Al revocar el consentimiento se desactiva Google Analytics de inmediato (ga-disable-${GA_MEASUREMENT_ID}), se caducan y eliminan las cookies _ga y _ga_* existentes y no vuelve a cargarse ningún script analítico en futuras visitas.`,
+        buttonLabel: "Cambiar preferencias de cookies",
+        browser:
+          "También puedes bloquear o eliminar las cookies y los datos de sitios en cualquier momento desde la configuración de tu navegador (Chrome, Firefox, Safari o Edge).",
+      },
+      rights: {
+        heading: "Derechos y contacto",
+        bodyBefore:
+          "Puedes ejercer tus derechos de acceso, rectificación, supresión, limitación u oposición escribiendo a",
+        bodyMiddle:
+          ". Si consideras que tus derechos no se han atendido adecuadamente, tienes derecho a presentar una reclamación ante la",
+        aepdLabel: "Agencia Española de Protección de Datos (AEPD)",
+      },
+    }
+  : {
+      heading: "Cookie Policy",
+      intro:
+        "This page explains the cookies and browser storage used on javi.io. No analytics script or cookie loads until you give explicit consent.",
+      updated: "Last updated: December 18, 2026",
+      labels: {
+        provider: "Provider",
+        purpose: "Purpose",
+        duration: "Duration",
+      },
+      controller: {
+        heading: "Data Controller",
+        textBefore: "This website (javi.io) is operated by",
+        textMiddle: ". If you have any questions about privacy or cookie usage, you can contact",
+      },
+      whatAre: {
+        heading: "What cookies and local storage are",
+        body:
+          "Cookies are small text files stored by your browser to remember information across visits or measure site usage. Similarly, browser local storage (localStorage) lets a website save technical preferences directly on your device without sending them automatically on every HTTP request.",
+      },
+      inventory: {
+        heading: "Cookies and storage used on this site",
+        technical: {
+          heading: "Technical storage (consent exempt)",
+          intro:
+            "Stored in your browser's localStorage and strictly necessary to remember your privacy and appearance preferences.",
+          items: [
+            {
+              name: "cookie-consent",
+              provider: "First-party (javi.io)",
+              purpose:
+                "Stores your consent choice (\"accepted\" or \"rejected\") so the banner is not shown again and analytics do not load without permission.",
+              duration: "Persistent until you clear site data.",
+            },
+            {
+              name: "theme",
+              provider: "First-party (javi.io)",
+              purpose:
+                "Stores your visual theme preference (light, dark, or system).",
+              duration: "Persistent until you clear site data.",
+            },
+          ] satisfies StorageItem[],
+        },
+        analytics: {
+          heading: "Analytics cookies (require explicit consent)",
+          intro: `Only set after clicking «Accept» in the cookie banner, via Google Analytics 4 (${GA_MEASUREMENT_ID}).`,
+          items: [
+            {
+              name: "_ga",
+              provider: "Third-party (Google LLC · Google Analytics 4)",
+              purpose:
+                "Distinguishes users pseudonymously to measure visits and understand which content is most useful.",
+              duration: "Up to 2 years (GA4 default).",
+            },
+            {
+              name: `${gaSessionCookie} (_ga_*)`,
+              provider: "Third-party (Google LLC · Google Analytics 4)",
+              purpose:
+                "Maintains session state for Google Analytics 4.",
+              duration: "Up to 2 years (GA4 default).",
+            },
+          ] satisfies StorageItem[],
+        },
+      },
+      thirdParties: {
+        heading: "Third parties and international transfers",
+        bodyBefore:
+          "Google Analytics 4 is provided by Google Ireland Limited and Google LLC. Its use may involve international data transfers to the United States under the EU–US Data Privacy Framework or standard contractual clauses. More details are available in the",
+        linkLabel: "Google Privacy Policy",
+      },
+      manage: {
+        heading: "How to manage or revoke your consent",
+        body:
+          "You can grant, change, or withdraw your consent at any time using the \"Cookies\" button in the footer of any page or the button below.",
+        revokeNote: `Revoking consent disables Google Analytics immediately (ga-disable-${GA_MEASUREMENT_ID}), expires and clears existing _ga and _ga_* cookies, and prevents any analytics script from loading on future visits.`,
+        buttonLabel: "Change cookie preferences",
+        browser:
+          "You can also block or delete cookies and site data at any time through your browser settings (Chrome, Firefox, Safari, or Edge).",
+      },
+      rights: {
+        heading: "Your rights and contact",
+        bodyBefore:
+          "You may exercise your GDPR rights of access, rectification, erasure, restriction, or objection by writing to",
+        bodyMiddle:
+          ". You also have the right to lodge a complaint with the",
+        aepdLabel: "Spanish Data Protection Agency (AEPD)",
+      },
+    };
+---
+
+<PageLayout title={meta.TITLE} description={meta.DESCRIPTION}>
+  <Container>
+    <div class="space-y-10">
+      <section class="space-y-4">
+        <h1 class="text-3xl font-semibold text-black dark:text-white">
+          {content.heading}
+        </h1>
+        <p>
+          {content.intro}
+        </p>
+        <p class="text-sm text-neutral-600 dark:text-neutral-400">
+          {content.updated}
+        </p>
+      </section>
+
+      <section class="animate space-y-4">
+        <h2 class="text-xl font-semibold text-black dark:text-white">
+          {content.controller.heading}
+        </h2>
+        <p>
+          {content.controller.textBefore}{" "}
+          <strong class="font-semibold text-black dark:text-white">{AUTHOR.NAME}</strong>
+          {content.controller.textMiddle}{" "}
+          <Link href={`mailto:${SITE.EMAIL}`}>{SITE.EMAIL}</Link>.
+        </p>
+      </section>
+
+      <section class="animate space-y-4">
+        <h2 class="text-xl font-semibold text-black dark:text-white">
+          {content.whatAre.heading}
+        </h2>
+        <p>
+          {content.whatAre.body}
+        </p>
+      </section>
+
+      <section class="animate space-y-6">
+        <h2 class="text-xl font-semibold text-black dark:text-white">
+          {content.inventory.heading}
+        </h2>
+
+        <div class="space-y-3">
+          <h3 class="text-base font-semibold text-black dark:text-white">
+            {content.inventory.technical.heading}
+          </h3>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400">
+            {content.inventory.technical.intro}
+          </p>
+          <ul class="space-y-3">
+            {content.inventory.technical.items.map(item => (
+              <li class="rounded-lg border border-black/15 dark:border-white/20 p-4 space-y-2 text-sm">
+                <div class="font-mono font-semibold text-black dark:text-white">
+                  <code>{item.name}</code>
+                </div>
+                <dl class="grid grid-cols-1 sm:grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1">
+                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                    {content.labels.provider}
+                  </dt>
+                  <dd>{item.provider}</dd>
+                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                    {content.labels.purpose}
+                  </dt>
+                  <dd>{item.purpose}</dd>
+                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                    {content.labels.duration}
+                  </dt>
+                  <dd>{item.duration}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base font-semibold text-black dark:text-white">
+            {content.inventory.analytics.heading}
+          </h3>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400">
+            {content.inventory.analytics.intro}
+          </p>
+          <ul class="space-y-3">
+            {content.inventory.analytics.items.map(item => (
+              <li class="rounded-lg border border-black/15 dark:border-white/20 p-4 space-y-2 text-sm">
+                <div class="font-mono font-semibold text-black dark:text-white">
+                  <code>{item.name}</code>
+                </div>
+                <dl class="grid grid-cols-1 sm:grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1">
+                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                    {content.labels.provider}
+                  </dt>
+                  <dd>{item.provider}</dd>
+                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                    {content.labels.purpose}
+                  </dt>
+                  <dd>{item.purpose}</dd>
+                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                    {content.labels.duration}
+                  </dt>
+                  <dd>{item.duration}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="animate space-y-4">
+        <h2 class="text-xl font-semibold text-black dark:text-white">
+          {content.thirdParties.heading}
+        </h2>
+        <p>
+          {content.thirdParties.bodyBefore}{" "}
+          <Link href="https://policies.google.com/privacy" external>
+            {content.thirdParties.linkLabel}
+          </Link>.
+        </p>
+      </section>
+
+      <section class="animate space-y-4">
+        <h2 class="text-xl font-semibold text-black dark:text-white">
+          {content.manage.heading}
+        </h2>
+        <p>
+          {content.manage.body}
+        </p>
+        <p class="text-sm text-neutral-600 dark:text-neutral-400">
+          {content.manage.revokeNote}
+        </p>
+        <div>
+          <button
+            type="button"
+            data-cookie-settings-trigger
+            class="min-h-9 px-3 py-1.5 text-xs font-medium rounded-md border border-black/20 dark:border-white/25 text-stone-800 dark:text-stone-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white"
+          >
+            {content.manage.buttonLabel}
+          </button>
+        </div>
+        <p>
+          {content.manage.browser}
+        </p>
+      </section>
+
+      <section class="animate space-y-4">
+        <h2 class="text-xl font-semibold text-black dark:text-white">
+          {content.rights.heading}
+        </h2>
+        <p>
+          {content.rights.bodyBefore}{" "}
+          <Link href={`mailto:${SITE.EMAIL}`}>{SITE.EMAIL}</Link>
+          {content.rights.bodyMiddle}{" "}
+          <Link href="https://www.aepd.es" external>
+            {content.rights.aepdLabel}
+          </Link>.
+        </p>
+      </section>
+    </div>
+  </Container>
+</PageLayout>

@@ -79,7 +79,8 @@ html.scrolled #back-to-top {
 
 #cookie-banner,
 html:not([data-cookie-consent]) #cookie-settings-button,
-html:not([data-cookie-consent]) [data-cookie-settings-separator] {
+html:not([data-cookie-consent]) [data-cookie-settings-separator],
+html:not([data-cookie-consent]) [data-cookie-settings-trigger] {
   display: none;
 }
 
