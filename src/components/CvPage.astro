@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 type Props = {
-  lang: Lang;
+  locale: Lang;
 };
 
 type Profile = {
@@ -21,8 +21,14 @@ type Profile = {
   summary?: Partial<Record<Lang, string>>;
 };
 
-const { lang } = Astro.props;
-const s = SECTIONS[lang];
+const { locale } = Astro.props;
+const s = SECTIONS[locale];
+
+const COLLECTIONS = {
+  es: { work: "work-es", projects: "projects-es" },
+  en: { work: "work-en", projects: "projects-en" },
+} as const;
+const collections = COLLECTIONS[locale];
 
 const profile: Profile = JSON.parse(
   fs.readFileSync(
@@ -33,16 +39,12 @@ const profile: Profile = JSON.parse(
   )
 );
 
-const work = (
-  lang === "es"
-    ? await getCollection("work-es")
-    : await getCollection("work-en")
-)
+const work = (await getCollection(collections.work))
   .filter(e => e.data.include.cv)
   .sort((a, b) => b.data.dateStart.valueOf() - a.data.dateStart.valueOf());
 
 function formatDate(d: Date): string {
-  return d.toLocaleString(lang, { month: "short", year: "numeric", timeZone: "UTC" });
+  return d.toLocaleString(locale, { month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 function fmtRange(entry: (typeof work)[number]): string {
@@ -57,7 +59,7 @@ const cvUpdated = import.meta.env.PUBLIC_CV_UPDATED ?? "";
 const updatedLabel = cvUpdated
   ? (() => {
       const d = new Date(cvUpdated + "T00:00:00Z");
-      if (lang === "es") {
+      if (locale === "es") {
         const month = d.toLocaleString("es", { month: "long", timeZone: "UTC" });
         return `${s.updated} en ${month} de ${d.getUTCFullYear()}`;
       }
@@ -65,11 +67,11 @@ const updatedLabel = cvUpdated
     })()
   : "";
 
-const location = lang === "es"
+const location = locale === "es"
   ? (profile.location ? profile.location.replace("Spain", "España") : "")
   : (profile.location ?? "");
 
-const metaDescription = lang === "es"
+const metaDescription = locale === "es"
   ? `Currículum vitae de ${profile.name} — ${profile.title}. Experiencia profesional, certificaciones y aptitudes.`
   : `Curriculum vitae of ${profile.name} — ${profile.title}. Professional experience, certifications, and skills.`;
 
@@ -81,11 +83,8 @@ const education = (await getCollection("education"))
   .filter(e => e.data.include?.cv !== false)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const projects = (
-  lang === "es"
-    ? await getCollection("projects-es")
-    : await getCollection("projects-en")
-).filter(e => !e.data.draft);
+const projects = (await getCollection(collections.projects))
+  .filter(e => !e.data.draft);
 
 const allSkills = computeSkillWeights([
   ...work.map(e => ({
@@ -97,7 +96,7 @@ const allSkills = computeSkillWeights([
 ]);
 ---
 <!DOCTYPE html>
-<html lang={lang}>
+<html lang={locale}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -157,10 +156,10 @@ const allSkills = computeSkillWeights([
       {profile.github && <span> · <a href={profile.github}>{stripProtocol(profile.github)}</a></span>}
     </p>
 
-    {profile.summary && profile.summary[lang] && (
+    {profile.summary && profile.summary[locale] && (
       <>
         <h2>{s.summary}</h2>
-        <p class="summary">{profile.summary[lang]}</p>
+        <p class="summary">{profile.summary[locale]}</p>
       </>
     )}
 
