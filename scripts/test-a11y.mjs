@@ -61,6 +61,14 @@ function contrastRatio(fgHex, bgHex) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
+function rgbToHex(rgb) {
+  const match = rgb.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (!match) {
+    throw new Error(`Unexpected CSS color format: ${rgb}`);
+  }
+  return "#" + match.slice(1, 4).map(n => Number(n).toString(16).padStart(2, "0")).join("");
+}
+
 let failures = 0;
 async function step(name, fn) {
   try {
@@ -178,6 +186,48 @@ try {
       assert.ok(footer, `${route}: expected <footer> element`);
       assert.equal(footer.hasAnimate, false, `${route}: <footer> must not have .animate`);
       assert.equal(footer.opacity, "1", `${route}: <footer> must paint at opacity 1`);
+    }
+  });
+
+  await step("CV pages have favicon, description, noindex, <main>, no 404s, and AA contrast on .updated", async () => {
+    const faviconRes = await fetch(`${BASE}/favicon.svg`);
+    assert.ok(faviconRes.ok, `/favicon.svg returned HTTP ${faviconRes.status}`);
+
+    for (const route of ["/cv/", "/en/cv/"]) {
+      const failedResponses = [];
+      const onResponse = (res) => {
+        if (res.status() >= 400) {
+          failedResponses.push(`${res.status()} ${res.url()}`);
+        }
+      };
+      page.on("response", onResponse);
+      try {
+        await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+      } finally {
+        page.off("response", onResponse);
+      }
+      assert.deepEqual(failedResponses, [], `${route}: unexpected HTTP error responses`);
+
+      const cv = await page.evaluate(() => {
+        const iconHref = document.querySelector("link[rel=\"icon\"]")?.getAttribute("href") ?? null;
+        const description = document.querySelector("meta[name=\"description\"]")?.getAttribute("content")?.trim() ?? "";
+        const robots = document.querySelector("meta[name=\"robots\"]")?.getAttribute("content") ?? null;
+        const mainCount = document.querySelectorAll("main").length;
+        const hasMainH1 = Boolean(document.querySelector("main h1"));
+        const updatedEl = document.querySelector(".updated");
+        const updatedColor = updatedEl ? getComputedStyle(updatedEl).color : null;
+        return { iconHref, description, robots, mainCount, hasMainH1, updatedColor };
+      });
+
+      assert.equal(cv.iconHref, "/favicon.svg", `${route}: expected <link rel="icon" href="/favicon.svg">`);
+      assert.ok(cv.description.length > 0, `${route}: expected non-empty <meta name="description">`);
+      assert.equal(cv.robots, "noindex", `${route}: expected <meta name="robots" content="noindex">`);
+      assert.equal(cv.mainCount, 1, `${route}: expected exactly 1 <main>, found ${cv.mainCount}`);
+      assert.equal(cv.hasMainH1, true, `${route}: expected <h1> inside <main>`);
+      assert.ok(cv.updatedColor, `${route}: expected .updated element`);
+
+      const ratio = contrastRatio(rgbToHex(cv.updatedColor), "#ffffff");
+      assert.ok(ratio >= 4.5, `${route}: .updated color ${cv.updatedColor} has contrast ${ratio.toFixed(2)}:1 (< 4.5:1)`);
     }
   });
 } finally {
