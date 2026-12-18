@@ -24,12 +24,20 @@ const labels = locale === "es"
           &copy; {year} {`|`} {SITE.NAME}
         </div>
         <span aria-hidden="true" class="hidden sm:inline text-neutral-300 dark:text-neutral-600">&middot;</span>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <a
             href={`${prefix(locale)}/credits/`}
             class="text-sm text-neutral-600 dark:text-neutral-400 hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out"
           >
             {locale === "es" ? "Créditos" : "Credits"}
+          </a>
+          <span aria-hidden="true" class="text-neutral-300 dark:text-neutral-600">&middot;</span>
+          <a
+            href={`${prefix(locale)}/cookies/`}
+            data-footer-cookie-policy
+            class="text-sm text-neutral-600 dark:text-neutral-400 hover:text-black hover:dark:text-white transition-colors duration-300 ease-in-out"
+          >
+            {locale === "es" ? "Política de cookies" : "Cookie policy"}
           </a>
           <span aria-hidden="true" data-cookie-settings-separator class="text-neutral-300 dark:text-neutral-600">&middot;</span>
           <button

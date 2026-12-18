@@ -187,6 +187,38 @@ try {
       assert.equal(afterInlineEsc.visible, false);
       assert.equal(afterInlineEsc.restoredToTrigger, true, "Escape must return focus to inline cookie trigger");
       assert.deepEqual(requests, []);
+
+      await page.click("[data-cookie-settings-trigger]");
+      await page.click("#cookie-accept-button");
+      const afterInlineAccept = await page.evaluate(() => ({
+        visible: document.querySelector("#cookie-banner")?.checkVisibility(),
+        restoredToTrigger: document.activeElement?.hasAttribute("data-cookie-settings-trigger") ?? false,
+      }));
+      assert.equal(afterInlineAccept.visible, false);
+      assert.equal(afterInlineAccept.restoredToTrigger, true, "Accept must return focus to inline cookie trigger");
+
+      await page.click("[data-cookie-settings-trigger]");
+      await page.click("#cookie-reject-button");
+      const afterInlineReject = await page.evaluate(() => ({
+        visible: document.querySelector("#cookie-banner")?.checkVisibility(),
+        restoredToTrigger: document.activeElement?.hasAttribute("data-cookie-settings-trigger") ?? false,
+      }));
+      assert.equal(afterInlineReject.visible, false);
+      assert.equal(afterInlineReject.restoredToTrigger, true, "Reject must return focus to inline cookie trigger");
+
+      await navigateBy(page, () => page.click("header a[href=\"/en/\"]"));
+      await page.click("#cookie-settings-button");
+      await page.keyboard.press("Escape");
+      const afterFooterReopen = await page.evaluate(() => ({
+        visible: document.querySelector("#cookie-banner")?.checkVisibility(),
+        activeId: document.activeElement?.id,
+      }));
+      assert.equal(afterFooterReopen.visible, false);
+      assert.equal(
+        afterFooterReopen.activeId,
+        "cookie-settings-button",
+        "Footer trigger must restore focus to #cookie-settings-button after visiting policy page",
+      );
     } finally {
       await context.close();
     }
@@ -202,16 +234,20 @@ try {
           const bannerRect = document.querySelector("#cookie-banner")?.getBoundingClientRect();
           const bannerPRect = document.querySelector("#cookie-banner p")?.getBoundingClientRect();
           const heroPs = Array.from(document.querySelectorAll("main article p"));
-          const maxHeroPArea = Math.max(...heroPs.map(p => {
-            const r = p.getBoundingClientRect();
-            return r.width * r.height;
-          }));
+          const maxHeroPArea = heroPs.length > 0
+            ? Math.max(...heroPs.map(p => {
+                const r = p.getBoundingClientRect();
+                return r.width * r.height;
+              }))
+            : 0;
           return {
             bannerHeight: bannerRect?.height ?? 0,
             bannerPArea: bannerPRect ? bannerPRect.width * bannerPRect.height : 0,
+            heroPCount: heroPs.length,
             maxHeroPArea,
           };
         });
+        assert.ok(metrics.heroPCount > 0, `${path}: expected at least one hero <p> matching "main article p"`);
         assert.ok(metrics.bannerHeight > 0 && metrics.bannerHeight <= 140, `${path}: banner height ${metrics.bannerHeight}px exceeds 140px`);
         assert.ok(
           metrics.bannerPArea > 0 && metrics.bannerPArea < metrics.maxHeroPArea,
@@ -500,7 +536,7 @@ try {
     }
   });
 
-  await step("no-JS hides both cookie banner and footer Cookies button", async () => {
+  await step("no-JS hides banner and settings triggers while keeping footer policy link visible", async () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     try {
       const page = await context.newPage();
@@ -509,10 +545,22 @@ try {
         banner: document.querySelector("#cookie-banner")?.checkVisibility(),
         footerBtn: document.querySelector("#cookie-settings-button")?.checkVisibility(),
         footerSep: document.querySelector("[data-cookie-settings-separator]")?.checkVisibility(),
+        footerPolicyVisible: document.querySelector("[data-footer-cookie-policy]")?.checkVisibility(),
+        footerPolicyHref: document.querySelector("[data-footer-cookie-policy]")?.getAttribute("href"),
       }));
       assert.equal(vis.banner, false);
       assert.equal(vis.footerBtn, false, "footer Cookies button must be hidden when JS is disabled");
       assert.equal(vis.footerSep, false, "footer separator before Cookies must be hidden when JS is disabled");
+      assert.equal(vis.footerPolicyVisible, true, "footer cookie policy link must remain visible when JS is disabled");
+      assert.equal(vis.footerPolicyHref, "/cookies/");
+
+      await page.goto(`${BASE}/en/`);
+      const enVis = await page.evaluate(() => ({
+        footerPolicyVisible: document.querySelector("[data-footer-cookie-policy]")?.checkVisibility(),
+        footerPolicyHref: document.querySelector("[data-footer-cookie-policy]")?.getAttribute("href"),
+      }));
+      assert.equal(enVis.footerPolicyVisible, true, "EN footer cookie policy link must remain visible when JS is disabled");
+      assert.equal(enVis.footerPolicyHref, "/en/cookies/");
 
       await page.goto(`${BASE}/cookies/`);
       assert.equal(

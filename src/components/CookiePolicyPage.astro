@@ -2,7 +2,7 @@
 import Container from "@components/Container.astro";
 import PageLayout from "@layouts/PageLayout.astro";
 import Link from "@components/Link.astro";
-import { AUTHOR, COOKIES_EN, COOKIES_ES, GA_MEASUREMENT_ID, SITE } from "@consts";
+import { AUTHOR, COOKIES_EN, COOKIES_ES, COOKIES_LAST_UPDATED, GA_MEASUREMENT_ID, SITE } from "@consts";
 
 type Props = {
   locale: "es" | "en";
@@ -24,7 +24,7 @@ const content = locale === "es"
       heading: "Política de cookies",
       intro:
         "Esta página detalla las cookies y el almacenamiento local utilizados en javi.io. Ningún script ni cookie de analítica se carga hasta que das tu consentimiento explícito.",
-      updated: "Última actualización: 18 de diciembre de 2026",
+      updated: `Última actualización: ${COOKIES_LAST_UPDATED.es}`,
       labels: {
         provider: "Proveedor",
         purpose: "Finalidad",
@@ -93,7 +93,7 @@ const content = locale === "es"
       manage: {
         heading: "Cómo gestionar o revocar tu consentimiento",
         body:
-          "Puedes aceptar, rechazar o cambiar tu decisión en cualquier momento pulsando el botón «Cookies» en el pie de página de cualquier ruta o utilizando el botón siguiente.",
+          "Puedes aceptar, rechazar o cambiar tu decisión en cualquier momento pulsando el botón «Cookies» en el pie de página de cualquier página o utilizando el botón siguiente.",
         revokeNote: `Al revocar el consentimiento se desactiva Google Analytics de inmediato (ga-disable-${GA_MEASUREMENT_ID}), se caducan y eliminan las cookies _ga y _ga_* existentes y no vuelve a cargarse ningún script analítico en futuras visitas.`,
         buttonLabel: "Cambiar preferencias de cookies",
         browser:
@@ -102,7 +102,7 @@ const content = locale === "es"
       rights: {
         heading: "Derechos y contacto",
         bodyBefore:
-          "Puedes ejercer tus derechos de acceso, rectificación, supresión, limitación u oposición escribiendo a",
+          "La base jurídica para el uso de cookies analíticas es tu consentimiento (art. 6.1.a del RGPD). Puedes ejercer tus derechos RGPD de acceso, rectificación, supresión, limitación, portabilidad u oposición escribiendo a",
         bodyMiddle:
           ". Si consideras que tus derechos no se han atendido adecuadamente, tienes derecho a presentar una reclamación ante la",
         aepdLabel: "Agencia Española de Protección de Datos (AEPD)",
@@ -112,7 +112,7 @@ const content = locale === "es"
       heading: "Cookie Policy",
       intro:
         "This page explains the cookies and browser storage used on javi.io. No analytics script or cookie loads until you give explicit consent.",
-      updated: "Last updated: December 18, 2026",
+      updated: `Last updated: ${COOKIES_LAST_UPDATED.en}`,
       labels: {
         provider: "Provider",
         purpose: "Purpose",
@@ -153,7 +153,7 @@ const content = locale === "es"
         },
         analytics: {
           heading: "Analytics cookies (require explicit consent)",
-          intro: `Only set after clicking «Accept» in the cookie banner, via Google Analytics 4 (${GA_MEASUREMENT_ID}).`,
+          intro: `Only set after clicking "Accept" in the cookie banner, via Google Analytics 4 (${GA_MEASUREMENT_ID}).`,
           items: [
             {
               name: "_ga",
@@ -190,7 +190,7 @@ const content = locale === "es"
       rights: {
         heading: "Your rights and contact",
         bodyBefore:
-          "You may exercise your GDPR rights of access, rectification, erasure, restriction, or objection by writing to",
+          "The legal basis for analytics cookies is your consent (Art. 6(1)(a) GDPR). You may exercise your GDPR rights of access, rectification, erasure, restriction, data portability, or objection by writing to",
         bodyMiddle:
           ". You also have the right to lodge a complaint with the",
         aepdLabel: "Spanish Data Protection Agency (AEPD)",
@@ -239,69 +239,39 @@ const content = locale === "es"
           {content.inventory.heading}
         </h2>
 
-        <div class="space-y-3">
-          <h3 class="text-base font-semibold text-black dark:text-white">
-            {content.inventory.technical.heading}
-          </h3>
-          <p class="text-sm text-neutral-600 dark:text-neutral-400">
-            {content.inventory.technical.intro}
-          </p>
-          <ul class="space-y-3">
-            {content.inventory.technical.items.map(item => (
-              <li class="rounded-lg border border-black/15 dark:border-white/20 p-4 space-y-2 text-sm">
-                <div class="font-mono font-semibold text-black dark:text-white">
-                  <code>{item.name}</code>
-                </div>
-                <dl class="grid grid-cols-1 sm:grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1">
-                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
-                    {content.labels.provider}
-                  </dt>
-                  <dd>{item.provider}</dd>
-                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
-                    {content.labels.purpose}
-                  </dt>
-                  <dd>{item.purpose}</dd>
-                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
-                    {content.labels.duration}
-                  </dt>
-                  <dd>{item.duration}</dd>
-                </dl>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div class="space-y-3">
-          <h3 class="text-base font-semibold text-black dark:text-white">
-            {content.inventory.analytics.heading}
-          </h3>
-          <p class="text-sm text-neutral-600 dark:text-neutral-400">
-            {content.inventory.analytics.intro}
-          </p>
-          <ul class="space-y-3">
-            {content.inventory.analytics.items.map(item => (
-              <li class="rounded-lg border border-black/15 dark:border-white/20 p-4 space-y-2 text-sm">
-                <div class="font-mono font-semibold text-black dark:text-white">
-                  <code>{item.name}</code>
-                </div>
-                <dl class="grid grid-cols-1 sm:grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1">
-                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
-                    {content.labels.provider}
-                  </dt>
-                  <dd>{item.provider}</dd>
-                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
-                    {content.labels.purpose}
-                  </dt>
-                  <dd>{item.purpose}</dd>
-                  <dt class="font-medium text-neutral-600 dark:text-neutral-400">
-                    {content.labels.duration}
-                  </dt>
-                  <dd>{item.duration}</dd>
-                </dl>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {[content.inventory.technical, content.inventory.analytics].map(section => (
+          <div class="space-y-3">
+            <h3 class="text-base font-semibold text-black dark:text-white">
+              {section.heading}
+            </h3>
+            <p class="text-sm text-neutral-600 dark:text-neutral-400">
+              {section.intro}
+            </p>
+            <ul class="space-y-3">
+              {section.items.map(item => (
+                <li class="rounded-lg border border-black/15 dark:border-white/20 p-4 space-y-2 text-sm">
+                  <div class="font-mono font-semibold text-black dark:text-white">
+                    <code>{item.name}</code>
+                  </div>
+                  <dl class="grid grid-cols-1 sm:grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1">
+                    <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                      {content.labels.provider}
+                    </dt>
+                    <dd>{item.provider}</dd>
+                    <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                      {content.labels.purpose}
+                    </dt>
+                    <dd>{item.purpose}</dd>
+                    <dt class="font-medium text-neutral-600 dark:text-neutral-400">
+                      {content.labels.duration}
+                    </dt>
+                    <dd>{item.duration}</dd>
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
 
       <section class="animate space-y-4">

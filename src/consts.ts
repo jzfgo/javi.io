@@ -80,6 +80,11 @@ export const COOKIES_ES: Metadata = {
     "Información sobre las cookies y el almacenamiento local utilizados en javi.io y cómo gestionar tu consentimiento.",
 };
 
+export const COOKIES_LAST_UPDATED = {
+  es: "18 de diciembre de 2026",
+  en: "December 18, 2026",
+} as const;
+
 export const AUTHOR = {
   NAME: "Javier Zapata",
   H1_EN: "Hi, I’m Javi.",
