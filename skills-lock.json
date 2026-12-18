@@ -1,12 +1,4 @@
 {
-  "skills": {
-    "writing-clearly-and-concisely": {
-      "commit": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
-      "computedHash": "435b361e25a4709cd61c14a820577e4533c1c7411224162771cbdf671670cf4a",
-      "skillPath": "skills/writing-clearly-and-concisely/SKILL.md",
-      "source": "obra/the-elements-of-style",
-      "sourceType": "github"
-    }
-  },
+  "skills": {},
   "version": 2
 }
