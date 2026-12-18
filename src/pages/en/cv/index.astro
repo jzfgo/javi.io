@@ -62,6 +62,8 @@ const allSkills = computeSkillWeights([
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
+  <meta name="description" content={`Curriculum vitae of ${profile.name} — ${profile.title}. Professional experience, certifications, and skills.`} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>{profile.name} — CV</title>
   <style is:inline>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -96,67 +98,69 @@ const allSkills = computeSkillWeights([
     .bullets li { margin-bottom: 1.5pt; }
     .summary { font-size: 10pt; line-height: 1.45; }
     .skills { font-size: 9pt; line-height: 1.6; }
-    .updated { font-size: 8pt; color: #888; margin-top: 18pt; text-align: right; }
+    .updated { font-size: 8pt; color: #595959; margin-top: 18pt; text-align: right; }
     @media print {
       body { padding: 0; max-width: 100%; }
     }
   </style>
 </head>
 <body>
-  <h1>{profile.name}</h1>
-  <p class="subtitle">{profile.title}</p>
-  <p class="contact">
-    {profile.email}
-    {profile.phone && <span> · {profile.phone}</span>}
-    {profile.location && <span> · {profile.location}</span>}
-    {profile.website && <span> · <a href={profile.website}>{profile.website.replace(/^https?:\/\/(www\.)?/, "")}</a></span>}
-    {profile.linkedin && <span> · <a href={profile.linkedin}>{profile.linkedin.replace(/^https?:\/\/(www\.)?/, "")}</a></span>}
-    {profile.github && <span> · <a href={profile.github}>{profile.github.replace(/^https?:\/\/(www\.)?/, "")}</a></span>}
-  </p>
+  <main>
+    <h1>{profile.name}</h1>
+    <p class="subtitle">{profile.title}</p>
+    <p class="contact">
+      {profile.email}
+      {profile.phone && <span> · {profile.phone}</span>}
+      {profile.location && <span> · {profile.location}</span>}
+      {profile.website && <span> · <a href={profile.website}>{profile.website.replace(/^https?:\/\/(www\.)?/, "")}</a></span>}
+      {profile.linkedin && <span> · <a href={profile.linkedin}>{profile.linkedin.replace(/^https?:\/\/(www\.)?/, "")}</a></span>}
+      {profile.github && <span> · <a href={profile.github}>{profile.github.replace(/^https?:\/\/(www\.)?/, "")}</a></span>}
+    </p>
 
-  {profile.summary && profile.summary[lang] && (
-    <>
-      <h2>{s.summary}</h2>
-      <p class="summary">{profile.summary[lang]}</p>
-    </>
-  )}
+    {profile.summary && profile.summary[lang] && (
+      <>
+        <h2>{s.summary}</h2>
+        <p class="summary">{profile.summary[lang]}</p>
+      </>
+    )}
 
-  <h2>{s.experience}</h2>
-  {work.map(entry => (
-    <div class="entry">
-      <div class="entry-header">
-        <span class="entry-company">{entry.data.company}</span>
-        <span class="entry-dates">{fmtRange(entry)}</span>
-      </div>
-      <div class="entry-meta">
-        {entry.data.role}{entry.data.location ? ` · ${entry.data.location}` : ""}
-      </div>
-      {entry.data.bullets && entry.data.bullets.length > 0 && (
-        <ul class="bullets">
-          {entry.data.bullets.map(b => <li>{b}</li>)}
-        </ul>
-      )}
-    </div>
-  ))}
-
-  {education.length > 0 && (
-    <>
-      <h2>{s.education}</h2>
-      {education.map(edu => (
-        <div class="entry">
-          <div class="entry-header">
-            <span class="entry-company">{edu.data.institution}</span>
-            <span class="entry-dates">{formatDate(edu.data.date)}</span>
-          </div>
-          <div class="entry-meta">{edu.data.degree}</div>
+    <h2>{s.experience}</h2>
+    {work.map(entry => (
+      <div class="entry">
+        <div class="entry-header">
+          <span class="entry-company">{entry.data.company}</span>
+          <span class="entry-dates">{fmtRange(entry)}</span>
         </div>
-      ))}
-    </>
-  )}
+        <div class="entry-meta">
+          {entry.data.role}{entry.data.location ? ` · ${entry.data.location}` : ""}
+        </div>
+        {entry.data.bullets && entry.data.bullets.length > 0 && (
+          <ul class="bullets">
+            {entry.data.bullets.map(b => <li>{b}</li>)}
+          </ul>
+        )}
+      </div>
+    ))}
 
-  <h2>{s.skills}</h2>
-  <p class="skills">{allSkills.join(" · ")}</p>
+    {education.length > 0 && (
+      <>
+        <h2>{s.education}</h2>
+        {education.map(edu => (
+          <div class="entry">
+            <div class="entry-header">
+              <span class="entry-company">{edu.data.institution}</span>
+              <span class="entry-dates">{formatDate(edu.data.date)}</span>
+            </div>
+            <div class="entry-meta">{edu.data.degree}</div>
+          </div>
+        ))}
+      </>
+    )}
 
-  {updatedLabel && <p class="updated">{updatedLabel}</p>}
+    <h2>{s.skills}</h2>
+    <p class="skills">{allSkills.join(" · ")}</p>
+
+    {updatedLabel && <p class="updated">{updatedLabel}</p>}
+  </main>
 </body>
 </html>

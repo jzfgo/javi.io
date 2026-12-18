@@ -25,7 +25,10 @@ for (const { htmlPath } of configs) {
 if (!existsSync(distCv)) mkdirSync(distCv, { recursive: true });
 if (!existsSync(publicCv)) mkdirSync(publicCv, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  channel: process.env.PW_CHANNEL || undefined,
+  executablePath: process.env.PW_EXECUTABLE_PATH || undefined,
+});
 try {
   for (const { lang, htmlPath } of configs) {
     const outPath = join(distCv, `javier-zapata-${lang}-${hash}.pdf`);
