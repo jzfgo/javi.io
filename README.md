@@ -27,19 +27,19 @@ pnpm dev
 
 ## Commands
 
-| Command                | Action                                                       |
-| :--------------------- | :----------------------------------------------------------- |
-| `pnpm install`         | Install dependencies                                         |
-| `pnpm dev`             | Start local dev server at `localhost:4321`                   |
-| `pnpm dev:network`     | Start local dev server exposed on the local network          |
-| `pnpm build`           | Run `astro check` and build production site to `./dist/`     |
-| `pnpm preview`         | Preview the production build locally                         |
-| `pnpm preview:network` | Preview the production build on the local network            |
-| `pnpm lint`            | Run ESLint                                                   |
-| `pnpm lint:fix`        | Auto-fix ESLint issues                                       |
-| `pnpm generate:cv`     | Generate CV PDF and DOCX files into `public/cv/`             |
-| `pnpm test:e2e`        | Run Playwright checks (filters, cookies, images, a11y)       |
-| `pnpm deploy`          | Publish `dist/` to GitHub Pages via `gh-pages`               |
+| Command                | Action                                                                      |
+| :--------------------- | :-------------------------------------------------------------------------- |
+| `pnpm install`         | Install dependencies                                                        |
+| `pnpm dev`             | Start local dev server at `localhost:4321`                                  |
+| `pnpm dev:network`     | Start local dev server exposed on the local network                         |
+| `pnpm build`           | Run `astro check` and build production site to `./dist/`                    |
+| `pnpm preview`         | Preview the production build locally                                        |
+| `pnpm preview:network` | Preview the production build on the local network                           |
+| `pnpm lint`            | Run ESLint                                                                  |
+| `pnpm lint:fix`        | Auto-fix ESLint issues                                                      |
+| `pnpm generate:cv`     | Generate CV PDF and DOCX files into `public/cv/` (requires `pnpm build`)    |
+| `pnpm test:e2e`        | Run Playwright checks (filters, cookies, images, a11y; requires `pnpm build`) |
+| `pnpm deploy`          | Publish `dist/` to GitHub Pages via `gh-pages`                              |
 
 See [AGENTS.md](AGENTS.md) for project conventions, content rules, and validation checklists.
 

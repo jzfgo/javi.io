@@ -88,7 +88,7 @@ The CV is built from TypeScript source in `src/cv/sections.ts` and rendered as a
 
 > **HARD STOP — before touching any file:** confirm a worktree is active (not `master`). If on `master`, create a worktree first. No exceptions.
 
-- Worktrees go in `.claude/worktrees/<branch>` (Worktrunk default via `.config/wt.toml`, with `.worktrees/` also gitignored — not as siblings to the repo)
+- Worktrees go in `.claude/worktrees/<branch>` (with `.worktrees/` also gitignored — not as siblings to the repo; `.config/wt.toml` configures Worktrunk hooks)
 - Squash-merge PRs by default
 - Check `git status` before and after changes to avoid unintended files in commits
 - `pnpm-lock.yaml` churn from platform-specific native bindings is not intentional — do not commit it

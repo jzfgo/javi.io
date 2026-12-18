@@ -1,4 +1,4 @@
-# Worktrees (.claude/worktrees/ is Claude Code's & Worktrunk's default location)
+# Worktrees (.claude/worktrees/ is Claude Code's default; .worktrees/ is also gitignored)
 .claude/worktrees/
 .worktrees/
 
