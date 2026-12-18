@@ -13,11 +13,11 @@ Previously known as **WebRunner**, the _leitmotif_ of Prism is to give users a t
 
 If AIR opened the desktop's doors to web developers, Prism opens that same door to everyone else.
 
-#### What's the point of this?
+## What's the point of this?
 
 If you're not familiar with web services like [GMail](http://mail.google.com/), [Google Calendar](http://www.google.com/calendar), [Facebook](http://es.facebook.com/), or [Meebo](http://www.meebo.com/), then not much. But if you use them every day, the picture changes. Prism spares you the process of opening your browser, typing in the address, logging in, and so on — instead putting your favourite web service a single click away (on your desktop, dock, Start menu, wherever you like). It also offers other benefits, such as better operating system integration (drag-and-drop file support, for example) and the ability to apply custom stylesheets to your application.
 
-#### What are the downsides?
+## What are the downsides?
 
 Its Achilles' heel is that **the resulting applications aren't as visually rich** as an AIR application can be. In principle, an app generated with Prism is little more than a website enclosed in a standard application window, whereas AIR (thanks largely to Flash) can have a completely custom shape and interface. A little creativity and CSS can work wonders, but classic web design has its limits.
 

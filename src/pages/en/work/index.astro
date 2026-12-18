@@ -43,7 +43,7 @@ const updatedLabel = cvUpdated
     <div class="space-y-10">
       <div class="animate space-y-1">
         <div class="flex items-center justify-between gap-4">
-          <span class="font-semibold text-black dark:text-white">Work</span>
+          <h1 class="font-semibold text-black dark:text-white">Work</h1>
           <div class="flex items-center gap-2 shrink-0">
             <a
               href={`/cv/javier-zapata-en-${cvHash}.pdf`}
@@ -72,7 +72,7 @@ const updatedLabel = cvUpdated
           </div>
         </div>
         {updatedLabel && (
-          <p class="text-xs opacity-50">{updatedLabel}</p>
+          <p class="text-xs text-black/60 dark:text-white/60">{updatedLabel}</p>
         )}
       </div>
 
@@ -101,13 +101,13 @@ const updatedLabel = cvUpdated
                     />
                   )}
                   <div>
-                    <div class="text-sm opacity-75">
+                    <div class="text-sm text-black/60 dark:text-white/60">
                       {dateRange(entry.data.dateStart, entry.data.dateEnd, "en")}
                     </div>
                     <div class="font-semibold text-black dark:text-white">
                       {entry.data.company}
                     </div>
-                    <div class="text-sm opacity-75">
+                    <div class="text-sm text-black/60 dark:text-white/60">
                       {entry.data.role}
                     </div>
                     <article>
@@ -144,7 +144,7 @@ const updatedLabel = cvUpdated
                     <div class="text-sm text-black dark:text-white opacity-90 leading-tight">
                       {cert.data.institution}
                     </div>
-                    <div class="text-xs text-black/50 dark:text-white/50">
+                    <div class="text-xs text-black/60 dark:text-white/60">
                       Issued {cert.data.date.toLocaleString("en", { month: "short", year: "numeric", timeZone: "UTC" })}
                     </div>
                     {cert.data.credentialUrl && (

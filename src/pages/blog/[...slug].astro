@@ -41,7 +41,7 @@ const alternateUrls = {
       </BackToPrev>
     </div>
     {translation && (
-      <div class="animate text-sm mt-4 opacity-75">
+      <div class="animate text-sm mt-4 text-black/60 dark:text-white/60">
         <a href={`/en/blog/${idToSlug(translation.id)}/`}>Read in English →</a>
       </div>
     )}
@@ -58,9 +58,9 @@ const alternateUrls = {
           {readingTime(post.body ?? "")} min de lectura
         </div>
       </div>
-      <div class="animate text-2xl font-semibold text-black dark:text-white">
+      <h1 class="animate text-2xl font-semibold text-black dark:text-white">
         {post.data.title}
-      </div>
+      </h1>
     </div>
     <article class="animate">
       <Content />
