@@ -1,9 +1,10 @@
 // scripts/test-a11y.mjs
 //
-// Regression test for accessibility invariants introduced in JAV-367:
+// Regression test for accessibility invariants introduced in JAV-367 and JAV-369:
 // - Every built non-redirect HTML page has a single <h1> first and no skipped heading levels
 // - Every Shiki syntax-highlighted code block token meets WCAG AA contrast (>= 4.5:1)
 // - <footer> renders immediately at opacity 1 without .animate across main routes
+// - /cv/ and /en/cv/ have /favicon.svg (200), localized description, noindex, <main>, no HTTP errors, and AA contrast on .updated
 //
 // Runs against the built site, so run `pnpm build` first.
 //   node scripts/test-a11y.mjs
@@ -62,9 +63,15 @@ function contrastRatio(fgHex, bgHex) {
 }
 
 function rgbToHex(rgb) {
-  const match = rgb.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  const match = rgb.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([0-9.]+))?\s*\)$/i);
   if (!match) {
     throw new Error(`Unexpected CSS color format: ${rgb}`);
+  }
+  if (match[4] !== undefined) {
+    const alpha = Number(match[4]);
+    if (Number.isNaN(alpha) || alpha < 1) {
+      throw new Error(`Translucent color not supported for solid contrast check: ${rgb}`);
+    }
   }
   return "#" + match.slice(1, 4).map(n => Number(n).toString(16).padStart(2, "0")).join("");
 }
@@ -190,10 +197,17 @@ try {
   });
 
   await step("CV pages have favicon, description, noindex, <main>, no 404s, and AA contrast on .updated", async () => {
+    // Headless Chromium may not fetch favicons during page.goto(), so this
+    // explicit fetch + the iconHref assertion below are the actual favicon guard
+    // (while page.on("response") catches any other broken subresources).
     const faviconRes = await fetch(`${BASE}/favicon.svg`);
     assert.ok(faviconRes.ok, `/favicon.svg returned HTTP ${faviconRes.status}`);
 
-    for (const route of ["/cv/", "/en/cv/"]) {
+    const cvPages = [
+      { route: "/cv/", expectedDescription: "Currículum vitae de" },
+      { route: "/en/cv/", expectedDescription: "Curriculum vitae of" },
+    ];
+    for (const { route, expectedDescription } of cvPages) {
       const failedResponses = [];
       const onResponse = (res) => {
         if (res.status() >= 400) {
@@ -221,6 +235,10 @@ try {
 
       assert.equal(cv.iconHref, "/favicon.svg", `${route}: expected <link rel="icon" href="/favicon.svg">`);
       assert.ok(cv.description.length > 0, `${route}: expected non-empty <meta name="description">`);
+      assert.ok(
+        cv.description.includes(expectedDescription),
+        `${route}: expected description to include "${expectedDescription}", got "${cv.description}"`,
+      );
       assert.equal(cv.robots, "noindex", `${route}: expected <meta name="robots" content="noindex">`);
       assert.equal(cv.mainCount, 1, `${route}: expected exactly 1 <main>, found ${cv.mainCount}`);
       assert.equal(cv.hasMainH1, true, `${route}: expected <h1> inside <main>`);
