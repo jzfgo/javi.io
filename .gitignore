@@ -1,13 +1,15 @@
-# agentic tooling
-# .claude/ is versioned (the skills symlink). Only local state stays out.
-.claude/settings.local.json
+# Worktrees (.claude/worktrees/ is Claude Code's & Worktrunk's default location)
 .claude/worktrees/
-cache/
-docs/{plans,specs,superpowers}/
-.superpowers/
-
-# Git worktrees
 .worktrees/
+
+# Agents
+.claude/settings.local.json
+.playwright-mcp/
+.remember/
+.superpowers/
+cache/
+/superpowers/
+docs/superpowers/plans/
 
 # build output
 .cache/
@@ -39,7 +41,6 @@ pnpm-debug.log*
 *~bak*
 
 # Deployment targets
-.netlify/
 resources/
 
 # CV full profile (contains phone — never commit)

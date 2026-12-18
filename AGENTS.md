@@ -75,7 +75,7 @@ Optional: `demoURL`, `repoURL`, `translationKey`, `hero` (image).
 
 ### CV generation
 
-The CV is built from TypeScript source in `src/cv/sections.ts` and rendered as a web page at `/cv`. The `pnpm generate:cv` command produces `public/cv/javier-zapata-{lang}-{hash}.pdf/.docx` (e.g. `javier-zapata-es-a3f2c1.pdf`) via Playwright + docx. Run this whenever `src/cv/` changes.
+The CV is built from TypeScript source in `src/cv/sections.ts` and rendered as a web page at `/cv`. The `pnpm generate:cv` command produces `public/cv/javier-zapata-{lang}-{hash}.pdf/.docx` (e.g. `javier-zapata-es-a3f2c1.pdf`) via Playwright + docx. `public/cv/` is gitignored and generated automatically in CI and deploy workflows — run `pnpm generate:cv` locally to verify changes to `src/cv/`, without committing the generated binaries.
 
 ## i18n Routing
 
@@ -88,7 +88,7 @@ The CV is built from TypeScript source in `src/cv/sections.ts` and rendered as a
 
 > **HARD STOP — before touching any file:** confirm a worktree is active (not `master`). If on `master`, create a worktree first. No exceptions.
 
-- Worktrees go in `.worktrees/<branch-name>` (not as siblings to the repo)
+- Worktrees go in `.claude/worktrees/<branch>` (Worktrunk default via `.config/wt.toml`, with `.worktrees/` also gitignored — not as siblings to the repo)
 - Squash-merge PRs by default
 - Check `git status` before and after changes to avoid unintended files in commits
 - `pnpm-lock.yaml` churn from platform-specific native bindings is not intentional — do not commit it
@@ -100,7 +100,7 @@ Before pushing any change:
 - [ ] `pnpm lint` passes
 - [ ] `pnpm build` passes (includes `astro check`)
 - [ ] If filter tabs, `Header.astro`, `/work`·`/projects`, `CookieBanner.astro`, `Footer.astro`, `Head.astro`, `src/lib/analytics.ts`, `IconImage.astro`, `HeroImage.astro`, `ArrowCard.astro`, `astro.config.mjs`, `global.css`, or page headings changed: `pnpm test:e2e` passes (`PW_CHANNEL=chrome` locally if Playwright's Chromium isn't installed)
-- [ ] If `src/cv/` changed: `pnpm generate:cv` run and output committed
+- [ ] If `src/cv/` changed: `pnpm generate:cv` passes locally (`public/cv/` is gitignored and built in CI/deploy — do not commit binaries)
 - [ ] Only intentional files changed (no `pnpm-lock.yaml` platform churn)
 
 ## Definition of Done
@@ -110,7 +110,7 @@ A task is complete only when **all** of the following are true:
 - [ ] Worktree confirmed active (not on `master`) before any file was touched
 - [ ] `pnpm lint && pnpm build` passes
 - [ ] Bilingual: any new content exists in both `*-es` and `*-en` (matching `translationKey` for blog/projects, identical filename for work)
-- [ ] CV output regenerated if `src/cv/` was touched
+- [ ] `pnpm generate:cv` verified if `src/cv/` was touched (output stays gitignored)
 - [ ] Only intentional files changed
 
 ## Bug Investigation
@@ -123,7 +123,7 @@ Limit exploration to ~3–5 file reads before either fixing or asking a targeted
 src/
   components/       # Astro components
   content/          # Content collections (blog, work, projects, education)
-  cv/               # CV data (sections.ts) and page
+  cv/               # CV data (sections.ts)
   layouts/          # PageLayout.astro
   lib/              # Client-side utilities (analytics.ts)
   pages/            # ES pages (default locale) + en/ subfolder for EN
@@ -132,5 +132,5 @@ src/
   content.config.ts # Collection schemas (Zod)
   types.ts          # Shared TypeScript types
 scripts/            # CV generation (Playwright PDF, docx) and Playwright E2E test scripts
-public/             # Static assets, CNAME, cv/ output
+public/             # Static assets, CNAME (cv/ generated at CI/deploy time, gitignored)
 ```

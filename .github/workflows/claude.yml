@@ -194,7 +194,7 @@ jobs:
 
           # La revisión automática de `pull_request` funciona igual que una
           # re-revisión con `@claude`: modo tag, el mismo prompt por defecto
-          # (título y cuerpo del PR, comentarios, archivos cambiados, CLAUDE.md)
+          # (título y cuerpo del PR, comentarios, archivos cambiados, AGENTS.md)
           # y un único comentario de seguimiento que se edita en el sitio.
           # `track_progress` es lo que fuerza el modo tag en este evento: sin él,
           # un `prompt` activa el modo agente, que no tiene herramienta para
@@ -204,14 +204,14 @@ jobs:
           #
           # No usa el plugin `code-review` para la revisión automática: ese
           # plugin solo conserva bugs de alta confianza e incumplimientos de
-          # CLAUDE.md citables, y descarta casos límite, riesgos y huecos de
+          # AGENTS.md citables, y descarta casos límite, riesgos y huecos de
           # tests. Sigue instalado (`--plugin-dir` en `claude_args`), así que
           # `@claude /code-review:code-review` lo ejecuta cuando se pide.
           #
           # El resto de triggers pasa un prompt vacío y la acción sigue la
           # instrucción del comentario que mencionó a @claude.
           track_progress: ${{ github.event_name == 'pull_request' }}
-          prompt: ${{ github.event_name == 'pull_request' && format('Review this pull request in full (HEAD {0}). Read the whole diff against the base branch and the code around it, and check it against the PR title and description and against every CLAUDE.md that covers the changed files. Report bugs, unhandled edge cases, risks, gaps in test coverage and mismatches with the description, and say which ones should block the merge. Post your findings in your comment even if there are none.', github.event.pull_request.head.sha) || '' }}
+          prompt: ${{ github.event_name == 'pull_request' && format('Review this pull request in full (HEAD {0}). Read the whole diff against the base branch and the code around it, and check it against the PR title and description and against every AGENTS.md that covers the changed files. Report bugs, unhandled edge cases, risks, gaps in test coverage and mismatches with the description, and say which ones should block the merge. Post your findings in your comment even if there are none.', github.event.pull_request.head.sha) || '' }}
 
           # Publicar NO es un problema de permisos: la acción publica con su
           # propio token emitido por OIDC (de ahí `id-token: write`), y por eso

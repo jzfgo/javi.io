@@ -293,10 +293,10 @@ jobs:
           You are acting as the fallback pull request code reviewer because Claude Code failed on this PR.
           Review pull request #${PR_NUMBER} in full (HEAD ${HEAD_SHA}).
 
-          Start by reading \`.gemini-review-context/pr.md\` and \`.gemini-review-context/diff.patch\`, then inspect the surrounding code and every \`CLAUDE.md\` covering the changed files using your read-only file/search tools.
+          Start by reading \`.gemini-review-context/pr.md\` and \`.gemini-review-context/diff.patch\`, then inspect the surrounding code and every \`AGENTS.md\` covering the changed files using your read-only file/search tools.
           If this fallback was triggered by a trusted \`@claude\` mention shown in \`.gemini-review-context/pr.md\`, also address any specific review focus requested there (you are strictly read-only: do not attempt to edit files or run commands).
 
-          Report bugs, unhandled edge cases, security or correctness risks, gaps in test coverage, and mismatches with the PR description or \`CLAUDE.md\`, and explicitly state which findings should block the merge.
+          Report bugs, unhandled edge cases, security or correctness risks, gaps in test coverage, and mismatches with the PR description or \`AGENTS.md\`, and explicitly state which findings should block the merge.
           Output ONLY the Markdown review body to post as a PR comment (concise, concrete, referencing file paths and line numbers). If you find no issues, state clearly that the PR looks good to merge.
           EOF
           )"

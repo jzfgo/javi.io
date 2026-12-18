@@ -6,7 +6,7 @@ import globals from "globals";
 import stylistic from "@stylistic/eslint-plugin";
 
 export default [
-  { ignores: [".astro/", ".cache/", ".vscode/", ".worktrees/", "dist/", "node_modules/", "public/"] },
+  { ignores: [".astro/", ".cache/", ".claude/worktrees/", ".worktrees/", "dist/", "node_modules/", "public/"] },
   {
     plugins: {
       "@stylistic": stylistic,
