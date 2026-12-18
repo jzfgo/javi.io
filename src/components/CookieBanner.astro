@@ -7,12 +7,16 @@ const copy = locale === "es"
   ? {
       regionLabel: "Preferencias de cookies",
       message: "Uso cookies analíticas para entender qué contenido resulta útil.",
+      policyLabel: "Política de cookies",
+      policyHref: "/cookies/",
       reject: "Rechazar",
       accept: "Aceptar",
     }
   : {
       regionLabel: "Cookie preferences",
       message: "I use analytics cookies to see what content is useful.",
+      policyLabel: "Cookie policy",
+      policyHref: "/en/cookies/",
       reject: "Reject",
       accept: "Accept",
     };
@@ -30,7 +34,12 @@ const btnClass =
     <div class="pointer-events-auto rounded-lg border border-black/15 dark:border-white/20 bg-stone-100/95 dark:bg-stone-900/95 backdrop-blur-sm px-4 py-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <p class="text-xs leading-relaxed text-stone-700 dark:text-stone-300">
-          {copy.message}
+          {copy.message}{" "}
+          <a
+            href={copy.policyHref}
+            data-cookie-policy-link
+            class="underline underline-offset-2 text-stone-800 dark:text-stone-200 hover:text-black dark:hover:text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white"
+          >{copy.policyLabel}</a>.
         </p>
         <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
           <button
@@ -64,15 +73,23 @@ const btnClass =
     trackPageView,
   } from "@lib/analytics";
 
+  let lastOpener: HTMLElement | null = null;
+
   function closeBanner(restoreFocus: boolean) {
     const banner = document.getElementById("cookie-banner");
     const wasReopened = banner?.dataset.open === "true";
+    const opener = lastOpener;
+    lastOpener = null;
     if (banner) {
       delete banner.dataset.open;
     }
     if (!restoreFocus) return;
     if (wasReopened) {
-      document.getElementById("cookie-settings-button")?.focus();
+      if (opener && opener.isConnected) {
+        opener.focus();
+      } else {
+        document.getElementById("cookie-settings-button")?.focus();
+      }
     } else {
       document.querySelector("main")?.focus({ preventScroll: true });
     }
@@ -109,9 +126,11 @@ const btnClass =
         return;
       }
 
-      if (target.closest("#cookie-settings-button")) {
+      const trigger = target.closest<HTMLElement>("#cookie-settings-button, [data-cookie-settings-trigger]");
+      if (trigger) {
         const banner = document.getElementById("cookie-banner");
         if (banner) {
+          lastOpener = trigger;
           banner.dataset.open = "true";
           document.getElementById("cookie-reject-button")?.focus();
         }

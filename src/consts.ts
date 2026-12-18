@@ -68,6 +68,23 @@ export const CREDITS_ES: Metadata = {
     "Agradecimientos y atribución del trabajo de terceros utilizado en este sitio.",
 };
 
+export const COOKIES_EN: Metadata = {
+  TITLE: "Cookie Policy",
+  DESCRIPTION:
+    "Information about the cookies and browser storage used on javi.io and how to manage your consent.",
+};
+
+export const COOKIES_ES: Metadata = {
+  TITLE: "Política de cookies",
+  DESCRIPTION:
+    "Información sobre las cookies y el almacenamiento local utilizados en javi.io y cómo gestionar tu consentimiento.",
+};
+
+export const COOKIES_LAST_UPDATED = {
+  es: "18 de diciembre de 2026",
+  en: "December 18, 2026",
+} as const;
+
 export const AUTHOR = {
   NAME: "Javier Zapata",
   H1_EN: "Hi, I’m Javi.",

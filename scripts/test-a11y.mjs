@@ -28,6 +28,8 @@ const FOOTER_ROUTES = [
   "/en/projects/",
   "/credits/",
   "/en/credits/",
+  "/cookies/",
+  "/en/cookies/",
 ];
 
 if (!existsSync("dist/index.html")) {
