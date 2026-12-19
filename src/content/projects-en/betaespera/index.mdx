@@ -17,6 +17,7 @@ skills:
   - "Playwright"
   - "PostgreSQL"
   - "React"
+  - "Resend"
   - "TypeScript"
 hero: ../../../assets/projects/betaespera/hero.webp
 ---
@@ -57,12 +58,20 @@ Pages also carry JSON-LD structured data (`Organization`, `WebSite`, `Article` o
 
 _GEO_ (_generative engine optimization_, getting the site into AI assistants' answers) involved a decision. `robots.txt` lets in the search crawlers from **ChatGPT**, **Claude**, **Gemini**, and **Perplexity**, because they cite and link to the source. Bots that only collect text to train models are kept out: the stories are intimate health accounts, and nobody gave permission for that.
 
+## Accessibility and forms
+
+The 100 in accessibility doesn't come from a one-off measurement. The _end-to-end_ tests run **axe** over every public page, including with the mobile menu open, with the forms in each of their states, and at mobile width. And if someone has asked their system to reduce motion (`prefers-reduced-motion`), smooth scrolling is turned off.
+
+"Share your story" and the comments are the two places where anyone can write, so they have several defenses: a honeypot field for bots, at most three submissions per hour from the same IP, and a daily cap for the whole site, because every story that comes in sends an email and the **Resend** quota has a limit. Comments come in as pending and only go live once approved.
+
 ## Infrastructure
 
 - **SQLite** locally and **PostgreSQL** on **Neon** for staging and production. In those two environments the schema only changes through migrations.
 - Images go to **Google Cloud Storage**.
+- The newsletter runs on **Resend** with double opt-in: the subscription only counts once the link in the email is clicked.
 - Some sections can be switched off per environment with _feature flags_. If one is off, its page doesn't even make it into the _build_.
-- CI on **GitHub Actions** (types, lint, formatting, and **Vitest** integration tests) plus _end-to-end_ tests with **Playwright**. Every push to `develop` deploys staging, and every push to `main` deploys production.
+- CI on **GitHub Actions** (types, lint, formatting, and **Vitest** integration tests, against SQLite and also against **PostgreSQL**) plus _end-to-end_ tests with **Playwright**. Every push to `develop` deploys staging, and every push to `main` deploys production.
+- **pnpm** won't install any version published less than seven days ago, in case one turns out to be compromised. Workflow actions are pinned by SHA, and **Dependabot** proposes the updates.
 
 ## How I built it
 
