@@ -253,6 +253,7 @@ try {
         expectedPosts.size,
         `${locale} blog post count mismatch: rendered ${posts.length}, content ${expectedPosts.size}`
       );
+      let withUpdatedDate = 0;
       for (const r of posts) {
         const slug = r.rel.slice(prefix.length).replace(/\/index\.html$/, "");
         const expected = expectedPosts.get(slug);
@@ -266,6 +267,7 @@ try {
         assert.equal(posting.datePublished, r.og["article:published_time"], `${r.rel}: datePublished must match article:published_time`);
         assert.equal(posting.datePublished, new Date(expected.date).toISOString(), `${r.rel}: datePublished mismatch`);
         if (expected.updatedDate) {
+          withUpdatedDate++;
           const expectedModified = new Date(expected.updatedDate).toISOString();
           assert.equal(posting.dateModified, expectedModified, `${r.rel}: dateModified mismatch`);
           assert.equal(r.og["article:modified_time"], expectedModified, `${r.rel}: article:modified_time mismatch`);
@@ -279,6 +281,7 @@ try {
         assert.equal(posting.author?.name, AUTHOR_NAME, `${r.rel}: author.name mismatch`);
         assert.equal(posting.mainEntityOfPage?.["@id"], r.canonical, `${r.rel}: mainEntityOfPage.@id mismatch`);
       }
+      assert.ok(withUpdatedDate > 0, `${locale}: no blog post sets updatedDate, so the dateModified/article:modified_time branch is untested`);
     }
   });
 
