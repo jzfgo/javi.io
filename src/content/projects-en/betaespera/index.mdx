@@ -1,0 +1,82 @@
+---
+title: "Betaespera"
+description: "Archive of real assisted reproduction stories told in the first person. A static Next.js site generated from Payload CMS, scoring 100/100 on Lighthouse and built to be found by search engines and AI assistants."
+date: 2026-12-01
+type: "personal"
+demoURL: "https://betaespera.es"
+translationKey: "betaespera"
+skills:
+  - "Antigravity"
+  - "Claude Code"
+  - "Claude Design"
+  - "Cloud Run"
+  - "Firebase"
+  - "GitHub Actions"
+  - "Google Cloud Platform (GCP)"
+  - "Next.js"
+  - "Payload CMS"
+  - "Playwright"
+  - "PostgreSQL"
+  - "React"
+  - "Resend"
+  - "TypeScript"
+hero: ../../../assets/projects/betaespera/hero.webp
+---
+
+import BetaesperaPublishFlow from "../../../components/diagrams/BetaesperaPublishFlow.astro";
+
+**Betaespera** is an archive of real assisted reproduction stories (in Spanish), told by the people who lived them. The name comes from the beta wait (_beta espera_ in Spanish), the days between the embryo transfer and the blood test that says whether there's a pregnancy. They're days of uncertainty, doubts, questions, anxiety, and nerves, and the site aims to help women get through them with the experiences of others who have already been there.
+
+Each story covers the treatment and how it ended. Whoever tells it can ask for it to be narrated as a podcast, with an AI-generated voice. Their own voice is never recorded. You can see it at [betaespera.es](https://betaespera.es).
+
+## Architecture
+
+What mattered most to me was for the site to show up in search engines and chatbots, and for that, performance is key. That's why the public site is static, and from what I'd already done with **Payload** and **Google Cloud**, I knew how to build it. As a bonus, it costs next to nothing: the admin panel on **Cloud Run** scales to zero when nobody's using it, the database on **Neon** shuts down when it gets no queries, and what the public sees is static HTML.
+
+It's a single **Next.js** app (with the _App Router_) that has **Payload CMS 3** built in, and it gets built in two different ways:
+
+- The **public site** is exported as static HTML and served from **Firebase Hosting**. Content comes out of the database at _build_ time, through **Payload**'s Local API.
+- The **admin panel** and the API run in _standalone_ mode on **Cloud Run**. Every time something is published in the CMS, the site is regenerated.
+
+The CMS handles stories (with quotes, callouts, and podcasts), comments (only approved ones show up), resources, a glossary, and clinics. Stories, resources, and clinics have drafts, and the preview uses the same components as the site, so what you see before publishing is what goes live.
+
+## How the site gets updated
+
+Since the site is static, every content change means generating it again. When something is published, unpublished, or deleted in **Payload**, a _hook_ (a function that runs on save) triggers the site workflow on **GitHub Actions**. Drafts trigger nothing, and comments only do when they go on or off the site.
+
+<BetaesperaPublishFlow lang="en" />
+
+The token the CMS uses only has workflow permissions (it can't touch the code), and the workflow only builds commits that are already on its environment's branch. Each environment has its own queue, with at most one deploy running and one pending. So ten publishes in a row end up as two _builds_, and the last one has everything.
+
+## Performance, SEO and GEO
+
+**Lighthouse** and **PageSpeed Insights** give it 100 in all four categories, on both mobile and desktop. Getting there meant measuring every change:
+
+- On mobile, the largest thing painted on the home page was the cookie banner, and it didn't show up until **React** had finished starting. Of the 4.9 s of LCP (how long the largest element takes to appear), 4.2 were that wait. Now the banner ships in the static HTML.
+- The body font, **Newsreader**, is served trimmed to the weights the site uses. The preloaded file goes from 279 KiB to 195 KiB.
+- On upload, each image gets WebP versions in several widths, because the static site has no image optimizer and the `srcset` has to come from those.
+
+For search engines, every page declares its canonical URL, and `sitemap.xml` and `robots.txt` are generated in the same _build_. A test fails if any fixed page is missing from the sitemap, and staging is served with a `noindex` header.
+
+Pages also carry JSON-LD structured data (`Organization`, `WebSite`, `Article` on stories and resources, and `FAQPage` on resources with questions), plus complete Open Graph tags, so a shared link shows up with a title, description, and image.
+
+_GEO_ (_generative engine optimization_, getting the site into AI assistants' answers) involved a decision. `robots.txt` lets in the search crawlers from **ChatGPT**, **Claude**, **Gemini**, and **Perplexity**, because they cite and link to the source. Bots that only collect text to train models are kept out: the stories are intimate health accounts, and nobody gave permission for that.
+
+## Accessibility and forms
+
+Fixing color contrast and accessible labels took accessibility from 94 to 100, and SEO from 91 to 100 along the way. To keep it from slipping, the _end-to-end_ tests run **axe** over every public page, including with the mobile menu open, with the forms in each of their states, and at mobile width. And if someone has asked their system to reduce motion (`prefers-reduced-motion`), smooth scrolling is turned off.
+
+"Share your story" and the comments are the two places where anyone can write, so they have several defenses: a honeypot field for bots, at most three submissions per hour from the same IP, and a daily cap for the whole site. That cap exists because every story that comes in sends an email, and the **Resend** quota has a limit. Comments come in as pending and only go live once approved.
+
+## Infrastructure
+
+- **SQLite** locally and **PostgreSQL** on **Neon** for staging and production. In those two environments the schema only changes through migrations.
+- Images go to **Google Cloud Storage**.
+- The newsletter runs on **Resend** with double opt-in: the subscription only counts once the link in the email is clicked.
+- Some sections can be switched off per environment with _feature flags_. If one is off, its page doesn't even make it into the _build_.
+- CI on **GitHub Actions** (types, lint, formatting, and **Vitest** integration tests, against SQLite and also against **PostgreSQL**) plus _end-to-end_ tests with **Playwright**. Every push to `develop` deploys staging, and every push to `main` deploys production.
+- **pnpm** won't install any version published less than seven days ago, in case one turns out to be compromised. Workflow actions are pinned by SHA, and **Dependabot** proposes the updates.
+
+## How I built it
+
+The stack and the infrastructure design are mine. The visual design was done entirely in **Claude Design**, and the implementation with **Claude Code** and **Antigravity**, using one _worktree_ (an isolated copy of the repository) per task.

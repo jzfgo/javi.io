@@ -1,0 +1,222 @@
+---
+/**
+ * Diagram: how a CMS change reaches the static Betaespera site.
+ * Inline SVG (not <img>) so it inherits `currentColor` and follows the
+ * class-based dark mode. Narrow viewBox so labels stay legible on mobile.
+ */
+interface Props {
+  lang: "es" | "en";
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  es: {
+    title: "Flujo de actualización de la web de Betaespera",
+    desc: "Al publicar, retirar o borrar contenido en Payload CMS (historias, comentarios, recursos, glosario, clínicas o imágenes), si cambia la web pública, el CMS avisa a GitHub Actions. Un push a develop o main también lo hace. GitHub Actions encola un build por entorno, genera la web estática leyendo la base de datos con la Local API y la sube a Firebase Hosting. Los borradores y los comentarios pendientes de moderar no lanzan nada.",
+    caption: "Del botón de publicar a Firebase Hosting.",
+    a: [
+      "Publicar, retirar o borrar contenido",
+      "historias, comentarios, recursos,",
+      "glosario, clínicas e imágenes",
+      "Payload CMS · Cloud Run",
+    ],
+    q: ["¿Cambia la", "web pública?"],
+    yes: "Sí",
+    no: "No",
+    skip: ["No se reconstruye", "borradores,", "comentarios sin moderar"],
+    b: ["Aviso a GitHub Actions", "workflow_dispatch · Actions: write"],
+    push: ["Push de código", "a develop o main,", "tras migrar el CMS"],
+    c: ["Cola por entorno", "uno en marcha y uno pendiente"],
+    d: ["Build estático de Next.js", "lee Neon con la Local API"],
+    e: ["Firebase Hosting", "staging o producción"],
+  },
+  en: {
+    title: "Betaespera site update flow",
+    desc: "When content (stories, comments, resources, glossary, clinics or images) is published, unpublished or deleted in Payload CMS and the public site changes, the CMS notifies GitHub Actions. A push to develop or main does too. GitHub Actions queues one build per environment, generates the static site by reading the database through the Local API, and uploads it to Firebase Hosting. Drafts and comments awaiting moderation trigger nothing.",
+    caption: "From the publish button to Firebase Hosting.",
+    a: [
+      "Publish, unpublish or delete content",
+      "stories, comments, resources,",
+      "glossary, clinics and images",
+      "Payload CMS · Cloud Run",
+    ],
+    q: ["Does the public", "site change?"],
+    yes: "Yes",
+    no: "No",
+    skip: ["No rebuild", "drafts,", "unmoderated comments"],
+    b: ["Notify GitHub Actions", "workflow_dispatch · Actions: write"],
+    push: ["Code push", "to develop or main,", "after CMS migrations"],
+    c: ["Per-environment queue", "one running, one pending"],
+    d: ["Next.js static build", "reads Neon via the Local API"],
+    e: ["Firebase Hosting", "staging or production"],
+  },
+}[lang];
+
+const id = `betaespera-flow-${lang}`;
+
+// Main column: x 16..296 (center 156). Side column: x 316..474 (center 395).
+const main = { x: 16, w: 280, cx: 156 };
+const side = { x: 316, w: 158, cx: 395 };
+// The first box is taller (it lists content types); everything below it
+// is drawn as before and shifted down by `SHIFT`.
+const A = { y: 16, h: 88 };
+const SHIFT = 32;
+const steps = [
+  { y: 216, label: t.b },
+  { y: 312, label: t.c },
+  { y: 408, label: t.d },
+  { y: 504, label: t.e, accent: true },
+];
+const H = 56;
+---
+
+<figure class="not-prose my-8">
+  <svg
+    viewBox={`0 0 490 ${576 + SHIFT}`}
+    role="img"
+    aria-labelledby={`${id}-title ${id}-desc`}
+    class="mx-auto h-auto w-full max-w-[490px] font-sans text-black/70 dark:text-white/75"
+  >
+    <title id={`${id}-title`}>{t.title}</title>
+    <desc id={`${id}-desc`}>{t.desc}</desc>
+    <defs>
+      <marker
+        id={`${id}-arrow`}
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+      </marker>
+    </defs>
+
+    {/* First step: what triggers the flow */}
+    <rect
+      x={main.x}
+      y={A.y}
+      width={main.w}
+      height={A.h}
+      rx="8"
+      fill="#5C7A6B"
+      fill-opacity="0.22"
+      stroke="currentColor"
+      stroke-width="1.25"></rect>
+    <text x={main.cx} y={A.y + 23} text-anchor="middle" font-size="13.5" font-weight="600" fill="currentColor">
+      {t.a[0]}
+    </text>
+    <text x={main.cx} y={A.y + 42} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
+      {t.a[1]}
+    </text>
+    <text x={main.cx} y={A.y + 57} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
+      {t.a[2]}
+    </text>
+    <text x={main.cx} y={A.y + 76} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
+      {t.a[3]}
+    </text>
+
+    <g transform={`translate(0 ${SHIFT})`}>
+
+    <g fill="none" stroke="currentColor" stroke-width="1.25">
+      {/* Main column arrows */}
+      <line x1={main.cx} y1={72} x2={main.cx} y2={98} marker-end={`url(#${id}-arrow)`}></line>
+      <line x1={main.cx} y1={182} x2={main.cx} y2={214} marker-end={`url(#${id}-arrow)`}></line>
+      <line x1={main.cx} y1={272} x2={main.cx} y2={310} marker-end={`url(#${id}-arrow)`}></line>
+      <line x1={main.cx} y1={368} x2={main.cx} y2={406} marker-end={`url(#${id}-arrow)`}></line>
+      <line x1={main.cx} y1={464} x2={main.cx} y2={502} marker-end={`url(#${id}-arrow)`}></line>
+      {/* "No" branch */}
+      <line x1={260} y1={140} x2={314} y2={140} marker-end={`url(#${id}-arrow)`}></line>
+      {/* Code push joins the queue */}
+      <path d={`M ${side.cx} 296 V 340 H 298`} marker-end={`url(#${id}-arrow)`}></path>
+    </g>
+
+    {/* Decision */}
+    <polygon
+      points={`${main.cx},100 260,140 ${main.cx},180 52,140`}
+      fill="#5C7A6B"
+      fill-opacity="0.08"
+      stroke="currentColor"
+      stroke-width="1.25"></polygon>
+    <text x={main.cx} y={136} text-anchor="middle" font-size="13" fill="currentColor">
+      {t.q[0]}
+    </text>
+    <text x={main.cx} y={153} text-anchor="middle" font-size="13" fill="currentColor">
+      {t.q[1]}
+    </text>
+    <text x={main.cx + 8} y={200} font-size="12" font-weight="600" fill="currentColor">
+      {t.yes}
+    </text>
+    <text x={280} y={132} font-size="12" font-weight="600" fill="currentColor">{t.no}</text>
+
+    {/* Main steps */}
+    {
+      steps.map((s) => (
+        <g>
+          <rect
+            x={main.x}
+            y={s.y}
+            width={main.w}
+            height={H}
+            rx="8"
+            fill="#5C7A6B"
+            fill-opacity={s.accent ? 0.22 : 0.08}
+            stroke="currentColor"
+            stroke-width="1.25"
+          />
+          <text x={main.cx} y={s.y + 24} text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">
+            {s.label[0]}
+          </text>
+          <text x={main.cx} y={s.y + 42} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
+            {s.label[1]}
+          </text>
+        </g>
+      ))
+    }
+
+    {/* Side: skipped */}
+    <rect
+      x={side.x}
+      y={106}
+      width={side.w}
+      height={68}
+      rx="8"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.25"
+      stroke-dasharray="4 3"></rect>
+    <text x={side.cx} y={128} text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">
+      {t.skip[0]}
+    </text>
+    <text x={side.cx} y={146} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">
+      {t.skip[1]}
+    </text>
+    <text x={side.cx} y={162} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">
+      {t.skip[2]}
+    </text>
+
+    {/* Side: code push */}
+    <rect
+      x={side.x}
+      y={228}
+      width={side.w}
+      height={68}
+      rx="8"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.25"></rect>
+    <text x={side.cx} y={250} text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">
+      {t.push[0]}
+    </text>
+    <text x={side.cx} y={268} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">
+      {t.push[1]}
+    </text>
+    <text x={side.cx} y={284} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">
+      {t.push[2]}
+    </text>
+    </g>
+  </svg>
+  <figcaption class="mt-3 text-center text-sm opacity-70">{t.caption}</figcaption>
+</figure>
