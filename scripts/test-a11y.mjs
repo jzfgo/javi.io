@@ -149,7 +149,8 @@ async function createAxeContext(browser, { viewport, theme, consent = "rejected"
 }
 
 async function openForAxe(page, route, { theme, expectDarkToggle = true }) {
-  await page.goto(`${BASE}${route}`, { waitUntil: "load" });
+  const response = await page.goto(`${BASE}${route}`, { waitUntil: "load" });
+  assert.ok(response?.ok(), `${route}: expected HTTP 2xx, got ${response?.status() ?? "no response"}`);
   if (expectDarkToggle) {
     const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
     assert.equal(isDark, theme === "dark", `${route}: expected dark mode=${theme === "dark"}, got ${isDark}`);
@@ -576,14 +577,32 @@ try {
             await openForAxe(axePage, route, { theme });
 
             await axePage.click("#tab-professional");
-            const proSelected = await axePage.getAttribute("#tab-professional", "aria-selected");
-            assert.equal(proSelected, "true", `${route} [tab-professional] (${viewport.name}, ${theme})`);
+            const proState = await axePage.evaluate(() => ({
+              selected: document.querySelector("#tab-professional")?.getAttribute("aria-selected"),
+              visibleTypes: Array.from(document.querySelectorAll("#project-list li"))
+                .filter(li => li.checkVisibility())
+                .map(li => li.dataset.filterShow?.split(" ")[1]),
+            }));
+            assert.equal(proState.selected, "true", `${route} [tab-professional] (${viewport.name}, ${theme})`);
+            assert.ok(
+              proState.visibleTypes.length > 0 && proState.visibleTypes.every(t => t === "professional"),
+              `${route} [tab-professional] visible items (${viewport.name}, ${theme}): ${JSON.stringify(proState.visibleTypes)}`,
+            );
             const proReport = await getAxeViolationReport(axePage, `${route} [tab-professional] (${viewport.name}, ${theme})`);
             if (proReport) routeErrors.push(proReport);
 
             await axePage.click("#tab-personal");
-            const personalSelected = await axePage.getAttribute("#tab-personal", "aria-selected");
-            assert.equal(personalSelected, "true", `${route} [tab-personal] (${viewport.name}, ${theme})`);
+            const personalState = await axePage.evaluate(() => ({
+              selected: document.querySelector("#tab-personal")?.getAttribute("aria-selected"),
+              visibleTypes: Array.from(document.querySelectorAll("#project-list li"))
+                .filter(li => li.checkVisibility())
+                .map(li => li.dataset.filterShow?.split(" ")[1]),
+            }));
+            assert.equal(personalState.selected, "true", `${route} [tab-personal] (${viewport.name}, ${theme})`);
+            assert.ok(
+              personalState.visibleTypes.length > 0 && personalState.visibleTypes.every(t => t === "personal"),
+              `${route} [tab-personal] visible items (${viewport.name}, ${theme}): ${JSON.stringify(personalState.visibleTypes)}`,
+            );
             const personalReport = await getAxeViolationReport(axePage, `${route} [tab-personal] (${viewport.name}, ${theme})`);
             if (personalReport) routeErrors.push(personalReport);
           }
@@ -608,7 +627,7 @@ try {
           window.scrollTo(0, 600);
         });
         await axePage.waitForFunction(() => document.documentElement.classList.contains("scrolled"));
-        const backToTopVisible = await axePage.evaluate(() => document.querySelector("#back-to-top")?.checkVisibility() === true);
+        const backToTopVisible = await axePage.evaluate(() => document.querySelector("#back-to-top")?.checkVisibility({ opacityProperty: true }) === true);
         assert.equal(backToTopVisible, true, `/ [scrolled] (${desktopViewport.name}, ${theme}): expected #back-to-top to be visible`);
         const report = await getAxeViolationReport(axePage, `/ [scrolled, #back-to-top visible] (${desktopViewport.name}, ${theme})`);
         if (report) routeErrors.push(report);
