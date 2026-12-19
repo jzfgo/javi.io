@@ -15,31 +15,38 @@ function walkContent(dir, results = []) {
   return results;
 }
 
-export function resolveBlogLastmod(data) {
-  const raw = data?.updatedDate ?? data?.date;
+function parseEditorialDate(raw) {
   if (!raw) return undefined;
   const parsed = raw instanceof Date ? raw : new Date(raw);
   return Number.isNaN(parsed.valueOf()) ? undefined : parsed.toISOString();
 }
 
-export function getBlogLastmodMap(siteOrigin = "https://javi.io", contentRoot = "src/content") {
+export function resolveBlogLastmod(data) {
+  return parseEditorialDate(data?.updatedDate) ?? parseEditorialDate(data?.date);
+}
+
+export function resolveProjectLastmod(data) {
+  return parseEditorialDate(data?.date);
+}
+
+export function getSitemapLastmodMap(siteOrigin = "https://javi.io", contentRoot = "src/content") {
   const base = `${siteOrigin.replace(/\/$/, "")}/`;
   const map = new Map();
   const sources = [
-    ["blog-es", "/blog/"],
-    ["blog-en", "/en/blog/"],
+    ["blog-es", "/blog/", resolveBlogLastmod],
+    ["blog-en", "/en/blog/", resolveBlogLastmod],
+    ["projects-es", "/projects/", resolveProjectLastmod],
+    ["projects-en", "/en/projects/", resolveProjectLastmod],
   ];
 
-  for (const [collectionDir, prefix] of sources) {
+  for (const [collectionDir, prefix, resolveLastmod] of sources) {
     const baseDir = join(contentRoot, collectionDir);
     for (const file of walkContent(baseDir)) {
       const { data } = matter(readFileSync(file, "utf8"));
       if (data.draft) continue;
       const rel = relative(baseDir, file).replace(/\\/g, "/");
-      // Keep in sync with idToSlug (src/lib/utils.ts) and readPublishedCollection (scripts/test-seo.mjs).
-      // Assumes filenames are already lowercase kebab-case: pages use post.id, which Astro's loader slugifies.
       const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
-      const lastmod = resolveBlogLastmod(data);
+      const lastmod = resolveLastmod(data);
       if (lastmod) {
         map.set(new URL(`${prefix}${slug}/`, base).href, lastmod);
       }

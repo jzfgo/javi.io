@@ -4,11 +4,11 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "node:path";
 import { computeCvMeta } from "./scripts/cv-meta.mjs";
-import { getBlogLastmodMap } from "./scripts/sitemap-meta.mjs";
+import { getSitemapLastmodMap } from "./scripts/sitemap-meta.mjs";
 
 const SITE_URL = "https://javi.io";
 const { hash: CV_HASH, updated: CV_UPDATED } = computeCvMeta();
-let blogLastmodMap;
+let sitemapLastmodMap;
 
 export default defineConfig({
   site: SITE_URL,
@@ -17,8 +17,8 @@ export default defineConfig({
     sitemap({
       filter: (page) => !/\/cv\/?$/.test(page),
       serialize(item) {
-        blogLastmodMap ??= getBlogLastmodMap(SITE_URL);
-        const lastmod = blogLastmodMap.get(item.url);
+        sitemapLastmodMap ??= getSitemapLastmodMap(SITE_URL);
+        const lastmod = sitemapLastmodMap.get(item.url);
         return lastmod ? { ...item, lastmod } : item;
       },
     }),
