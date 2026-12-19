@@ -1,0 +1,67 @@
+---
+title: "Betaespera"
+description: "Archivo de historias reales de reproducción asistida contadas en primera persona. Una web estática en Next.js que se genera desde Payload CMS, con 100/100 en Lighthouse y preparada para buscadores y asistentes de IA."
+date: 2026-12-01
+type: "personal"
+demoURL: "https://betaespera.es"
+translationKey: "betaespera"
+skills:
+  - "Claude Code"
+  - "Cloud Run"
+  - "Firebase"
+  - "GitHub Actions"
+  - "Next.js"
+  - "Payload CMS"
+  - "Playwright"
+  - "PostgreSQL"
+  - "React"
+  - "TypeScript"
+hero: ../../../assets/projects/betaespera/hero.webp
+---
+
+import BetaesperaPublishFlow from "../../../components/diagrams/BetaesperaPublishFlow.astro";
+
+**Betaespera** es un archivo de historias reales de reproducción asistida, contadas por quienes las han vivido. Cada historia recoge el tratamiento y cómo acabó, y algunas tienen también una versión en podcast. Se puede ver en [betaespera.es](https://betaespera.es).
+
+## Arquitectura
+
+Es una sola aplicación **Next.js** (con _App Router_) que lleva **Payload CMS 3** dentro, y que se construye de dos formas distintas:
+
+- La **web pública** se exporta como HTML estático y se sirve desde **Firebase Hosting**. El contenido sale de la base de datos en el momento del _build_, a través de la Local API de **Payload**.
+- El **panel de administración** y la API van en modo _standalone_ en **Cloud Run**. Cada vez que se publica algo en el CMS, la web se vuelve a generar.
+
+Desde el CMS se gestionan las historias (con citas, recuadros y podcast), los comentarios (solo salen los aprobados), los artículos, un glosario y las clínicas. Las historias, los artículos y las clínicas tienen borradores, y la vista previa usa los mismos componentes que la web, así que lo que ves antes de publicar es lo que sale.
+
+## Cómo se actualiza la web
+
+Como la web es estática, cada cambio de contenido obliga a generarla otra vez. Al publicar, despublicar o borrar algo en **Payload**, un _hook_ (una función que se ejecuta al guardar) lanza el workflow de la web en **GitHub Actions**. Los borradores no lanzan nada, y los comentarios solo cuando entran o salen de la web.
+
+<BetaesperaPublishFlow lang="es" />
+
+El token que usa el CMS solo tiene permiso para lanzar workflows, no para tocar el código, y el workflow solo construye commits que ya están en la rama de su entorno. Cada entorno tiene su cola, con como mucho un despliegue en marcha y otro pendiente. Así, diez publicaciones seguidas acaban en dos _builds_, y el último lleva todo.
+
+## Rendimiento, SEO y GEO
+
+**Lighthouse** le da 100/100. No salió a la primera: hubo que medir cada cambio y corregir varias cosas.
+
+- En móvil, lo más grande que se pintaba en la portada era el aviso de cookies, y no aparecía hasta que **React** terminaba de arrancar. De los 4,9 s de LCP (lo que tarda en verse el elemento más grande), 4,2 eran esa espera. Ahora el aviso ya viene en el HTML estático.
+- La fuente de los textos, **Newsreader**, se sirve recortada a los pesos que usa la web. La que se precarga pasa de 279 KiB a 195 KiB.
+- Al subir una imagen se generan versiones en WebP de varios anchos, porque la web estática no tiene optimizador de imágenes y el `srcset` tiene que salir de ahí.
+- Con los contrastes de color y las etiquetas accesibles corregidos, accesibilidad pasó de 94 a 100 y SEO de 91 a 100.
+
+Para los buscadores, cada página declara su URL canónica, y el `sitemap.xml` y el `robots.txt` se generan en el mismo _build_. Un test falla si alguna página fija se queda fuera del sitemap, y staging se sirve con una cabecera `noindex`.
+
+Las páginas llevan además datos estructurados en JSON-LD (`Organization`, `WebSite`, `Article` en historias y recursos, y `FAQPage` en los recursos con preguntas), y etiquetas Open Graph completas, para que un enlace compartido salga con título, descripción e imagen.
+
+Con el _GEO_ (_generative engine optimization_, que la web salga en las respuestas de los asistentes de IA) hay una decisión de por medio. El `robots.txt` deja entrar a los buscadores de **ChatGPT**, **Claude** y **Perplexity**, porque citan y enlazan la fuente. A los bots que recogen textos para entrenar modelos, no: las historias son relatos íntimos de salud, y nadie ha dado permiso para eso.
+
+## Infraestructura
+
+- **SQLite** en local y **PostgreSQL** en **Neon** para staging y producción. En esos dos entornos el esquema solo cambia con migraciones.
+- Las imágenes van a **Google Cloud Storage**.
+- Algunas secciones se pueden apagar por entorno con _feature flags_ (interruptores de funcionalidad). Si una está apagada, su página ni siquiera llega al _build_.
+- CI en **GitHub Actions** (tipos, lint, formato y tests de integración con **Vitest**) y tests _end-to-end_ con **Playwright**. Cada push a `develop` despliega staging, y cada push a `main` despliega producción.
+
+## Cómo lo he hecho
+
+Lo he desarrollado con **Claude Code**, con un _worktree_ (una copia aislada del repositorio) por cada tarea.

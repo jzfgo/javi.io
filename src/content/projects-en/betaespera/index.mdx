@@ -1,0 +1,67 @@
+---
+title: "Betaespera"
+description: "Archive of real assisted reproduction stories told in the first person. A static Next.js site generated from Payload CMS, scoring 100/100 on Lighthouse and built to be found by search engines and AI assistants."
+date: 2026-12-01
+type: "personal"
+demoURL: "https://betaespera.es"
+translationKey: "betaespera"
+skills:
+  - "Claude Code"
+  - "Cloud Run"
+  - "Firebase"
+  - "GitHub Actions"
+  - "Next.js"
+  - "Payload CMS"
+  - "Playwright"
+  - "PostgreSQL"
+  - "React"
+  - "TypeScript"
+hero: ../../../assets/projects/betaespera/hero.webp
+---
+
+import BetaesperaPublishFlow from "../../../components/diagrams/BetaesperaPublishFlow.astro";
+
+**Betaespera** is an archive of real assisted reproduction stories (in Spanish), told by the people who lived them. Each story covers the treatment and how it ended, and some also come with a podcast version. You can see it at [betaespera.es](https://betaespera.es).
+
+## Architecture
+
+It's a single **Next.js** app (with the _App Router_) that has **Payload CMS 3** built in, and it gets built in two different ways:
+
+- The **public site** is exported as static HTML and served from **Firebase Hosting**. Content comes out of the database at _build_ time, through **Payload**'s Local API.
+- The **admin panel** and the API run in _standalone_ mode on **Cloud Run**. Every time something is published in the CMS, the site is regenerated.
+
+The CMS handles stories (with quotes, callouts, and podcasts), comments (only approved ones show up), articles, a glossary, and clinics. Stories, articles, and clinics have drafts, and the preview uses the same components as the site, so what you see before publishing is what goes live.
+
+## How the site gets updated
+
+Since the site is static, every content change means generating it again. When something is published, unpublished, or deleted in **Payload**, a _hook_ (a function that runs on save) triggers the site workflow on **GitHub Actions**. Drafts trigger nothing, and comments only do when they go on or off the site.
+
+<BetaesperaPublishFlow lang="en" />
+
+The token the CMS uses can only trigger workflows, not touch the code, and the workflow only builds commits that are already on its environment's branch. Each environment has its own queue, with at most one deploy running and one pending. So ten publishes in a row end up as two _builds_, and the last one has everything.
+
+## Performance, SEO and GEO
+
+**Lighthouse** gives it 100/100. It didn't get there on the first try: every change was measured, and several things had to be fixed.
+
+- On mobile, the largest thing painted on the home page was the cookie banner, and it didn't show up until **React** had finished starting. Of the 4.9 s of LCP (how long the largest element takes to appear), 4.2 were that wait. Now the banner ships in the static HTML.
+- The body font, **Newsreader**, is served trimmed to the weights the site uses. The preloaded file goes from 279 KiB to 195 KiB.
+- On upload, each image gets WebP versions in several widths, because the static site has no image optimizer and the `srcset` has to come from those.
+- With color contrast and accessible labels fixed, accessibility went from 94 to 100 and SEO from 91 to 100.
+
+For search engines, every page declares its canonical URL, and `sitemap.xml` and `robots.txt` are generated in the same _build_. A test fails if any fixed page is missing from the sitemap, and staging is served with a `noindex` header.
+
+Pages also carry JSON-LD structured data (`Organization`, `WebSite`, `Article` on stories and resources, and `FAQPage` on resources with questions), plus complete Open Graph tags, so a shared link shows up with a title, description, and image.
+
+_GEO_ (_generative engine optimization_, getting the site into AI assistants' answers) involved a decision. `robots.txt` lets in the search crawlers from **ChatGPT**, **Claude**, and **Perplexity**, because they cite and link to the source. Bots that collect text to train models are kept out: the stories are intimate health accounts, and nobody gave permission for that.
+
+## Infrastructure
+
+- **SQLite** locally and **PostgreSQL** on **Neon** for staging and production. In those two environments the schema only changes through migrations.
+- Images go to **Google Cloud Storage**.
+- Some sections can be switched off per environment with _feature flags_. If one is off, its page doesn't even make it into the _build_.
+- CI on **GitHub Actions** (types, lint, formatting, and **Vitest** integration tests) plus _end-to-end_ tests with **Playwright**. Every push to `develop` deploys staging, and every push to `main` deploys production.
+
+## How I built it
+
+I built it with **Claude Code**, using one _worktree_ (an isolated copy of the repository) per task.
