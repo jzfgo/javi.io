@@ -30,7 +30,7 @@ Cada historia recoge el tratamiento y cómo acabó. Quien la cuenta puede pedir 
 
 ## Arquitectura
 
-Lo que más me importaba era que la web apareciera en los buscadores y en los chatbots, y para eso el rendimiento es clave. Por eso la parte pública es estática, y con lo que ya había hecho con **Payload** y **Google Cloud** sabía cómo montarlo. De paso, el coste es prácticamente cero: el panel en **Cloud Run** escala a cero cuando nadie lo usa, y lo que ve el público es HTML estático.
+Lo que más me importaba era que la web apareciera en los buscadores y en los chatbots, y para eso el rendimiento es clave. Por eso la parte pública es estática, y con lo que ya había hecho con **Payload** y **Google Cloud** sabía cómo montarlo. De paso, el coste es prácticamente cero: el panel en **Cloud Run** escala a cero cuando nadie lo usa, la base de datos en **Neon** se apaga cuando no recibe consultas, y lo que ve el público es HTML estático.
 
 Es una sola aplicación **Next.js** (con _App Router_) que lleva **Payload CMS 3** dentro, y que se construye de dos formas distintas:
 
