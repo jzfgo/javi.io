@@ -20,6 +20,7 @@ interface Props {
   alternateUrls?: { es: string; en: string };
   ogType?: "website" | "article";
   publishedTime?: Date | string;
+  modifiedTime?: Date | string;
   noindex?: boolean;
   jsonLd?: JsonLd | JsonLd[];
 }
@@ -34,6 +35,7 @@ const {
   alternateUrls,
   ogType = "website",
   publishedTime,
+  modifiedTime,
   noindex = false,
   jsonLd,
 } = Astro.props;
@@ -51,6 +53,9 @@ const ogLocaleAlternate = locale === "en" ? "es_ES" : "en_US";
 const imageURL = new URL(image, canonicalURL);
 const publishedTimeIso = publishedTime
   ? (publishedTime instanceof Date ? publishedTime.toISOString() : publishedTime)
+  : undefined;
+const modifiedTimeIso = modifiedTime
+  ? (modifiedTime instanceof Date ? modifiedTime.toISOString() : modifiedTime)
   : undefined;
 const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const rssHref = new URL(`${locale === "en" ? "/en" : ""}/rss.xml`, Astro.site ?? "https://javi.io/");
@@ -98,6 +103,9 @@ const rssHref = new URL(`${locale === "en" ? "/en" : ""}/rss.xml`, Astro.site ??
 <meta property="og:image" content={imageURL} />
 {ogType === "article" && publishedTimeIso && (
   <meta property="article:published_time" content={publishedTimeIso} />
+)}
+{ogType === "article" && modifiedTimeIso && (
+  <meta property="article:modified_time" content={modifiedTimeIso} />
 )}
 
 <!-- Twitter -->

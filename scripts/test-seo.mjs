@@ -17,6 +17,7 @@ import matter from "gray-matter";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import assert from "node:assert/strict";
+import { resolveBlogLastmod } from "./sitemap-meta.mjs";
 
 const DIST_DIR = "dist";
 const SITE_ORIGIN = "https://javi.io";
@@ -252,6 +253,9 @@ try {
         `${locale} blog post count mismatch: rendered ${posts.length}, content ${expectedPosts.size}`
       );
       for (const r of posts) {
+        const slug = r.rel.slice(prefix.length).replace(/\/index\.html$/, "");
+        const expected = expectedPosts.get(slug);
+        assert.ok(expected, `${r.rel}: missing matching frontmatter entry for slug "${slug}"`);
         assert.equal(r.og["og:type"], "article", `${r.rel}: og:type must be article`);
         assert.ok(isIsoDate(r.og["article:published_time"]), `${r.rel}: invalid article:published_time ${r.og["article:published_time"]}`);
         const posting = r.jsonLd.find((item) => item["@type"] === "BlogPosting");
@@ -259,6 +263,15 @@ try {
         assert.ok(typeof posting.headline === "string" && posting.headline.trim().length > 0, `${r.rel}: missing headline`);
         assert.ok(typeof posting.description === "string" && posting.description.trim().length > 0, `${r.rel}: missing description`);
         assert.equal(posting.datePublished, r.og["article:published_time"], `${r.rel}: datePublished must match article:published_time`);
+        assert.equal(posting.datePublished, new Date(expected.date).toISOString(), `${r.rel}: datePublished mismatch`);
+        if (expected.updatedDate) {
+          const expectedModified = new Date(expected.updatedDate).toISOString();
+          assert.equal(posting.dateModified, expectedModified, `${r.rel}: dateModified mismatch`);
+          assert.equal(r.og["article:modified_time"], expectedModified, `${r.rel}: article:modified_time mismatch`);
+        } else {
+          assert.equal(posting.dateModified, undefined, `${r.rel}: unexpected dateModified without updatedDate`);
+          assert.equal(r.og["article:modified_time"], undefined, `${r.rel}: unexpected article:modified_time without updatedDate`);
+        }
         assert.equal(posting.inLanguage, locale, `${r.rel}: inLanguage mismatch`);
         assertDistAssetExists(posting.image, `${r.rel} (BlogPosting.image)`);
         assert.equal(posting.author?.["@type"], "Person", `${r.rel}: author.@type mismatch`);
@@ -327,6 +340,43 @@ try {
     assert.equal(notFound.canonical, null, "404.html: must omit canonical");
     assert.equal(Object.keys(notFound.hreflangs).length, 0, "404.html: must omit hreflang links");
     assertTwitterMeta(notFound, "404.html");
+  });
+
+  await step("sitemap lastmod uses blog updatedDate with fallback to date", async () => {
+    assert.equal(
+      resolveBlogLastmod({ date: new Date("2026-01-01"), updatedDate: new Date("2026-06-15") }),
+      "2026-06-15T00:00:00.000Z"
+    );
+    assert.equal(
+      resolveBlogLastmod({ date: "2026-01-01", updatedDate: "2026-06-15" }),
+      "2026-06-15T00:00:00.000Z"
+    );
+    assert.equal(
+      resolveBlogLastmod({ date: new Date("2026-01-01") }),
+      "2026-01-01T00:00:00.000Z"
+    );
+    assert.equal(resolveBlogLastmod({}), undefined);
+
+    const sitemapPath = join(DIST_DIR, "sitemap-0.xml");
+    assert.ok(existsSync(sitemapPath), "Missing dist/sitemap-0.xml");
+    const sitemapXml = readFileSync(sitemapPath, "utf8");
+    const lastmodByUrl = new Map();
+    for (const match of sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)) {
+      lastmodByUrl.set(match[1], match[2]);
+    }
+
+    for (const [collectionDir, prefix] of [["blog-es", "/blog/"], ["blog-en", "/en/blog/"]]) {
+      const expectedPosts = readPublishedCollection(collectionDir);
+      for (const [slug, expected] of expectedPosts.entries()) {
+        const url = `${SITE_ORIGIN}${prefix}${slug}/`;
+        assert.ok(lastmodByUrl.has(url), `sitemap-0.xml missing blog URL: ${url}`);
+        assert.equal(
+          lastmodByUrl.get(url),
+          resolveBlogLastmod(expected),
+          `sitemap-0.xml lastmod mismatch for ${url}`
+        );
+      }
+    }
   });
 } finally {
   await browser?.close();

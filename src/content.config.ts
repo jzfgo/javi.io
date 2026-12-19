@@ -7,6 +7,7 @@ const blogSchema = ({ image }: SchemaContext) =>
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
     draft: z.boolean().optional(),
     translationKey: z.string().optional(),
     hero: image().optional(),
