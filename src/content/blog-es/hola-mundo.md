@@ -2,6 +2,7 @@
 title: "¡Hola Mundo!"
 description: "Esta entrada llega diez años tarde."
 date: 2020-01-01
+updatedDate: 2020-02-01
 translationKey: "hello-world"
 hero: "../../assets/blog/hello-world/yancy-min-842ofHC6MaI-unsplash.jpg"
 ---

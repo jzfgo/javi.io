@@ -2,6 +2,7 @@
 title: "Servicios de pago ofrecidos gratuitamente debido al Coronavirus COVID-19"
 description: "Recursos para sobrellevar el confinamiento."
 date: 2020-03-20
+updatedDate: 2020-04-03
 translationKey: "coronafreemium"
 hero: "../../assets/blog/coronafreemium/fusion-medical-animation-EAgGqOiDDMg-unsplash.jpg"
 ---

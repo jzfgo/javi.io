@@ -66,6 +66,7 @@ function walkContent(dir, results = []) {
   return results;
 }
 
+// Keep in sync with idToSlug (src/lib/utils.ts) and scripts/sitemap-meta.mjs.
 function readPublishedCollection(collectionDir) {
   const baseDir = join("src/content", collectionDir);
   const entries = new Map();

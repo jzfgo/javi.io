@@ -2,6 +2,7 @@
 title: "My recap of Scrimba's #JavaScriptmas"
 description: "It was a fun ride!"
 date: 2020-12-20
+updatedDate: 2020-12-24
 translationKey: "javascriptmas"
 hero: "../../assets/blog/javascriptmas/michael-hacker-OM5Zy3_7pGU-unsplash.jpg"
 ---

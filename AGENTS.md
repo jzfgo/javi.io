@@ -70,7 +70,7 @@ Both `work` and `education` entries support `include: { cv: bool, web: bool }` t
 
 ### Blog frontmatter
 
-Required: `title`, `description`, `date`. Optional: `updatedDate` (must be >= `date`; drives the "Updated" label, JSON-LD `dateModified`, `article:modified_time` and sitemap `<lastmod>`), `draft`, `translationKey`, `hero` (image).
+Required: `title`, `description`, `date`. Optional: `updatedDate` (must be later than `date`; drives the "Updated" label, JSON-LD `dateModified`, `article:modified_time` and sitemap `<lastmod>`), `draft`, `translationKey`, `hero` (image).
 
 ### Projects frontmatter
 

@@ -11,8 +11,8 @@ const blogSchema = ({ image }: SchemaContext) =>
     draft: z.boolean().optional(),
     translationKey: z.string().optional(),
     hero: image().optional(),
-  }).refine(d => !d.updatedDate || d.updatedDate >= d.date, {
-    message: "updatedDate must not be earlier than date",
+  }).refine(d => !d.updatedDate || d.updatedDate > d.date, {
+    message: "updatedDate must be later than date",
     path: ["updatedDate"],
   });
 

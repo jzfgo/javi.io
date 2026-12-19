@@ -2,6 +2,7 @@
 title: "Hello, World!"
 description: "This post is ten years late."
 date: 2020-01-01
+updatedDate: 2020-02-01
 translationKey: "hello-world"
 hero: "../../assets/blog/hello-world/yancy-min-842ofHC6MaI-unsplash.jpg"
 ---

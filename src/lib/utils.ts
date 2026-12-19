@@ -33,6 +33,7 @@ export function dateRange(startDate: Date, endDate?: Date | string, locale: stri
   return end ? `${startMonth} ${startYear} - ${end}` : `${startMonth} ${startYear}`;
 }
 
+// Keep in sync with scripts/sitemap-meta.mjs and readPublishedCollection (scripts/test-seo.mjs).
 export function idToSlug(id: string): string {
   return id.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
 }
