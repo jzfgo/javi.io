@@ -13,6 +13,7 @@
 // Runs against the built site, so run `pnpm build` first.
 //   node scripts/test-seo.mjs
 import { chromium } from "playwright";
+import matter from "gray-matter";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import assert from "node:assert/strict";
@@ -50,6 +51,31 @@ function walkHtml(dir, results = []) {
     }
   }
   return results;
+}
+
+function walkContent(dir, results = []) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      walkContent(full, results);
+    } else if (entry.endsWith(".md") || entry.endsWith(".mdx")) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function readPublishedCollection(collectionDir) {
+  const baseDir = join("src/content", collectionDir);
+  const entries = new Map();
+  for (const file of walkContent(baseDir)) {
+    const rel = relative(baseDir, file).replace(/\\/g, "/");
+    const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
+    const { data } = matter(readFileSync(file, "utf8"));
+    if (data.draft) continue;
+    entries.set(slug, data);
+  }
+  return entries;
 }
 
 function isIsoDate(value) {
@@ -217,8 +243,14 @@ try {
 
   await step("blog posts emit og:type=article, article:published_time, and BlogPosting JSON-LD", async () => {
     for (const [prefix, locale] of [["blog/", "es"], ["en/blog/", "en"]]) {
+      const expectedPosts = readPublishedCollection(locale === "es" ? "blog-es" : "blog-en");
       const posts = non404.filter((r) => r.rel.startsWith(prefix) && r.rel !== `${prefix}index.html`);
-      assert.ok(posts.length >= 16, `Expected >= 16 ${locale} blog posts, found ${posts.length}`);
+      assert.ok(posts.length > 0, `Expected at least one ${locale} blog post`);
+      assert.equal(
+        posts.length,
+        expectedPosts.size,
+        `${locale} blog post count mismatch: rendered ${posts.length}, content ${expectedPosts.size}`
+      );
       for (const r of posts) {
         assert.equal(r.og["og:type"], "article", `${r.rel}: og:type must be article`);
         assert.ok(isIsoDate(r.og["article:published_time"]), `${r.rel}: invalid article:published_time ${r.og["article:published_time"]}`);
@@ -238,44 +270,54 @@ try {
 
   await step("projects emit SoftwareSourceCode or CreativeWork JSON-LD", async () => {
     for (const [prefix, locale] of [["projects/", "es"], ["en/projects/", "en"]]) {
+      const expectedProjects = readPublishedCollection(locale === "es" ? "projects-es" : "projects-en");
       const projects = non404.filter((r) => r.rel.startsWith(prefix) && r.rel !== `${prefix}index.html`);
-      assert.ok(projects.length >= 25, `Expected >= 25 ${locale} projects, found ${projects.length}`);
+      assert.ok(projects.length > 0, `Expected at least one ${locale} project`);
+      assert.equal(
+        projects.length,
+        expectedProjects.size,
+        `${locale} project count mismatch: rendered ${projects.length}, content ${expectedProjects.size}`
+      );
+      let softwareSourceCodeCount = 0;
+      let creativeWorkCount = 0;
+      let demoUrlCount = 0;
+      let keywordsCount = 0;
       for (const r of projects) {
+        const slug = r.rel.slice(prefix.length).replace(/\/index\.html$/, "");
+        const expected = expectedProjects.get(slug);
+        assert.ok(expected, `${r.rel}: missing matching frontmatter entry for slug "${slug}"`);
         assert.equal(r.og["og:type"], "website", `${r.rel}: og:type must be website`);
         const item = r.jsonLd.find((entry) => entry["@type"] === "SoftwareSourceCode" || entry["@type"] === "CreativeWork");
         assert.ok(item, `${r.rel}: missing SoftwareSourceCode/CreativeWork JSON-LD`);
-        if (item["@type"] === "SoftwareSourceCode") {
-          assert.ok(typeof item.codeRepository === "string" && item.codeRepository.length > 0, `${r.rel}: missing codeRepository`);
+        if (expected.repoURL) {
+          softwareSourceCodeCount++;
+          assert.equal(item["@type"], "SoftwareSourceCode", `${r.rel}: expected SoftwareSourceCode when repoURL is set`);
+          assert.equal(item.codeRepository, expected.repoURL, `${r.rel}: codeRepository mismatch`);
         } else {
+          creativeWorkCount++;
+          assert.equal(item["@type"], "CreativeWork", `${r.rel}: expected CreativeWork when repoURL is absent`);
           assert.equal(item.codeRepository, undefined, `${r.rel}: CreativeWork should not include codeRepository`);
         }
         assert.ok(typeof item.name === "string" && item.name.trim().length > 0, `${r.rel}: missing name`);
         assert.ok(typeof item.description === "string" && item.description.trim().length > 0, `${r.rel}: missing description`);
         assert.ok(isIsoDate(item.dateCreated), `${r.rel}: invalid dateCreated ${item.dateCreated}`);
         assert.equal(item.inLanguage, locale, `${r.rel}: inLanguage mismatch`);
-        assert.ok(typeof item.url === "string" && item.url.startsWith("http"), `${r.rel}: invalid url ${item.url}`);
+        if (expected.demoURL) demoUrlCount++;
+        assert.equal(item.url, expected.demoURL ?? r.canonical, `${r.rel}: url mismatch`);
+        if (Array.isArray(expected.skills) && expected.skills.length > 0) {
+          keywordsCount++;
+          assert.deepEqual(item.keywords, expected.skills, `${r.rel}: keywords mismatch`);
+        } else {
+          assert.equal(item.keywords, undefined, `${r.rel}: unexpected keywords when skills are empty`);
+        }
         assert.equal(item.mainEntityOfPage?.["@id"], r.canonical, `${r.rel}: mainEntityOfPage.@id mismatch`);
         assertDistAssetExists(item.image, `${r.rel} (project.image)`);
         assert.equal(item.author?.name, AUTHOR_NAME, `${r.rel}: author.name mismatch`);
       }
-    }
-
-    for (const slug of ["javi-io", "agents", "carroquesi"]) {
-      const r = records.find((rec) => rec.rel === `projects/${slug}/index.html`);
-      assert.ok(r, `Missing projects/${slug}/index.html`);
-      const item = r.jsonLd.find((entry) => entry["@type"] === "SoftwareSourceCode");
-      assert.ok(item?.codeRepository, `projects/${slug}: expected SoftwareSourceCode with codeRepository`);
-    }
-    for (const [slug, expectedDemo] of [
-      ["betaespera", "https://betaespera.es"],
-      ["porcelanosa-ecommerce", "https://store.porcelanosa.com/"],
-    ]) {
-      const r = records.find((rec) => rec.rel === `projects/${slug}/index.html`);
-      assert.ok(r, `Missing projects/${slug}/index.html`);
-      const item = r.jsonLd.find((entry) => entry["@type"] === "CreativeWork");
-      assert.ok(item, `projects/${slug}: expected CreativeWork`);
-      assert.equal(item.url, expectedDemo, `projects/${slug}: url mismatch`);
-      assert.ok(Array.isArray(item.keywords) && item.keywords.length > 0, `projects/${slug}: expected non-empty keywords`);
+      assert.ok(softwareSourceCodeCount > 0, `${locale}: expected at least one SoftwareSourceCode project`);
+      assert.ok(creativeWorkCount > 0, `${locale}: expected at least one CreativeWork project`);
+      assert.ok(demoUrlCount > 0, `${locale}: expected at least one project with demoURL`);
+      assert.ok(keywordsCount > 0, `${locale}: expected at least one project with keywords`);
     }
   });
 

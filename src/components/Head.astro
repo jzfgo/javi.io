@@ -11,7 +11,7 @@ import lora600 from "@fontsource/lora/files/lora-latin-600-normal.woff2";
 
 import { ClientRouter } from "astro:transitions";
 import { SITE } from "@consts";
-import { serializeJsonLd, type JsonLd } from "@lib/seo";
+import { getSiteBase, serializeJsonLd, type JsonLd } from "@lib/seo";
 
 interface Props {
   title: string;
@@ -38,7 +38,7 @@ const {
   jsonLd,
 } = Astro.props;
 
-const siteBase = (Astro.site?.href ?? "https://javi.io/").replace(/\/$/, "");
+const siteBase = getSiteBase(Astro.site);
 const rawPath = Astro.url.pathname;
 const rawEsPath = rawPath.replace(/^\/en(\/|$)/, "/");
 const esPath = rawEsPath.endsWith("/") ? rawEsPath : `${rawEsPath}/`;

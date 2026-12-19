@@ -3,6 +3,10 @@ import { AUTHOR, HOME_EN, HOME_ES, SITE, SOCIALS } from "@consts";
 export type Locale = "es" | "en";
 export type JsonLd = Record<string, unknown>;
 
+export function getSiteBase(site?: URL): string {
+  return (site?.href ?? "https://javi.io/").replace(/\/$/, "");
+}
+
 export function serializeJsonLd(data: JsonLd): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
@@ -33,10 +37,7 @@ export function buildPersonJsonLd({
     "@id": `${siteBase}/#person`,
     name: AUTHOR.NAME,
     url: `${siteBase}/`,
-    jobTitle:
-      locale === "es"
-        ? "Desarrollador de Software & Tech Lead"
-        : "Software Developer & Tech Lead",
+    jobTitle: locale === "es" ? AUTHOR.JOB_TITLE_ES : AUTHOR.JOB_TITLE_EN,
     description: locale === "es" ? HOME_ES.DESCRIPTION : HOME_EN.DESCRIPTION,
     image: toAbsoluteUrl("/og-image.jpg", siteBase),
     knowsLanguage: ["es", "en"],

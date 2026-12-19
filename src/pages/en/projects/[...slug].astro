@@ -7,7 +7,7 @@ import BackToPrev from "@components/BackToPrev.astro";
 import HeroImage from "@components/HeroImage.astro";
 import Link from "@components/Link.astro";
 import { idToSlug } from "@lib/utils";
-import { buildProjectJsonLd } from "@lib/seo";
+import { buildProjectJsonLd, getSiteBase } from "@lib/seo";
 
 export async function getStaticPaths() {
   const projects = (await getCollection("projects-en"))
@@ -23,7 +23,7 @@ type Props = CollectionEntry<"projects-en">;
 const project = Astro.props;
 const { Content } = await render(project);
 
-const siteBase = (Astro.site?.href ?? "https://javi.io/").replace(/\/$/, "");
+const siteBase = getSiteBase(Astro.site);
 const canonicalUrl = `${siteBase}/en/projects/${idToSlug(project.id)}/`;
 const jsonLd = buildProjectJsonLd({
   siteBase,

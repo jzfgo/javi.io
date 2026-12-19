@@ -4,7 +4,7 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime, idToSlug } from "@lib/utils";
-import { buildBlogPostingJsonLd } from "@lib/seo";
+import { buildBlogPostingJsonLd, getSiteBase } from "@lib/seo";
 import BackToPrev from "@components/BackToPrev.astro";
 import HeroImage from "@components/HeroImage.astro";
 
@@ -27,7 +27,7 @@ const translation = post.data.translationKey
   ? enPosts.find(p => p.data.translationKey === post.data.translationKey)
   : enPosts.find(p => idToSlug(p.id) === idToSlug(post.id));
 
-const siteBase = (Astro.site?.href ?? "https://javi.io/").replace(/\/$/, "");
+const siteBase = getSiteBase(Astro.site);
 const alternateUrls = {
   es: `${siteBase}/blog/${idToSlug(post.id)}/`,
   en: translation ? `${siteBase}/en/blog/${idToSlug(translation.id)}/` : `${siteBase}/en/blog/`,

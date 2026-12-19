@@ -27,7 +27,7 @@ pnpm lint             # ESLint
 pnpm lint:fix         # ESLint with auto-fix
 pnpm astro check      # TypeScript / Astro type-checking only (faster than full build)
 pnpm generate:cv      # generate CV PDF + DOCX from src/cv/
-pnpm test:e2e         # Playwright checks for ?type= filters, language switch, cookie banner/GA4, optimized images & a11y regressions (needs pnpm build)
+pnpm test:e2e         # Playwright checks for ?type= filters, language switch, cookie banner/GA4, optimized images, a11y & SEO/JSON-LD/OG regressions (needs pnpm build)
 pnpm deploy           # push dist/ to GitHub Pages (run pnpm build first)
 ```
 
@@ -99,7 +99,7 @@ Before pushing any change:
 
 - [ ] `pnpm lint` passes
 - [ ] `pnpm build` passes (includes `astro check`)
-- [ ] If filter tabs, `Header.astro`, `/work`·`/projects`, `CookieBanner.astro`, `Footer.astro`, `Head.astro`, `src/lib/analytics.ts`, `IconImage.astro`, `HeroImage.astro`, `ArrowCard.astro`, `astro.config.mjs`, `global.css`, or page headings changed: `pnpm test:e2e` passes (`PW_CHANNEL=chrome` locally if Playwright's Chromium isn't installed)
+- [ ] If filter tabs, `Header.astro`, `/work`·`/projects`, `CookieBanner.astro`, `Footer.astro`, `Head.astro`, `PageLayout.astro`, `src/lib/analytics.ts`, `src/lib/seo.ts`, `IconImage.astro`, `HeroImage.astro`, `ArrowCard.astro`, `blog`/`projects` `[...slug].astro` pages, `404.astro`, `index.astro` homepages, `astro.config.mjs`, `global.css`, or page headings changed: `pnpm test:e2e` passes (`PW_CHANNEL=chrome` locally if Playwright's Chromium isn't installed)
 - [ ] If `src/cv/` changed: `pnpm generate:cv` passes locally (`public/cv/` is gitignored and built in CI/deploy — do not commit binaries)
 - [ ] Only intentional files changed (no `pnpm-lock.yaml` platform churn)
 
