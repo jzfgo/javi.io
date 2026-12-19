@@ -158,6 +158,20 @@ async function openForAxe(page, route, { theme, expectDarkToggle = true }) {
   }
 }
 
+async function getProjectFilterState(page, tabId, expectedType) {
+  return page.evaluate(({ id, type }) => {
+    const visibleItems = Array.from(document.querySelectorAll("#project-list li"))
+      .filter(li => li.checkVisibility());
+    return {
+      selected: document.querySelector(`#${id}`)?.getAttribute("aria-selected"),
+      visibleCount: visibleItems.length,
+      mismatched: visibleItems
+        .filter(li => !li.matches(`[data-filter-show~="${CSS.escape(type)}"]`))
+        .map(li => li.dataset.filterShow ?? ""),
+    };
+  }, { id: tabId, type: expectedType });
+}
+
 let failures = 0;
 async function step(name, fn) {
   try {
@@ -576,35 +590,16 @@ try {
           for (const route of ["/projects/", "/en/projects/"]) {
             await openForAxe(axePage, route, { theme });
 
-            await axePage.click("#tab-professional");
-            const proState = await axePage.evaluate(() => ({
-              selected: document.querySelector("#tab-professional")?.getAttribute("aria-selected"),
-              visibleTypes: Array.from(document.querySelectorAll("#project-list li"))
-                .filter(li => li.checkVisibility())
-                .map(li => li.dataset.filterShow?.split(" ")[1]),
-            }));
-            assert.equal(proState.selected, "true", `${route} [tab-professional] (${viewport.name}, ${theme})`);
-            assert.ok(
-              proState.visibleTypes.length > 0 && proState.visibleTypes.every(t => t === "professional"),
-              `${route} [tab-professional] visible items (${viewport.name}, ${theme}): ${JSON.stringify(proState.visibleTypes)}`,
-            );
-            const proReport = await getAxeViolationReport(axePage, `${route} [tab-professional] (${viewport.name}, ${theme})`);
-            if (proReport) routeErrors.push(proReport);
-
-            await axePage.click("#tab-personal");
-            const personalState = await axePage.evaluate(() => ({
-              selected: document.querySelector("#tab-personal")?.getAttribute("aria-selected"),
-              visibleTypes: Array.from(document.querySelectorAll("#project-list li"))
-                .filter(li => li.checkVisibility())
-                .map(li => li.dataset.filterShow?.split(" ")[1]),
-            }));
-            assert.equal(personalState.selected, "true", `${route} [tab-personal] (${viewport.name}, ${theme})`);
-            assert.ok(
-              personalState.visibleTypes.length > 0 && personalState.visibleTypes.every(t => t === "personal"),
-              `${route} [tab-personal] visible items (${viewport.name}, ${theme}): ${JSON.stringify(personalState.visibleTypes)}`,
-            );
-            const personalReport = await getAxeViolationReport(axePage, `${route} [tab-personal] (${viewport.name}, ${theme})`);
-            if (personalReport) routeErrors.push(personalReport);
+            for (const type of ["professional", "personal"]) {
+              const tabId = `tab-${type}`;
+              await axePage.click(`#${tabId}`);
+              const state = await getProjectFilterState(axePage, tabId, type);
+              assert.equal(state.selected, "true", `${route} [${tabId}] (${viewport.name}, ${theme})`);
+              assert.ok(state.visibleCount > 0, `${route} [${tabId}] (${viewport.name}, ${theme}): expected visible projects`);
+              assert.deepEqual(state.mismatched, [], `${route} [${tabId}] (${viewport.name}, ${theme}): unexpected visible project types`);
+              const report = await getAxeViolationReport(axePage, `${route} [${tabId}] (${viewport.name}, ${theme})`);
+              if (report) routeErrors.push(report);
+            }
           }
         } finally {
           await context.close();
