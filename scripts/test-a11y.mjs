@@ -1,15 +1,17 @@
 // scripts/test-a11y.mjs
 //
-// Regression test for accessibility invariants introduced in JAV-367, JAV-369, and JAV-386:
+// Regression test for accessibility invariants introduced in JAV-367, JAV-369, JAV-386, and JAV-387:
 // - Every built non-redirect HTML page has a single <h1> first and no skipped heading levels
 // - Every Shiki syntax-highlighted code block token meets WCAG AA contrast (>= 4.5:1)
 // - <footer> renders immediately at opacity 1 without .animate across main routes
 // - /cv/ and /en/cv/ have /favicon.svg (200), localized description, noindex, <main>, no HTTP errors, and AA contrast on .updated
 // - prefers-reduced-motion disables .animate translation/stagger and #back-to-top smooth scrolling
+// - @axe-core/playwright WCAG 2.1 AA checks pass across ES/EN routes, light/dark themes, desktop/mobile viewports, and interactive states
 //
 // Runs against the built site, so run `pnpm build` first.
 //   node scripts/test-a11y.mjs
 import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -32,6 +34,31 @@ const FOOTER_ROUTES = [
   "/cookies/",
   "/en/cookies/",
 ];
+const AXE_ROUTES = [
+  "/",
+  "/en/",
+  "/blog/",
+  "/en/blog/",
+  "/blog/sudo-en-linux-con-touch-id-sin-morir-en-el-intento/",
+  "/en/blog/sudo-on-linux-with-touch-id/",
+  "/work/",
+  "/en/work/",
+  "/projects/",
+  "/en/projects/",
+  "/projects/betaespera/",
+  "/en/projects/betaespera/",
+  "/credits/",
+  "/en/credits/",
+  "/cookies/",
+  "/en/cookies/",
+  "/404.html",
+];
+const AXE_CV_ROUTES = ["/cv/", "/en/cv/"];
+const AXE_VIEWPORTS = [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "mobile", width: 390, height: 844 },
+];
+const AXE_THEMES = ["light", "dark"];
 
 if (!existsSync("dist/index.html")) {
   console.error("Error: dist/ not found. Did you run pnpm build first?");
@@ -77,6 +104,57 @@ function rgbToHex(rgb) {
     }
   }
   return "#" + match.slice(1, 4).map(n => Number(n).toString(16).padStart(2, "0")).join("");
+}
+
+async function getAxeViolationReport(page, label) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+
+  if (results.violations.length === 0) return null;
+
+  const summary = results.violations.map(violation => {
+    const nodes = violation.nodes.slice(0, 3).map(node => {
+      const target = node.target.join(", ");
+      const detail = (node.failureSummary ?? "").replace(/\s+/g, " ").trim();
+      return `    - ${target}${detail ? `: ${detail}` : ""}`;
+    });
+    const remaining = violation.nodes.length - nodes.length;
+    if (remaining > 0) {
+      nodes.push(`    - ...and ${remaining} more node(s)`);
+    }
+    return `  [${violation.impact ?? "unknown"}] ${violation.id}: ${violation.help}\n${nodes.join("\n")}`;
+  }).join("\n");
+
+  return `${label}: ${results.violations.length} axe violation(s)\n${summary}`;
+}
+
+async function createAxeContext(browser, { viewport, theme, consent = "rejected" }) {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    colorScheme: theme,
+    reducedMotion: "reduce",
+  });
+  await context.addInitScript(({ themeValue, consentValue }) => {
+    try {
+      localStorage.setItem("theme", themeValue);
+      if (consentValue !== null) {
+        localStorage.setItem("cookie-consent", consentValue);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, { themeValue: theme, consentValue: consent });
+  return context;
+}
+
+async function openForAxe(page, route, { theme, expectDarkToggle = true }) {
+  await page.goto(`${BASE}${route}`, { waitUntil: "load" });
+  if (expectDarkToggle) {
+    const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+    assert.equal(isDark, theme === "dark", `${route}: expected dark mode=${theme === "dark"}, got ${isDark}`);
+    await page.waitForFunction(() => document.querySelectorAll(".animate:not(.show)").length === 0);
+  }
 }
 
 let failures = 0;
@@ -375,6 +453,170 @@ try {
     } finally {
       await normalContext.close();
     }
+  });
+
+  for (const viewport of AXE_VIEWPORTS) {
+    for (const theme of AXE_THEMES) {
+      await step(`axe-core: main routes (${viewport.name}, ${theme})`, async () => {
+        const routeErrors = [];
+        const context = await createAxeContext(browser, { viewport, theme, consent: "rejected" });
+        try {
+          const axePage = await context.newPage();
+          axePage.setDefaultTimeout(10000);
+          for (const route of AXE_ROUTES) {
+            await openForAxe(axePage, route, { theme });
+            const report = await getAxeViolationReport(axePage, `${route} (${viewport.name}, ${theme})`);
+            if (report) routeErrors.push(report);
+          }
+        } finally {
+          await context.close();
+        }
+        assert.equal(routeErrors.length, 0, routeErrors.join("\n\n"));
+      });
+    }
+  }
+
+  await step("axe-core: CV pages pass WCAG 2.1 AA on desktop and mobile", async () => {
+    const routeErrors = [];
+    for (const viewport of AXE_VIEWPORTS) {
+      const context = await createAxeContext(browser, { viewport, theme: "light", consent: "rejected" });
+      try {
+        const axePage = await context.newPage();
+        axePage.setDefaultTimeout(10000);
+        for (const route of AXE_CV_ROUTES) {
+          await openForAxe(axePage, route, { theme: "light", expectDarkToggle: false });
+          const report = await getAxeViolationReport(axePage, `${route} (${viewport.name}, light)`);
+          if (report) routeErrors.push(report);
+        }
+      } finally {
+        await context.close();
+      }
+    }
+    assert.equal(routeErrors.length, 0, routeErrors.join("\n\n"));
+  });
+
+  await step("axe-core: open cookie banner passes WCAG 2.1 AA across locales, themes, and viewports", async () => {
+    const routeErrors = [];
+    for (const viewport of AXE_VIEWPORTS) {
+      for (const theme of AXE_THEMES) {
+        const pendingContext = await createAxeContext(browser, { viewport, theme, consent: null });
+        try {
+          const axePage = await pendingContext.newPage();
+          axePage.setDefaultTimeout(10000);
+          for (const route of ["/", "/en/"]) {
+            await openForAxe(axePage, route, { theme });
+            const bannerVisible = await axePage.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility() === true);
+            assert.equal(bannerVisible, true, `${route} (${viewport.name}, ${theme}): expected #cookie-banner to be visible in pending state`);
+            const report = await getAxeViolationReport(axePage, `${route} [cookie banner pending] (${viewport.name}, ${theme})`);
+            if (report) routeErrors.push(report);
+          }
+        } finally {
+          await pendingContext.close();
+        }
+
+        const reopenedContext = await createAxeContext(browser, { viewport, theme, consent: "rejected" });
+        try {
+          const axePage = await reopenedContext.newPage();
+          axePage.setDefaultTimeout(10000);
+          for (const route of ["/cookies/", "/en/cookies/"]) {
+            await openForAxe(axePage, route, { theme });
+            await axePage.click("[data-cookie-settings-trigger]");
+            const reopened = await axePage.evaluate(() => {
+              const el = document.querySelector("#cookie-banner");
+              return el
+                ? { open: el.dataset.open, visible: el.checkVisibility() }
+                : null;
+            });
+            assert.deepEqual(reopened, { open: "true", visible: true }, `${route} (${viewport.name}, ${theme}): expected reopened #cookie-banner to be open and visible`);
+            const report = await getAxeViolationReport(axePage, `${route} [cookie banner reopened] (${viewport.name}, ${theme})`);
+            if (report) routeErrors.push(report);
+          }
+        } finally {
+          await reopenedContext.close();
+        }
+      }
+    }
+    assert.equal(routeErrors.length, 0, routeErrors.join("\n\n"));
+  });
+
+  await step("axe-core: filtered states on /work and /projects pass WCAG 2.1 AA across themes and viewports", async () => {
+    const routeErrors = [];
+    for (const viewport of AXE_VIEWPORTS) {
+      for (const theme of AXE_THEMES) {
+        const context = await createAxeContext(browser, { viewport, theme, consent: "rejected" });
+        try {
+          const axePage = await context.newPage();
+          axePage.setDefaultTimeout(10000);
+
+          for (const route of ["/work/", "/en/work/"]) {
+            await openForAxe(axePage, route, { theme });
+
+            await axePage.click("#tab-work");
+            const workState = await axePage.evaluate(() => ({
+              selected: document.querySelector("#tab-work")?.getAttribute("aria-selected"),
+              workVisible: document.querySelector("#work-content")?.checkVisibility() === true,
+              certsVisible: document.querySelector("#certs-content")?.checkVisibility() === true,
+            }));
+            assert.deepEqual(workState, { selected: "true", workVisible: true, certsVisible: false }, `${route} [tab-work] (${viewport.name}, ${theme})`);
+            const workReport = await getAxeViolationReport(axePage, `${route} [tab-work] (${viewport.name}, ${theme})`);
+            if (workReport) routeErrors.push(workReport);
+
+            await axePage.click("#tab-certifications");
+            const certsState = await axePage.evaluate(() => ({
+              selected: document.querySelector("#tab-certifications")?.getAttribute("aria-selected"),
+              workVisible: document.querySelector("#work-content")?.checkVisibility() === true,
+              certsVisible: document.querySelector("#certs-content")?.checkVisibility() === true,
+            }));
+            assert.deepEqual(certsState, { selected: "true", workVisible: false, certsVisible: true }, `${route} [tab-certifications] (${viewport.name}, ${theme})`);
+            const certsReport = await getAxeViolationReport(axePage, `${route} [tab-certifications] (${viewport.name}, ${theme})`);
+            if (certsReport) routeErrors.push(certsReport);
+          }
+
+          for (const route of ["/projects/", "/en/projects/"]) {
+            await openForAxe(axePage, route, { theme });
+
+            await axePage.click("#tab-professional");
+            const proSelected = await axePage.getAttribute("#tab-professional", "aria-selected");
+            assert.equal(proSelected, "true", `${route} [tab-professional] (${viewport.name}, ${theme})`);
+            const proReport = await getAxeViolationReport(axePage, `${route} [tab-professional] (${viewport.name}, ${theme})`);
+            if (proReport) routeErrors.push(proReport);
+
+            await axePage.click("#tab-personal");
+            const personalSelected = await axePage.getAttribute("#tab-personal", "aria-selected");
+            assert.equal(personalSelected, "true", `${route} [tab-personal] (${viewport.name}, ${theme})`);
+            const personalReport = await getAxeViolationReport(axePage, `${route} [tab-personal] (${viewport.name}, ${theme})`);
+            if (personalReport) routeErrors.push(personalReport);
+          }
+        } finally {
+          await context.close();
+        }
+      }
+    }
+    assert.equal(routeErrors.length, 0, routeErrors.join("\n\n"));
+  });
+
+  await step("axe-core: scrolled state with #back-to-top visible passes WCAG 2.1 AA in light and dark", async () => {
+    const routeErrors = [];
+    const desktopViewport = AXE_VIEWPORTS[0];
+    for (const theme of AXE_THEMES) {
+      const context = await createAxeContext(browser, { viewport: desktopViewport, theme, consent: "rejected" });
+      try {
+        const axePage = await context.newPage();
+        axePage.setDefaultTimeout(10000);
+        await openForAxe(axePage, "/", { theme });
+        await axePage.evaluate(() => {
+          window.scrollTo(0, 600);
+        });
+        await axePage.waitForFunction(() => document.documentElement.classList.contains("scrolled"));
+        const backToTopVisible = await axePage.evaluate(() => document.querySelector("#back-to-top")?.checkVisibility() === true);
+        assert.equal(backToTopVisible, true, `/ [scrolled] (${desktopViewport.name}, ${theme}): expected #back-to-top to be visible`);
+        const report = await getAxeViolationReport(axePage, `/ [scrolled, #back-to-top visible] (${desktopViewport.name}, ${theme})`);
+        if (report) routeErrors.push(report);
+      } finally {
+        await context.close();
+      }
+    }
+    assert.equal(routeErrors.length, 0, routeErrors.join("\n\n"));
   });
 } finally {
   await browser?.close();
