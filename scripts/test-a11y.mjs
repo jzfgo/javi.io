@@ -328,6 +328,24 @@ try {
       await reducePage.click("#back-to-top");
       const reduceScrollOptions = await reducePage.evaluate(() => window.__scrollToOptions);
       assert.deepEqual(reduceScrollOptions, [{ top: 0, behavior: "auto" }], "expected #back-to-top to use behavior: 'auto' under reduced motion");
+
+      await reducePage.evaluate(() => {
+        window.__staggerDelays = [];
+        window.__clientNavLoaded = false;
+        document.addEventListener("astro:page-load", () => {
+          window.__clientNavLoaded = true;
+        }, { once: true });
+      });
+      await reducePage.click("header nav a[href=\"/work/\"]");
+      await reducePage.waitForFunction(() => window.__clientNavLoaded && location.pathname === "/work/");
+      const navAnimateCheck = await reducePage.evaluate(() => ({
+        count: document.querySelectorAll(".animate").length,
+        unshown: document.querySelectorAll(".animate:not(.show)").length,
+        staggerDelays: window.__staggerDelays,
+      }));
+      assert.ok(navAnimateCheck.count >= 2, `expected at least 2 .animate elements on /work/, got ${navAnimateCheck.count}`);
+      assert.equal(navAnimateCheck.unshown, 0, "all .animate elements should have .show immediately after ClientRouter navigation under reduced motion");
+      assert.deepEqual(navAnimateCheck.staggerDelays, [], "expected no staggered setTimeout delays (>= 150ms) after ClientRouter navigation under reduced motion");
     } finally {
       await reduceContext.close();
     }
@@ -339,7 +357,10 @@ try {
       await normalPage.goto(`${BASE}/`, { waitUntil: "load" });
 
       const staggerDelays = await normalPage.evaluate(() => window.__staggerDelays);
-      assert.ok(staggerDelays.includes(150), `expected 150ms stagger delay under no-preference, got ${JSON.stringify(staggerDelays)}`);
+      assert.ok(
+        staggerDelays.includes(150) && staggerDelays.includes(300),
+        `expected 150ms and 300ms stagger delays under no-preference, got ${JSON.stringify(staggerDelays)}`,
+      );
 
       await normalPage.evaluate(() => {
         window.scrollTo(0, 600);
