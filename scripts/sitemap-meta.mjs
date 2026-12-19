@@ -45,6 +45,8 @@ export function getSitemapLastmodMap(siteOrigin = "https://javi.io", contentRoot
       const { data } = matter(readFileSync(file, "utf8"));
       if (data.draft) continue;
       const rel = relative(baseDir, file).replace(/\\/g, "/");
+      // Keep in sync with idToSlug (src/lib/utils.ts) and readPublishedCollection (scripts/test-seo.mjs).
+      // Assumes filenames are already lowercase kebab-case: pages use post.id, which Astro's loader slugifies.
       const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
       const lastmod = resolveLastmod(data);
       if (lastmod) {
