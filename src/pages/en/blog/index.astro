@@ -48,6 +48,7 @@ const eagerPostIds = new Set(data.slice(0, 4).map(post => post.id));
                     href={`/en/blog/${idToSlug(post.id)}/`}
                     icon={icons[post.data.translationKey ?? idToSlug(post.id)]}
                     iconLoading={eagerPostIds.has(post.id) ? "eager" : "lazy"}
+                    showDate
                   />
                 </li>
               ))}

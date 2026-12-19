@@ -13,6 +13,7 @@ type Props = {
   alternateUrls?: { es: string; en: string };
   ogType?: "website" | "article";
   publishedTime?: Date | string;
+  modifiedTime?: Date | string;
   noindex?: boolean;
   jsonLd?: JsonLd | JsonLd[];
 };
@@ -24,6 +25,7 @@ const {
   alternateUrls,
   ogType,
   publishedTime,
+  modifiedTime,
   noindex,
   jsonLd,
 } = Astro.props;
@@ -40,6 +42,7 @@ const pageTitle = title.startsWith(AUTHOR.NAME) ? title : `${title} | ${AUTHOR.N
       alternateUrls={alternateUrls}
       ogType={ogType}
       publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
       noindex={noindex}
       jsonLd={jsonLd}
     />

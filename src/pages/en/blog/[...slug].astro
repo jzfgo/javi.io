@@ -39,6 +39,7 @@ const jsonLd = buildBlogPostingJsonLd({
   title: post.data.title,
   description: post.data.description,
   datePublished: post.data.date,
+  dateModified: post.data.updatedDate,
   image: post.data.hero?.src,
 });
 ---
@@ -50,6 +51,7 @@ const jsonLd = buildBlogPostingJsonLd({
   alternateUrls={alternateUrls}
   ogType="article"
   publishedTime={post.data.date}
+  modifiedTime={post.data.updatedDate}
   jsonLd={jsonLd}
 >
   <Container>
@@ -67,11 +69,19 @@ const jsonLd = buildBlogPostingJsonLd({
       <HeroImage src={post.data.hero} alt={post.data.title} />
     )}
     <div class="space-y-1 my-10">
-      <div class="animate flex items-center gap-1.5">
+      <div class="animate flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
         <div class="font-base text-sm">
           <FormattedDate date={post.data.date} />
         </div>
-        &bull;
+        {post.data.updatedDate && (
+          <>
+            <span aria-hidden="true">&bull;</span>
+            <div class="font-base text-sm">
+              Updated: <FormattedDate date={post.data.updatedDate} />
+            </div>
+          </>
+        )}
+        <span aria-hidden="true">&bull;</span>
         <div class="font-base text-sm">
           {readingTime(post.body ?? "")} min read
         </div>

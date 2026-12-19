@@ -7,9 +7,13 @@ const blogSchema = ({ image }: SchemaContext) =>
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
     draft: z.boolean().optional(),
     translationKey: z.string().optional(),
     hero: image().optional(),
+  }).refine(d => !d.updatedDate || d.updatedDate > d.date, {
+    message: "updatedDate must be later than date",
+    path: ["updatedDate"],
   });
 
 const blogEs = defineCollection({

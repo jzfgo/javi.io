@@ -1,0 +1,50 @@
+// scripts/sitemap-meta.mjs
+import matter from "gray-matter";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+function walkContent(dir, results = []) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      walkContent(full, results);
+    } else if (entry.endsWith(".md") || entry.endsWith(".mdx")) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+export function resolveBlogLastmod(data) {
+  const raw = data?.updatedDate ?? data?.date;
+  if (!raw) return undefined;
+  const parsed = raw instanceof Date ? raw : new Date(raw);
+  return Number.isNaN(parsed.valueOf()) ? undefined : parsed.toISOString();
+}
+
+export function getBlogLastmodMap(siteOrigin = "https://javi.io", contentRoot = "src/content") {
+  const base = `${siteOrigin.replace(/\/$/, "")}/`;
+  const map = new Map();
+  const sources = [
+    ["blog-es", "/blog/"],
+    ["blog-en", "/en/blog/"],
+  ];
+
+  for (const [collectionDir, prefix] of sources) {
+    const baseDir = join(contentRoot, collectionDir);
+    for (const file of walkContent(baseDir)) {
+      const { data } = matter(readFileSync(file, "utf8"));
+      if (data.draft) continue;
+      const rel = relative(baseDir, file).replace(/\\/g, "/");
+      // Keep in sync with idToSlug (src/lib/utils.ts) and readPublishedCollection (scripts/test-seo.mjs).
+      // Assumes filenames are already lowercase kebab-case: pages use post.id, which Astro's loader slugifies.
+      const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
+      const lastmod = resolveBlogLastmod(data);
+      if (lastmod) {
+        map.set(new URL(`${prefix}${slug}/`, base).href, lastmod);
+      }
+    }
+  }
+
+  return map;
+}

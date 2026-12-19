@@ -72,6 +72,7 @@ export function buildBlogPostingJsonLd({
   title,
   description,
   datePublished,
+  dateModified,
   image,
 }: {
   siteBase: string;
@@ -80,6 +81,7 @@ export function buildBlogPostingJsonLd({
   title: string;
   description: string;
   datePublished: Date;
+  dateModified?: Date;
   image?: string;
 }): JsonLd {
   return {
@@ -88,6 +90,7 @@ export function buildBlogPostingJsonLd({
     headline: title,
     description,
     datePublished: datePublished.toISOString(),
+    ...(dateModified ? { dateModified: dateModified.toISOString() } : {}),
     inLanguage: locale,
     image: toAbsoluteUrl(image ?? "/og-image.jpg", siteBase),
     author: buildAuthor(siteBase),

@@ -2,6 +2,7 @@
 title: "Paid Services Offered for Free Due to COVID-19"
 description: "Resources to help get through lockdown."
 date: 2020-03-20
+updatedDate: 2020-04-03
 translationKey: "coronafreemium"
 hero: "../../assets/blog/coronafreemium/fusion-medical-animation-EAgGqOiDDMg-unsplash.jpg"
 ---

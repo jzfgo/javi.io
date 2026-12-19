@@ -68,6 +68,10 @@ Both `work` and `education` entries support `include: { cv: bool, web: bool }` t
 - `work`: defaults enforced by the Zod schema (`true` for both). Safe to omit.
 - `education`: the entire `include` object and its fields are optional with no defaults. Consuming code handles `undefined` as `true`, but be aware when writing new rendering logic.
 
+### Blog frontmatter
+
+Required: `title`, `description`, `date`. Optional: `updatedDate` (must be later than `date`; drives the "Updated" label, JSON-LD `dateModified`, `article:modified_time` and sitemap `<lastmod>`), `draft`, `translationKey`, `hero` (image).
+
 ### Projects frontmatter
 
 Required: `title`, `description`, `date`, `type` (`"personal"` | `"professional"`).

@@ -2,6 +2,7 @@
 title: "Ten Things I Learned After Three Years at the Gym"
 description: "JUST DO IT."
 date: 2020-02-01
+updatedDate: 2020-02-02
 translationKey: "gym-lessons"
 hero: "../../assets/blog/gym-lessons/george-pagan-iii-PsifAN6_z-k-unsplash.jpg"
 ---
