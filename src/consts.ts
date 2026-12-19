@@ -10,14 +10,35 @@ export const SITE: Site = {
   NUM_PROJECTS_ON_HOMEPAGE: 2,
 };
 
+export const AUTHOR = {
+  NAME: "Javier Zapata",
+  JOB_TITLE_EN: "Software Developer & Tech Lead",
+  JOB_TITLE_ES: "Desarrollador & Tech Lead",
+  H1_EN: "Hi, I’m Javi.",
+  H1_ES: "Hola, soy Javi.",
+  BIO_EN:
+    "I’m a developer, tech lead, and recovering designer who has been shipping things for more than 20 years. Still learning, though.",
+  BIO_ES:
+    "Soy desarrollador, tech lead y diseñador en rehabilitación que lleva más de 20 años lanzando cosas. Aun así, sigo aprendiendo.",
+  PRODUCT_EN:
+    "I'm passionate about building products people actually want to use, not just software that technically works.",
+  PRODUCT_ES:
+    "Me apasiona construir productos que la gente quiera usar, no solo software que técnicamente funcione.",
+  BRIDGE_EN:
+    "Here you’ll find what I’m working on, what I’ve built, and the occasional write-up about code, AI, and tooling.",
+  BRIDGE_ES:
+    "Aquí encontrarás en qué trabajo, qué he construido y algún que otro artículo sobre código, IA y herramientas.",
+  AVATAR: "/avatar.jpg",
+};
+
 export const HOME_EN: Metadata = {
-  TITLE: "Javier Zapata — Software Developer & Tech Lead",
+  TITLE: `${AUTHOR.NAME} — ${AUTHOR.JOB_TITLE_EN}`,
   DESCRIPTION:
     "Developer, tech lead, recovering designer. 20 years shipping things.",
 };
 
 export const HOME_ES: Metadata = {
-  TITLE: "Javier Zapata — Desarrollador & Tech Lead",
+  TITLE: `${AUTHOR.NAME} — ${AUTHOR.JOB_TITLE_ES}`,
   DESCRIPTION:
     "Desarrollador, tech lead, diseñador en rehabilitación. 20 años construyendo cosas.",
 };
@@ -84,25 +105,6 @@ export const COOKIES_LAST_UPDATED = {
   es: "18 de diciembre de 2026",
   en: "December 18, 2026",
 } as const;
-
-export const AUTHOR = {
-  NAME: "Javier Zapata",
-  H1_EN: "Hi, I’m Javi.",
-  H1_ES: "Hola, soy Javi.",
-  BIO_EN:
-    "I’m a developer, tech lead, and recovering designer who has been shipping things for more than 20 years. Still learning, though.",
-  BIO_ES:
-    "Soy desarrollador, tech lead y diseñador en rehabilitación que lleva más de 20 años lanzando cosas. Aun así, sigo aprendiendo.",
-  PRODUCT_EN:
-    "I'm passionate about building products people actually want to use, not just software that technically works.",
-  PRODUCT_ES:
-    "Me apasiona construir productos que la gente quiera usar, no solo software que técnicamente funcione.",
-  BRIDGE_EN:
-    "Here you’ll find what I’m working on, what I’ve built, and the occasional write-up about code, AI, and tooling.",
-  BRIDGE_ES:
-    "Aquí encontrarás en qué trabajo, qué he construido y algún que otro artículo sobre código, IA y herramientas.",
-  AVATAR: "/avatar.jpg",
-};
 
 export const SOCIALS: Socials = [
   { NAME: "linkedin", HREF: "https://www.linkedin.com/in/jzfgo" },

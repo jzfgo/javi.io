@@ -4,6 +4,7 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime, idToSlug } from "@lib/utils";
+import { buildBlogPostingJsonLd, getSiteBase } from "@lib/seo";
 import BackToPrev from "@components/BackToPrev.astro";
 import HeroImage from "@components/HeroImage.astro";
 
@@ -26,14 +27,31 @@ const translation = post.data.translationKey
   ? enPosts.find(p => p.data.translationKey === post.data.translationKey)
   : enPosts.find(p => idToSlug(p.id) === idToSlug(post.id));
 
-const siteBase = (Astro.site?.href ?? "https://javi.io/").replace(/\/$/, "");
+const siteBase = getSiteBase(Astro.site);
 const alternateUrls = {
   es: `${siteBase}/blog/${idToSlug(post.id)}/`,
   en: translation ? `${siteBase}/en/blog/${idToSlug(translation.id)}/` : `${siteBase}/en/blog/`,
 };
+const jsonLd = buildBlogPostingJsonLd({
+  siteBase,
+  locale: "es",
+  url: alternateUrls.es,
+  title: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date,
+  image: post.data.hero?.src,
+});
 ---
 
-<PageLayout title={post.data.title} description={post.data.description} image={post.data.hero?.src} alternateUrls={alternateUrls}>
+<PageLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.hero?.src}
+  alternateUrls={alternateUrls}
+  ogType="article"
+  publishedTime={post.data.date}
+  jsonLd={jsonLd}
+>
   <Container>
     <div class="animate">
       <BackToPrev href="/blog/">

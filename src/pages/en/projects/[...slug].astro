@@ -7,6 +7,7 @@ import BackToPrev from "@components/BackToPrev.astro";
 import HeroImage from "@components/HeroImage.astro";
 import Link from "@components/Link.astro";
 import { idToSlug } from "@lib/utils";
+import { buildProjectJsonLd, getSiteBase } from "@lib/seo";
 
 export async function getStaticPaths() {
   const projects = (await getCollection("projects-en"))
@@ -21,9 +22,24 @@ type Props = CollectionEntry<"projects-en">;
 
 const project = Astro.props;
 const { Content } = await render(project);
+
+const siteBase = getSiteBase(Astro.site);
+const canonicalUrl = `${siteBase}/en/projects/${idToSlug(project.id)}/`;
+const jsonLd = buildProjectJsonLd({
+  siteBase,
+  locale: "en",
+  url: canonicalUrl,
+  title: project.data.title,
+  description: project.data.description,
+  date: project.data.date,
+  image: project.data.hero?.src,
+  demoURL: project.data.demoURL,
+  repoURL: project.data.repoURL,
+  skills: project.data.skills,
+});
 ---
 
-<PageLayout title={project.data.title} description={project.data.description} image={project.data.hero?.src}>
+<PageLayout title={project.data.title} description={project.data.description} image={project.data.hero?.src} jsonLd={jsonLd}>
   <Container>
     <div class="animate">
       <BackToPrev href="/en/projects/">
