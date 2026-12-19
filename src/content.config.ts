@@ -11,6 +11,9 @@ const blogSchema = ({ image }: SchemaContext) =>
     draft: z.boolean().optional(),
     translationKey: z.string().optional(),
     hero: image().optional(),
+  }).refine(d => !d.updatedDate || d.updatedDate >= d.date, {
+    message: "updatedDate must not be earlier than date",
+    path: ["updatedDate"],
   });
 
 const blogEs = defineCollection({

@@ -36,6 +36,7 @@ export function getBlogLastmodMap(siteOrigin = "https://javi.io", contentRoot = 
       const { data } = matter(readFileSync(file, "utf8"));
       if (data.draft) continue;
       const rel = relative(baseDir, file).replace(/\\/g, "/");
+      // Keep in sync with idToSlug (src/lib/utils.ts) and readPublishedCollection (scripts/test-seo.mjs).
       const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
       const lastmod = resolveBlogLastmod(data);
       if (lastmod) {
