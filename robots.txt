@@ -27,7 +27,6 @@ Disallow: /en/cv/
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: anthropic-ai
-User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
 User-agent: Meta-ExternalAgent
