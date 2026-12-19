@@ -1,10 +1,11 @@
 // scripts/test-a11y.mjs
 //
-// Regression test for accessibility invariants introduced in JAV-367 and JAV-369:
+// Regression test for accessibility invariants introduced in JAV-367, JAV-369, and JAV-386:
 // - Every built non-redirect HTML page has a single <h1> first and no skipped heading levels
 // - Every Shiki syntax-highlighted code block token meets WCAG AA contrast (>= 4.5:1)
 // - <footer> renders immediately at opacity 1 without .animate across main routes
 // - /cv/ and /en/cv/ have /favicon.svg (200), localized description, noindex, <main>, no HTTP errors, and AA contrast on .updated
+// - prefers-reduced-motion disables .animate translation/stagger and #back-to-top smooth scrolling
 //
 // Runs against the built site, so run `pnpm build` first.
 //   node scripts/test-a11y.mjs
@@ -248,6 +249,110 @@ try {
 
       const ratio = contrastRatio(rgbToHex(cv.updatedColor), "#ffffff");
       assert.ok(ratio >= 4.5, `${route}: .updated color ${cv.updatedColor} has contrast ${ratio.toFixed(2)}:1 (< 4.5:1)`);
+    }
+  });
+
+  await step("prefers-reduced-motion disables .animate translation/stagger and #back-to-top smooth scroll", async () => {
+    const createMotionContext = async (reducedMotion) => {
+      const context = await browser.newContext({
+        reducedMotion,
+        viewport: { width: 1280, height: 600 },
+      });
+      await context.addInitScript(() => {
+        try {
+          localStorage.setItem("cookie-consent", "rejected");
+        } catch {
+          // ignore storage errors
+        }
+        window.__staggerDelays = [];
+        const originalSetTimeout = window.setTimeout.bind(window);
+        window.setTimeout = (handler, timeout, ...args) => {
+          if (typeof timeout === "number" && timeout >= 150) {
+            window.__staggerDelays.push(timeout);
+          }
+          return originalSetTimeout(handler, timeout, ...args);
+        };
+        window.__scrollToOptions = [];
+        const originalScrollTo = window.scrollTo.bind(window);
+        window.scrollTo = (...args) => {
+          if (args.length === 1 && typeof args[0] === "object" && args[0] !== null) {
+            window.__scrollToOptions.push(args[0]);
+          }
+          return originalScrollTo(...args);
+        };
+      });
+      return context;
+    };
+
+    const reduceContext = await createMotionContext("reduce");
+    try {
+      const reducePage = await reduceContext.newPage();
+      reducePage.setDefaultTimeout(5000);
+      await reducePage.goto(`${BASE}/`, { waitUntil: "load" });
+
+      const animateCheck = await reducePage.evaluate(() => {
+        const items = [...document.querySelectorAll(".animate")];
+        const unshown = document.querySelectorAll(".animate:not(.show)").length;
+        const staggerDelays = window.__staggerDelays;
+        const first = items[0];
+        let hiddenState = null;
+        if (first) {
+          const rectBefore = first.getBoundingClientRect().top;
+          first.classList.remove("show");
+          const style = getComputedStyle(first);
+          hiddenState = {
+            opacity: style.opacity,
+            transitionProperty: style.transitionProperty,
+            topDelta: Math.abs(first.getBoundingClientRect().top - rectBefore),
+          };
+          first.classList.add("show");
+        }
+        return { count: items.length, unshown, staggerDelays, hiddenState };
+      });
+
+      assert.ok(animateCheck.count >= 3, `expected at least 3 .animate elements, got ${animateCheck.count}`);
+      assert.equal(animateCheck.unshown, 0, "all .animate elements should have .show immediately under reduced motion");
+      assert.deepEqual(animateCheck.staggerDelays, [], "expected no staggered setTimeout delays (>= 150ms) under reduced motion");
+      assert.ok(animateCheck.hiddenState, "expected first .animate element to exist");
+      assert.equal(animateCheck.hiddenState.opacity, "1", "expected .animate opacity to be 1 under reduced motion");
+      assert.equal(animateCheck.hiddenState.transitionProperty, "none", "expected .animate transitionProperty to be none under reduced motion");
+      assert.equal(animateCheck.hiddenState.topDelta, 0, "expected no vertical translation on .animate under reduced motion");
+
+      await reducePage.evaluate(() => {
+        window.scrollTo(0, 600);
+      });
+      await reducePage.waitForFunction(() => document.documentElement.classList.contains("scrolled"));
+      await reducePage.evaluate(() => {
+        window.__scrollToOptions = [];
+      });
+      await reducePage.click("#back-to-top");
+      const reduceScrollOptions = await reducePage.evaluate(() => window.__scrollToOptions);
+      assert.deepEqual(reduceScrollOptions, [{ top: 0, behavior: "auto" }], "expected #back-to-top to use behavior: 'auto' under reduced motion");
+    } finally {
+      await reduceContext.close();
+    }
+
+    const normalContext = await createMotionContext("no-preference");
+    try {
+      const normalPage = await normalContext.newPage();
+      normalPage.setDefaultTimeout(5000);
+      await normalPage.goto(`${BASE}/`, { waitUntil: "load" });
+
+      const staggerDelays = await normalPage.evaluate(() => window.__staggerDelays);
+      assert.ok(staggerDelays.includes(150), `expected 150ms stagger delay under no-preference, got ${JSON.stringify(staggerDelays)}`);
+
+      await normalPage.evaluate(() => {
+        window.scrollTo(0, 600);
+      });
+      await normalPage.waitForFunction(() => document.documentElement.classList.contains("scrolled"));
+      await normalPage.evaluate(() => {
+        window.__scrollToOptions = [];
+      });
+      await normalPage.click("#back-to-top");
+      const normalScrollOptions = await normalPage.evaluate(() => window.__scrollToOptions);
+      assert.deepEqual(normalScrollOptions, [{ top: 0, behavior: "smooth" }], "expected #back-to-top to use behavior: 'smooth' under no-preference");
+    } finally {
+      await normalContext.close();
     }
   });
 } finally {

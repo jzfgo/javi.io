@@ -155,9 +155,18 @@ const rssHref = new URL(`${locale === "en" ? "/en" : ""}/rss.xml`, Astro.site ??
     document.head.removeChild(css);
   }
 
+  function prefersReducedMotion(): boolean {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   function animate() {
+    const reducedMotion = prefersReducedMotion();
     document.querySelectorAll(".animate:not(.show)").forEach((el, i) => {
-      setTimeout(() => el.classList.add("show"), i * 150);
+      if (reducedMotion) {
+        el.classList.add("show");
+      } else {
+        setTimeout(() => el.classList.add("show"), i * 150);
+      }
     });
   }
 
@@ -183,7 +192,10 @@ const rssHref = new URL(`${locale === "en" ? "/en" : ""}/rss.xml`, Astro.site ??
 
     document.getElementById("back-to-top")?.addEventListener("click", (e) => {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
     });
 
     document.getElementById("light-theme-button")?.addEventListener("click", () => {
