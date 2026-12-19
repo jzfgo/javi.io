@@ -49,7 +49,7 @@ El token que usa el CMS solo tiene permiso para lanzar workflows, no para tocar 
 
 ## Rendimiento, SEO y GEO
 
-**Lighthouse** le da 100 en las cuatro categorías, en móvil y en escritorio. Para llegar ahí hubo que medir cada cambio:
+**Lighthouse** y **PageSpeed Insights** le dan 100 en las cuatro categorías, en móvil y en escritorio. Para llegar ahí hubo que medir cada cambio:
 
 - En móvil, lo más grande que se pintaba en la portada era el aviso de cookies, y no aparecía hasta que **React** terminaba de arrancar. De los 4,9 s de LCP (lo que tarda en verse el elemento más grande), 4,2 eran esa espera. Ahora el aviso ya viene en el HTML estático.
 - La fuente de los textos, **Newsreader**, se sirve recortada a los pesos que usa la web. La que se precarga pasa de 279 KiB a 195 KiB.

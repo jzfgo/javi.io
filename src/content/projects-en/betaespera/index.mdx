@@ -49,7 +49,7 @@ The token the CMS uses can only trigger workflows, not touch the code, and the w
 
 ## Performance, SEO and GEO
 
-**Lighthouse** gives it 100 in all four categories, on both mobile and desktop. Getting there meant measuring every change:
+**Lighthouse** and **PageSpeed Insights** give it 100 in all four categories, on both mobile and desktop. Getting there meant measuring every change:
 
 - On mobile, the largest thing painted on the home page was the cookie banner, and it didn't show up until **React** had finished starting. Of the 4.9 s of LCP (how long the largest element takes to appear), 4.2 were that wait. Now the banner ships in the static HTML.
 - The body font, **Newsreader**, is served trimmed to the weights the site uses. The preloaded file goes from 279 KiB to 195 KiB.
