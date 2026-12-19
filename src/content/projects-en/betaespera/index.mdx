@@ -30,7 +30,7 @@ Each story covers the treatment and how it ended. Whoever tells it can ask for i
 
 ## Architecture
 
-What mattered most to me was for the site to show up in search engines and chatbots, and for that, performance is key. That's why the public site is static, and from what I'd already done with **Payload** and **Google Cloud**, I knew how to build it.
+What mattered most to me was for the site to show up in search engines and chatbots, and for that, performance is key. That's why the public site is static, and from what I'd already done with **Payload** and **Google Cloud**, I knew how to build it. As a bonus, it costs next to nothing: the admin panel on **Cloud Run** scales to zero when nobody's using it, and what the public sees is static HTML.
 
 It's a single **Next.js** app (with the _App Router_) that has **Payload CMS 3** built in, and it gets built in two different ways:
 
