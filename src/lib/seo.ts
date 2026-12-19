@@ -1,0 +1,141 @@
+import { AUTHOR, HOME_EN, HOME_ES, SITE, SOCIALS } from "@consts";
+
+export type Locale = "es" | "en";
+export type JsonLd = Record<string, unknown>;
+
+export function serializeJsonLd(data: JsonLd): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+export function toAbsoluteUrl(pathOrUrl: string, siteBase: string): string {
+  return new URL(pathOrUrl, `${siteBase}/`).href;
+}
+
+function buildAuthor(siteBase: string) {
+  return {
+    "@type": "Person",
+    "@id": `${siteBase}/#person`,
+    name: AUTHOR.NAME,
+    url: `${siteBase}/`,
+  };
+}
+
+export function buildPersonJsonLd({
+  siteBase,
+  locale,
+}: {
+  siteBase: string;
+  locale: Locale;
+}): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": `${siteBase}/#person`,
+    name: AUTHOR.NAME,
+    url: `${siteBase}/`,
+    jobTitle:
+      locale === "es"
+        ? "Desarrollador de Software & Tech Lead"
+        : "Software Developer & Tech Lead",
+    description: locale === "es" ? HOME_ES.DESCRIPTION : HOME_EN.DESCRIPTION,
+    image: toAbsoluteUrl("/og-image.jpg", siteBase),
+    knowsLanguage: ["es", "en"],
+    sameAs: SOCIALS.map((social) => social.HREF),
+  };
+}
+
+export function buildWebSiteJsonLd({
+  siteBase,
+  locale,
+}: {
+  siteBase: string;
+  locale: Locale;
+}): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteBase}/#website`,
+    name: SITE.NAME,
+    alternateName: AUTHOR.NAME,
+    url: locale === "es" ? `${siteBase}/` : `${siteBase}/en/`,
+    description: locale === "es" ? HOME_ES.DESCRIPTION : HOME_EN.DESCRIPTION,
+    inLanguage: locale,
+    author: buildAuthor(siteBase),
+  };
+}
+
+export function buildBlogPostingJsonLd({
+  siteBase,
+  locale,
+  url,
+  title,
+  description,
+  datePublished,
+  image,
+}: {
+  siteBase: string;
+  locale: Locale;
+  url: string;
+  title: string;
+  description: string;
+  datePublished: Date;
+  image?: string;
+}): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description,
+    datePublished: datePublished.toISOString(),
+    inLanguage: locale,
+    image: toAbsoluteUrl(image ?? "/og-image.jpg", siteBase),
+    author: buildAuthor(siteBase),
+    url,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+  };
+}
+
+export function buildProjectJsonLd({
+  siteBase,
+  locale,
+  url,
+  title,
+  description,
+  date,
+  image,
+  demoURL,
+  repoURL,
+  skills,
+}: {
+  siteBase: string;
+  locale: Locale;
+  url: string;
+  title: string;
+  description: string;
+  date: Date;
+  image?: string;
+  demoURL?: string;
+  repoURL?: string;
+  skills?: string[];
+}): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": repoURL ? "SoftwareSourceCode" : "CreativeWork",
+    name: title,
+    description,
+    url: demoURL ?? url,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    dateCreated: date.toISOString(),
+    inLanguage: locale,
+    image: toAbsoluteUrl(image ?? "/og-image.jpg", siteBase),
+    author: buildAuthor(siteBase),
+    ...(repoURL ? { codeRepository: repoURL } : {}),
+    ...(skills && skills.length > 0 ? { keywords: skills } : {}),
+  };
+}

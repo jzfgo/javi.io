@@ -1,0 +1,297 @@
+// scripts/test-seo.mjs
+//
+// Regression test for structured data (JSON-LD), Open Graph, Twitter Cards,
+// and 404 meta invariants introduced in JAV-384:
+// - Non-404 pages emit canonical, hreflang (es/en/x-default), og:site_name, og:locale,
+//   og:locale:alternate, og:url === canonical, valid og:image in dist/, and name="twitter:*"
+//   with zero property="twitter:*" tags
+// - Homepages (/ and /en/) emit Person (sameAs from SOCIALS) and WebSite JSON-LD
+// - Blog posts emit og:type="article", article:published_time, and BlogPosting JSON-LD
+// - Projects emit SoftwareSourceCode (when repoURL exists) or CreativeWork JSON-LD
+// - 404.html emits noindex and omits canonical/hreflang
+//
+// Runs against the built site, so run `pnpm build` first.
+//   node scripts/test-seo.mjs
+import { chromium } from "playwright";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import assert from "node:assert/strict";
+
+const DIST_DIR = "dist";
+const SITE_ORIGIN = "https://javi.io";
+const SITE_NAME = "Hic sunt dracones";
+const AUTHOR_NAME = "Javier Zapata";
+const EXPECTED_SOCIALS = [
+  "https://www.linkedin.com/in/jzfgo",
+  "https://github.com/jzfgo",
+  "https://twitter.com/jzfgo",
+  "https://instagram.com/jzfgo",
+];
+const TWITTER_TAGS = [
+  "twitter:card",
+  "twitter:url",
+  "twitter:title",
+  "twitter:description",
+  "twitter:image",
+];
+
+if (!existsSync("dist/index.html")) {
+  console.error("Error: dist/ not found. Did you run pnpm build first?");
+  process.exit(1);
+}
+
+function walkHtml(dir, results = []) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      walkHtml(full, results);
+    } else if (entry.endsWith(".html")) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+function isIsoDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(value)) {
+    return false;
+  }
+  const parsed = Date.parse(value);
+  return !Number.isNaN(parsed) && new Date(parsed).toISOString() === value;
+}
+
+function assertDistAssetExists(imageUrl, label) {
+  assert.ok(
+    typeof imageUrl === "string" && imageUrl.startsWith(`${SITE_ORIGIN}/`),
+    `${label}: expected image URL starting with ${SITE_ORIGIN}/, got ${imageUrl}`
+  );
+  const pathname = decodeURIComponent(new URL(imageUrl).pathname).replace(/^\/+/, "");
+  const assetPath = join(DIST_DIR, pathname);
+  assert.ok(existsSync(assetPath), `${label}: image asset missing in dist/: ${assetPath} (from ${imageUrl})`);
+}
+
+function assertTwitterMeta(meta, label, expectedUrl, expectedImage) {
+  assert.equal(
+    meta.twitterPropertyTags.length,
+    0,
+    `${label}: unexpected property="twitter:*" tags: ${meta.twitterPropertyTags.join(", ")}`
+  );
+  for (const name of TWITTER_TAGS) {
+    assert.ok(
+      meta.twitterByName[name],
+      `${label}: missing <meta name="${name}">`
+    );
+  }
+  if (expectedUrl) {
+    assert.equal(meta.twitterByName["twitter:url"], expectedUrl, `${label}: twitter:url mismatch`);
+  }
+  if (expectedImage) {
+    assert.equal(meta.twitterByName["twitter:image"], expectedImage, `${label}: twitter:image mismatch`);
+  }
+}
+
+let failures = 0;
+async function step(name, fn) {
+  try {
+    await fn();
+    console.log(`  ✓ ${name}`);
+  } catch (err) {
+    failures++;
+    console.log(`  ✗ ${name}\n    ${err.message.split("\n").join("\n    ")}`);
+  }
+}
+
+let browser;
+try {
+  browser = await chromium.launch({
+    channel: process.env.PW_CHANNEL || undefined,
+    executablePath: process.env.PW_EXECUTABLE_PATH || undefined,
+  });
+
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+
+  const htmlFiles = walkHtml(DIST_DIR).sort();
+  const records = [];
+
+  for (const file of htmlFiles) {
+    const rel = relative(DIST_DIR, file).replace(/\\/g, "/");
+    if (rel === "cv/index.html" || rel === "en/cv/index.html") {
+      continue;
+    }
+    const html = readFileSync(file, "utf8");
+    await page.setContent(html, { waitUntil: "domcontentloaded" });
+    const data = await page.evaluate(() => {
+      const isRedirect = Boolean(document.querySelector("meta[http-equiv=\"refresh\"]"));
+      const canonical = document.querySelector("link[rel=\"canonical\"]")?.getAttribute("href") ?? null;
+      const robots = document.querySelector("meta[name=\"robots\"]")?.getAttribute("content") ?? null;
+      const hreflangs = Object.fromEntries(
+        Array.from(document.querySelectorAll("link[rel=\"alternate\"][hreflang]")).map((el) => [
+          el.getAttribute("hreflang"),
+          el.getAttribute("href"),
+        ])
+      );
+      const og = Object.fromEntries(
+        Array.from(document.querySelectorAll("meta[property^=\"og:\"], meta[property^=\"article:\"]")).map((el) => [
+          el.getAttribute("property"),
+          el.getAttribute("content"),
+        ])
+      );
+      const twitterByName = Object.fromEntries(
+        Array.from(document.querySelectorAll("meta[name^=\"twitter:\"]")).map((el) => [
+          el.getAttribute("name"),
+          el.getAttribute("content"),
+        ])
+      );
+      const twitterPropertyTags = Array.from(document.querySelectorAll("meta[property^=\"twitter:\"]")).map((el) =>
+        el.getAttribute("property")
+      );
+      const jsonLdRaw = Array.from(document.querySelectorAll("script[type=\"application/ld+json\"]")).map(
+        (el) => el.textContent ?? ""
+      );
+      return { isRedirect, canonical, robots, hreflangs, og, twitterByName, twitterPropertyTags, jsonLdRaw };
+    });
+
+    if (data.isRedirect) continue;
+
+    const jsonLd = data.jsonLdRaw.map((raw, idx) => {
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        throw new Error(`${rel}: invalid JSON-LD in block #${idx}: ${err.message}`, { cause: err });
+      }
+      assert.equal(parsed["@context"], "https://schema.org", `${rel}: JSON-LD block #${idx} missing @context`);
+      assert.ok(typeof parsed["@type"] === "string" && parsed["@type"].length > 0, `${rel}: JSON-LD block #${idx} missing @type`);
+      return parsed;
+    });
+
+    records.push({ rel, ...data, jsonLd });
+  }
+
+  const non404 = records.filter((r) => r.rel !== "404.html");
+  const notFound = records.find((r) => r.rel === "404.html");
+
+  await step("all non-404 pages have canonical, hreflang, Open Graph, Twitter name=* tags, and valid JSON-LD", async () => {
+    assert.ok(non404.length > 0, "Expected at least one non-404 page in dist/");
+    for (const r of non404) {
+      const isEn = r.rel.startsWith("en/");
+      assert.ok(r.canonical?.startsWith(`${SITE_ORIGIN}/`), `${r.rel}: bad canonical ${r.canonical}`);
+      for (const lang of ["es", "en", "x-default"]) {
+        assert.ok(
+          r.hreflangs[lang]?.startsWith(`${SITE_ORIGIN}/`),
+          `${r.rel}: missing or invalid hreflang="${lang}": ${r.hreflangs[lang]}`
+        );
+      }
+      assert.equal(r.og["og:site_name"], SITE_NAME, `${r.rel}: og:site_name mismatch`);
+      assert.equal(r.og["og:locale"], isEn ? "en_US" : "es_ES", `${r.rel}: og:locale mismatch`);
+      assert.equal(r.og["og:locale:alternate"], isEn ? "es_ES" : "en_US", `${r.rel}: og:locale:alternate mismatch`);
+      assert.equal(r.og["og:url"], r.canonical, `${r.rel}: og:url must match canonical`);
+      assert.ok(r.og["og:title"]?.trim(), `${r.rel}: empty og:title`);
+      assert.ok(r.og["og:description"]?.trim(), `${r.rel}: empty og:description`);
+      assertDistAssetExists(r.og["og:image"], `${r.rel} (og:image)`);
+      assertTwitterMeta(r, r.rel, r.canonical, r.og["og:image"]);
+    }
+  });
+
+  await step("homepages (/ and /en/) emit Person and WebSite JSON-LD", async () => {
+    for (const [rel, locale] of [["index.html", "es"], ["en/index.html", "en"]]) {
+      const r = records.find((rec) => rec.rel === rel);
+      assert.ok(r, `Missing ${rel} in dist/`);
+      const person = r.jsonLd.find((item) => item["@type"] === "Person");
+      const website = r.jsonLd.find((item) => item["@type"] === "WebSite");
+      assert.ok(person, `${rel}: missing Person JSON-LD`);
+      assert.ok(website, `${rel}: missing WebSite JSON-LD`);
+      assert.equal(person.name, AUTHOR_NAME, `${rel}: Person.name mismatch`);
+      assert.ok(Array.isArray(person.sameAs), `${rel}: Person.sameAs must be an array`);
+      for (const socialUrl of EXPECTED_SOCIALS) {
+        assert.ok(person.sameAs.includes(socialUrl), `${rel}: Person.sameAs missing ${socialUrl}`);
+      }
+      assertDistAssetExists(person.image, `${rel} (Person.image)`);
+      assert.equal(website.name, SITE_NAME, `${rel}: WebSite.name mismatch`);
+      assert.equal(website.inLanguage, locale, `${rel}: WebSite.inLanguage mismatch`);
+      assert.equal(website.url, r.canonical, `${rel}: WebSite.url mismatch`);
+      assert.equal(website.author?.name, AUTHOR_NAME, `${rel}: WebSite.author.name mismatch`);
+    }
+  });
+
+  await step("blog posts emit og:type=article, article:published_time, and BlogPosting JSON-LD", async () => {
+    for (const [prefix, locale] of [["blog/", "es"], ["en/blog/", "en"]]) {
+      const posts = non404.filter((r) => r.rel.startsWith(prefix) && r.rel !== `${prefix}index.html`);
+      assert.ok(posts.length >= 16, `Expected >= 16 ${locale} blog posts, found ${posts.length}`);
+      for (const r of posts) {
+        assert.equal(r.og["og:type"], "article", `${r.rel}: og:type must be article`);
+        assert.ok(isIsoDate(r.og["article:published_time"]), `${r.rel}: invalid article:published_time ${r.og["article:published_time"]}`);
+        const posting = r.jsonLd.find((item) => item["@type"] === "BlogPosting");
+        assert.ok(posting, `${r.rel}: missing BlogPosting JSON-LD`);
+        assert.ok(typeof posting.headline === "string" && posting.headline.trim().length > 0, `${r.rel}: missing headline`);
+        assert.ok(typeof posting.description === "string" && posting.description.trim().length > 0, `${r.rel}: missing description`);
+        assert.equal(posting.datePublished, r.og["article:published_time"], `${r.rel}: datePublished must match article:published_time`);
+        assert.equal(posting.inLanguage, locale, `${r.rel}: inLanguage mismatch`);
+        assertDistAssetExists(posting.image, `${r.rel} (BlogPosting.image)`);
+        assert.equal(posting.author?.["@type"], "Person", `${r.rel}: author.@type mismatch`);
+        assert.equal(posting.author?.name, AUTHOR_NAME, `${r.rel}: author.name mismatch`);
+        assert.equal(posting.mainEntityOfPage?.["@id"], r.canonical, `${r.rel}: mainEntityOfPage.@id mismatch`);
+      }
+    }
+  });
+
+  await step("projects emit SoftwareSourceCode or CreativeWork JSON-LD", async () => {
+    for (const [prefix, locale] of [["projects/", "es"], ["en/projects/", "en"]]) {
+      const projects = non404.filter((r) => r.rel.startsWith(prefix) && r.rel !== `${prefix}index.html`);
+      assert.ok(projects.length >= 25, `Expected >= 25 ${locale} projects, found ${projects.length}`);
+      for (const r of projects) {
+        assert.equal(r.og["og:type"], "website", `${r.rel}: og:type must be website`);
+        const item = r.jsonLd.find((entry) => entry["@type"] === "SoftwareSourceCode" || entry["@type"] === "CreativeWork");
+        assert.ok(item, `${r.rel}: missing SoftwareSourceCode/CreativeWork JSON-LD`);
+        if (item["@type"] === "SoftwareSourceCode") {
+          assert.ok(typeof item.codeRepository === "string" && item.codeRepository.length > 0, `${r.rel}: missing codeRepository`);
+        } else {
+          assert.equal(item.codeRepository, undefined, `${r.rel}: CreativeWork should not include codeRepository`);
+        }
+        assert.ok(typeof item.name === "string" && item.name.trim().length > 0, `${r.rel}: missing name`);
+        assert.ok(typeof item.description === "string" && item.description.trim().length > 0, `${r.rel}: missing description`);
+        assert.ok(isIsoDate(item.dateCreated), `${r.rel}: invalid dateCreated ${item.dateCreated}`);
+        assert.equal(item.inLanguage, locale, `${r.rel}: inLanguage mismatch`);
+        assert.ok(typeof item.url === "string" && item.url.startsWith("http"), `${r.rel}: invalid url ${item.url}`);
+        assert.equal(item.mainEntityOfPage?.["@id"], r.canonical, `${r.rel}: mainEntityOfPage.@id mismatch`);
+        assertDistAssetExists(item.image, `${r.rel} (project.image)`);
+        assert.equal(item.author?.name, AUTHOR_NAME, `${r.rel}: author.name mismatch`);
+      }
+    }
+
+    for (const slug of ["javi-io", "agents", "carroquesi"]) {
+      const r = records.find((rec) => rec.rel === `projects/${slug}/index.html`);
+      assert.ok(r, `Missing projects/${slug}/index.html`);
+      const item = r.jsonLd.find((entry) => entry["@type"] === "SoftwareSourceCode");
+      assert.ok(item?.codeRepository, `projects/${slug}: expected SoftwareSourceCode with codeRepository`);
+    }
+    for (const [slug, expectedDemo] of [
+      ["betaespera", "https://betaespera.es"],
+      ["porcelanosa-ecommerce", "https://store.porcelanosa.com/"],
+    ]) {
+      const r = records.find((rec) => rec.rel === `projects/${slug}/index.html`);
+      assert.ok(r, `Missing projects/${slug}/index.html`);
+      const item = r.jsonLd.find((entry) => entry["@type"] === "CreativeWork");
+      assert.ok(item, `projects/${slug}: expected CreativeWork`);
+      assert.equal(item.url, expectedDemo, `projects/${slug}: url mismatch`);
+      assert.ok(Array.isArray(item.keywords) && item.keywords.length > 0, `projects/${slug}: expected non-empty keywords`);
+    }
+  });
+
+  await step("404.html has noindex, omits canonical/hreflang, and uses name=twitter:* tags", async () => {
+    assert.ok(notFound, "Missing dist/404.html");
+    assert.equal(notFound.robots, "noindex", "404.html: expected <meta name=\"robots\" content=\"noindex\">");
+    assert.equal(notFound.canonical, null, "404.html: must omit canonical");
+    assert.equal(Object.keys(notFound.hreflangs).length, 0, "404.html: must omit hreflang links");
+    assertTwitterMeta(notFound, "404.html");
+  });
+} finally {
+  await browser?.close();
+}
+
+if (failures > 0) {
+  console.error(`\n${failures} SEO check(s) failed.`);
+  process.exit(1);
+}
+console.log("\nAll SEO checks passed.");

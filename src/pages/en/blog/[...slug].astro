@@ -4,6 +4,7 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime, idToSlug } from "@lib/utils";
+import { buildBlogPostingJsonLd } from "@lib/seo";
 import BackToPrev from "@components/BackToPrev.astro";
 import HeroImage from "@components/HeroImage.astro";
 
@@ -31,9 +32,26 @@ const alternateUrls = {
   es: translation ? `${siteBase}/blog/${idToSlug(translation.id)}/` : `${siteBase}/blog/`,
   en: `${siteBase}/en/blog/${idToSlug(post.id)}/`,
 };
+const jsonLd = buildBlogPostingJsonLd({
+  siteBase,
+  locale: "en",
+  url: alternateUrls.en,
+  title: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date,
+  image: post.data.hero?.src,
+});
 ---
 
-<PageLayout title={post.data.title} description={post.data.description} image={post.data.hero?.src} alternateUrls={alternateUrls}>
+<PageLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.hero?.src}
+  alternateUrls={alternateUrls}
+  ogType="article"
+  publishedTime={post.data.date}
+  jsonLd={jsonLd}
+>
   <Container>
     <div class="animate">
       <BackToPrev href="/en/blog/">

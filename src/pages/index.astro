@@ -7,6 +7,7 @@ import ArrowCard from "@components/ArrowCard.astro";
 import Link from "@components/Link.astro";
 import { SITE, HOME_ES as HOME, AUTHOR } from "@consts";
 import { getIconMap, idToSlug } from "@lib/utils";
+import { buildPersonJsonLd, buildWebSiteJsonLd } from "@lib/seo";
 
 const blog = (await getCollection("blog-es"))
   .filter(post => !post.data.draft)
@@ -26,9 +27,15 @@ const projects = (await getCollection("projects-es"))
 const blogIcons = getIconMap(import.meta.glob<{ default: ImageMetadata }>("/src/assets/blog/*/icon.*", { eager: true }));
 const workIcons = getIconMap(import.meta.glob<{ default: ImageMetadata }>("/src/assets/work/*/icon.*", { eager: true }));
 const projectIcons = getIconMap(import.meta.glob<{ default: ImageMetadata }>("/src/assets/projects/*/icon.*", { eager: true }));
+
+const siteBase = (Astro.site?.href ?? "https://javi.io/").replace(/\/$/, "");
+const jsonLd = [
+  buildPersonJsonLd({ siteBase, locale: "es" }),
+  buildWebSiteJsonLd({ siteBase, locale: "es" }),
+];
 ---
 
-<PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
+<PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION} jsonLd={jsonLd}>
   <Container>
     <div class="space-y-16">
       <section>

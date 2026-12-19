@@ -4,22 +4,45 @@ import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import CookieBanner from "@components/CookieBanner.astro";
 import { AUTHOR } from "@consts";
+import type { JsonLd } from "@lib/seo";
 
 type Props = {
   title: string;
   description: string;
   image?: string;
   alternateUrls?: { es: string; en: string };
+  ogType?: "website" | "article";
+  publishedTime?: Date | string;
+  noindex?: boolean;
+  jsonLd?: JsonLd | JsonLd[];
 };
 
-const { title, description, image, alternateUrls } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  alternateUrls,
+  ogType,
+  publishedTime,
+  noindex,
+  jsonLd,
+} = Astro.props;
 const pageTitle = title.startsWith(AUTHOR.NAME) ? title : `${title} | ${AUTHOR.NAME}`;
 ---
 
 <!doctype html>
 <html lang={Astro.currentLocale ?? "es"}>
   <head>
-    <Head title={pageTitle} description={description} image={image} alternateUrls={alternateUrls} />
+    <Head
+      title={pageTitle}
+      description={description}
+      image={image}
+      alternateUrls={alternateUrls}
+      ogType={ogType}
+      publishedTime={publishedTime}
+      noindex={noindex}
+      jsonLd={jsonLd}
+    />
   </head>
   <body>
     <Header />
