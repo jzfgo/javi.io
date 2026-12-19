@@ -24,9 +24,13 @@ hero: ../../../assets/projects/betaespera/hero.webp
 
 import BetaesperaPublishFlow from "../../../components/diagrams/BetaesperaPublishFlow.astro";
 
-**Betaespera** is an archive of real assisted reproduction stories (in Spanish), told by the people who lived them. The name comes from the beta wait (_beta espera_ in Spanish), the days between the embryo transfer and the blood test that says whether there's a pregnancy. They're days of uncertainty, doubts, questions, anxiety, and nerves, and the site aims to help women get through them with the experiences of others who have already been there. Each story covers the treatment and how it ended. Whoever sends theirs can ask for it to be narrated as a podcast, with an AI-generated voice, without their own voice ever being recorded. You can see it at [betaespera.es](https://betaespera.es).
+**Betaespera** is an archive of real assisted reproduction stories (in Spanish), told by the people who lived them. The name comes from the beta wait (_beta espera_ in Spanish), the days between the embryo transfer and the blood test that says whether there's a pregnancy. They're days of uncertainty, doubts, questions, anxiety, and nerves, and the site aims to help women get through them with the experiences of others who have already been there.
+
+Each story covers the treatment and how it ended. Whoever tells it can ask for it to be narrated as a podcast, with an AI-generated voice. Their own voice is never recorded. You can see it at [betaespera.es](https://betaespera.es).
 
 ## Architecture
+
+What mattered most to me was for the site to show up in search engines and chatbots, and for that, performance is key. That's why the public site is static, and from what I'd already done with **Payload** and **Google Cloud**, I knew how to build it.
 
 It's a single **Next.js** app (with the _App Router_) that has **Payload CMS 3** built in, and it gets built in two different ways:
 
@@ -45,12 +49,11 @@ The token the CMS uses can only trigger workflows, not touch the code, and the w
 
 ## Performance, SEO and GEO
 
-**Lighthouse** gives it 100/100. It didn't get there on the first try: every change was measured, and several things had to be fixed.
+**Lighthouse** gives it 100 in all four categories, on both mobile and desktop. Getting there meant measuring every change:
 
 - On mobile, the largest thing painted on the home page was the cookie banner, and it didn't show up until **React** had finished starting. Of the 4.9 s of LCP (how long the largest element takes to appear), 4.2 were that wait. Now the banner ships in the static HTML.
 - The body font, **Newsreader**, is served trimmed to the weights the site uses. The preloaded file goes from 279 KiB to 195 KiB.
 - On upload, each image gets WebP versions in several widths, because the static site has no image optimizer and the `srcset` has to come from those.
-- With color contrast and accessible labels fixed, accessibility went from 94 to 100 and SEO from 91 to 100.
 
 For search engines, every page declares its canonical URL, and `sitemap.xml` and `robots.txt` are generated in the same _build_. A test fails if any fixed page is missing from the sitemap, and staging is served with a `noindex` header.
 
@@ -60,9 +63,9 @@ _GEO_ (_generative engine optimization_, getting the site into AI assistants' an
 
 ## Accessibility and forms
 
-The 100 in accessibility doesn't come from a one-off measurement. The _end-to-end_ tests run **axe** over every public page, including with the mobile menu open, with the forms in each of their states, and at mobile width. And if someone has asked their system to reduce motion (`prefers-reduced-motion`), smooth scrolling is turned off.
+Fixing color contrast and accessible labels took accessibility from 94 to 100, and SEO from 91 to 100 along the way. To keep it from slipping, the _end-to-end_ tests run **axe** over every public page, including with the mobile menu open, with the forms in each of their states, and at mobile width. And if someone has asked their system to reduce motion (`prefers-reduced-motion`), smooth scrolling is turned off.
 
-"Share your story" and the comments are the two places where anyone can write, so they have several defenses: a honeypot field for bots, at most three submissions per hour from the same IP, and a daily cap for the whole site, because every story that comes in sends an email and the **Resend** quota has a limit. Comments come in as pending and only go live once approved.
+"Share your story" and the comments are the two places where anyone can write, so they have several defenses: a honeypot field for bots, at most three submissions per hour from the same IP, and a daily cap for the whole site. That cap exists because every story that comes in sends an email, and the **Resend** quota has a limit. Comments come in as pending and only go live once approved.
 
 ## Infrastructure
 

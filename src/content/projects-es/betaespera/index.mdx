@@ -24,9 +24,13 @@ hero: ../../../assets/projects/betaespera/hero.webp
 
 import BetaesperaPublishFlow from "../../../components/diagrams/BetaesperaPublishFlow.astro";
 
-**Betaespera** es un archivo de historias reales de reproducción asistida, contadas por quienes las han vivido. El nombre viene de la beta espera, los días entre la transferencia del embrión y el análisis de sangre que dice si hay embarazo. Son días de incertidumbre, dudas, preguntas, ansiedad y nervios, y la web quiere ayudar a pasarlos con las experiencias de otras mujeres que ya han estado ahí. Cada historia recoge el tratamiento y cómo acabó. Quien manda la suya puede pedir que se narre en formato podcast, con una voz generada por IA, sin que se grabe la suya. Se puede ver en [betaespera.es](https://betaespera.es).
+**Betaespera** es un archivo de historias reales de reproducción asistida, contadas por quienes las han vivido. El nombre viene de la beta espera, los días entre la transferencia del embrión y el análisis de sangre que dice si hay embarazo. Son días de incertidumbre, dudas, preguntas, ansiedad y nervios, y la web quiere ayudar a pasarlos con las experiencias de otras mujeres que ya han estado ahí.
+
+Cada historia recoge el tratamiento y cómo acabó. Quien la cuenta puede pedir que se narre en formato podcast, con una voz generada por IA. Su propia voz no se graba. Se puede ver en [betaespera.es](https://betaespera.es).
 
 ## Arquitectura
+
+Lo que más me importaba era que la web apareciera en los buscadores y en los chatbots, y para eso el rendimiento es clave. Por eso la parte pública es estática, y con lo que ya había hecho con **Payload** y **Google Cloud** sabía cómo montarlo.
 
 Es una sola aplicación **Next.js** (con _App Router_) que lleva **Payload CMS 3** dentro, y que se construye de dos formas distintas:
 
@@ -45,12 +49,11 @@ El token que usa el CMS solo tiene permiso para lanzar workflows, no para tocar 
 
 ## Rendimiento, SEO y GEO
 
-**Lighthouse** le da 100/100. No salió a la primera: hubo que medir cada cambio y corregir varias cosas.
+**Lighthouse** le da 100 en las cuatro categorías, en móvil y en escritorio. Para llegar ahí hubo que medir cada cambio:
 
 - En móvil, lo más grande que se pintaba en la portada era el aviso de cookies, y no aparecía hasta que **React** terminaba de arrancar. De los 4,9 s de LCP (lo que tarda en verse el elemento más grande), 4,2 eran esa espera. Ahora el aviso ya viene en el HTML estático.
 - La fuente de los textos, **Newsreader**, se sirve recortada a los pesos que usa la web. La que se precarga pasa de 279 KiB a 195 KiB.
 - Al subir una imagen se generan versiones en WebP de varios anchos, porque la web estática no tiene optimizador de imágenes y el `srcset` tiene que salir de ahí.
-- Con los contrastes de color y las etiquetas accesibles corregidos, accesibilidad pasó de 94 a 100 y SEO de 91 a 100.
 
 Para los buscadores, cada página declara su URL canónica, y el `sitemap.xml` y el `robots.txt` se generan en el mismo _build_. Un test falla si alguna página fija se queda fuera del sitemap, y staging se sirve con una cabecera `noindex`.
 
@@ -60,9 +63,9 @@ Con el _GEO_ (_generative engine optimization_, que la web salga en las respuest
 
 ## Accesibilidad y formularios
 
-El 100 en accesibilidad no sale de una medición suelta. Los tests _end-to-end_ pasan **axe** por todas las páginas públicas, también con el menú móvil abierto, con los formularios en cada uno de sus estados y a ancho de móvil. Y si alguien tiene pedido en su sistema que se reduzca el movimiento (`prefers-reduced-motion`), el desplazamiento suave se desactiva.
+Corregir los contrastes de color y las etiquetas accesibles subió accesibilidad de 94 a 100, y de paso SEO de 91 a 100. Para que no vuelva a bajar, los tests _end-to-end_ pasan **axe** por todas las páginas públicas, también con el menú móvil abierto, con los formularios en cada uno de sus estados y a ancho de móvil. Y si alguien tiene pedido en su sistema que se reduzca el movimiento (`prefers-reduced-motion`), el desplazamiento suave se desactiva.
 
-"Comparte tu historia" y los comentarios son los dos sitios donde cualquiera puede escribir, así que tienen varias defensas: un campo trampa para los bots, un máximo de tres envíos por hora desde la misma IP y un techo diario para toda la web, porque cada relato que llega manda un correo y la cuota de **Resend** tiene límite. Los comentarios entran como pendientes y solo salen cuando se aprueban.
+"Comparte tu historia" y los comentarios son los dos sitios donde cualquiera puede escribir, así que tienen varias defensas: un campo trampa para los bots, un máximo de tres envíos por hora desde la misma IP y un techo diario para toda la web. Ese techo existe porque cada relato que llega manda un correo, y la cuota de **Resend** tiene límite. Los comentarios entran como pendientes y solo salen cuando se aprueban.
 
 ## Infraestructura
 
