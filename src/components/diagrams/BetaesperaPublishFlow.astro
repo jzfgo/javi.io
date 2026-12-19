@@ -13,10 +13,10 @@ const { lang } = Astro.props;
 const t = {
   es: {
     title: "Flujo de actualización de la web de Betaespera",
-    desc: "Al publicar o retirar contenido en Payload CMS (historias, comentarios, recursos, glosario, clínicas o imágenes), si cambia la web pública, el CMS avisa a GitHub Actions. Un push a develop o main también lo hace. GitHub Actions encola un build por entorno, genera la web estática leyendo la base de datos con la Local API y la sube a Firebase Hosting. Los borradores y los comentarios pendientes de moderar no lanzan nada.",
+    desc: "Al publicar, retirar o borrar contenido en Payload CMS (historias, comentarios, recursos, glosario, clínicas o imágenes), si cambia la web pública, el CMS avisa a GitHub Actions. Un push a develop o main también lo hace. GitHub Actions encola un build por entorno, genera la web estática leyendo la base de datos con la Local API y la sube a Firebase Hosting. Los borradores y los comentarios pendientes de moderar no lanzan nada.",
     caption: "Del botón de publicar a Firebase Hosting.",
     a: [
-      "Publicaciones o retiradas de contenido",
+      "Publicar, retirar o borrar contenido",
       "historias, comentarios, recursos,",
       "glosario, clínicas e imágenes",
       "Payload CMS · Cloud Run",
@@ -33,10 +33,10 @@ const t = {
   },
   en: {
     title: "Betaespera site update flow",
-    desc: "When content (stories, comments, resources, glossary, clinics or images) is published or unpublished in Payload CMS and the public site changes, the CMS notifies GitHub Actions. A push to develop or main does too. GitHub Actions queues one build per environment, generates the static site by reading the database through the Local API, and uploads it to Firebase Hosting. Drafts and comments awaiting moderation trigger nothing.",
+    desc: "When content (stories, comments, resources, glossary, clinics or images) is published, unpublished or deleted in Payload CMS and the public site changes, the CMS notifies GitHub Actions. A push to develop or main does too. GitHub Actions queues one build per environment, generates the static site by reading the database through the Local API, and uploads it to Firebase Hosting. Drafts and comments awaiting moderation trigger nothing.",
     caption: "From the publish button to Firebase Hosting.",
     a: [
-      "Content published or unpublished",
+      "Publish, unpublish or delete content",
       "stories, comments, resources,",
       "glossary, clinics and images",
       "Payload CMS · Cloud Run",
@@ -76,8 +76,7 @@ const H = 56;
     viewBox={`0 0 490 ${576 + SHIFT}`}
     role="img"
     aria-labelledby={`${id}-title ${id}-desc`}
-    class="mx-auto h-auto w-full max-w-[490px] text-black/70 dark:text-white/75"
-    font-family="var(--font-sans)"
+    class="mx-auto h-auto w-full max-w-[490px] font-sans text-black/70 dark:text-white/75"
   >
     <title id={`${id}-title`}>{t.title}</title>
     <desc id={`${id}-desc`}>{t.desc}</desc>
@@ -109,13 +108,13 @@ const H = 56;
     <text x={main.cx} y={A.y + 23} text-anchor="middle" font-size="13.5" font-weight="600" fill="currentColor">
       {t.a[0]}
     </text>
-    <text x={main.cx} y={A.y + 42} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">
+    <text x={main.cx} y={A.y + 42} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
       {t.a[1]}
     </text>
-    <text x={main.cx} y={A.y + 57} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">
+    <text x={main.cx} y={A.y + 57} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
       {t.a[2]}
     </text>
-    <text x={main.cx} y={A.y + 76} text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.6">
+    <text x={main.cx} y={A.y + 76} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
       {t.a[3]}
     </text>
 
@@ -170,7 +169,7 @@ const H = 56;
           <text x={main.cx} y={s.y + 24} text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">
             {s.label[0]}
           </text>
-          <text x={main.cx} y={s.y + 42} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.8">
+          <text x={main.cx} y={s.y + 42} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
             {s.label[1]}
           </text>
         </g>

@@ -12,6 +12,7 @@ skills:
   - "Cloud Run"
   - "Firebase"
   - "GitHub Actions"
+  - "Google Cloud Platform (GCP)"
   - "Next.js"
   - "Payload CMS"
   - "Playwright"
@@ -37,7 +38,7 @@ Es una sola aplicación **Next.js** (con _App Router_) que lleva **Payload CMS 3
 - La **web pública** se exporta como HTML estático y se sirve desde **Firebase Hosting**. El contenido sale de la base de datos en el momento del _build_, a través de la Local API de **Payload**.
 - El **panel de administración** y la API van en modo _standalone_ en **Cloud Run**. Cada vez que se publica algo en el CMS, la web se vuelve a generar.
 
-Desde el CMS se gestionan las historias (con citas, recuadros y podcast), los comentarios (solo salen los aprobados), los artículos, un glosario y las clínicas. Las historias, los artículos y las clínicas tienen borradores, y la vista previa usa los mismos componentes que la web, así que lo que ves antes de publicar es lo que sale.
+Desde el CMS se gestionan las historias (con citas, recuadros y podcast), los comentarios (solo salen los aprobados), los recursos, un glosario y las clínicas. Las historias, los recursos y las clínicas tienen borradores, y la vista previa usa los mismos componentes que la web, así que lo que ves antes de publicar es lo que sale.
 
 ## Cómo se actualiza la web
 
@@ -45,7 +46,7 @@ Como la web es estática, cada cambio de contenido obliga a generarla otra vez. 
 
 <BetaesperaPublishFlow lang="es" />
 
-El token que usa el CMS solo tiene permiso para lanzar workflows, no para tocar el código, y el workflow solo construye commits que ya están en la rama de su entorno. Cada entorno tiene su cola, con como mucho un despliegue en marcha y otro pendiente. Así, diez publicaciones seguidas acaban en dos _builds_, y el último lleva todo.
+El token que usa el CMS solo tiene permisos sobre workflows (no puede tocar el código), y el workflow solo construye commits que ya están en la rama de su entorno. Cada entorno tiene su cola, con como mucho un despliegue en marcha y otro pendiente. Así, diez publicaciones seguidas acaban en dos _builds_, y el último lleva todo.
 
 ## Rendimiento, SEO y GEO
 

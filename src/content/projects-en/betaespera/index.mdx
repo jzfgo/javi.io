@@ -12,6 +12,7 @@ skills:
   - "Cloud Run"
   - "Firebase"
   - "GitHub Actions"
+  - "Google Cloud Platform (GCP)"
   - "Next.js"
   - "Payload CMS"
   - "Playwright"
@@ -37,7 +38,7 @@ It's a single **Next.js** app (with the _App Router_) that has **Payload CMS 3**
 - The **public site** is exported as static HTML and served from **Firebase Hosting**. Content comes out of the database at _build_ time, through **Payload**'s Local API.
 - The **admin panel** and the API run in _standalone_ mode on **Cloud Run**. Every time something is published in the CMS, the site is regenerated.
 
-The CMS handles stories (with quotes, callouts, and podcasts), comments (only approved ones show up), articles, a glossary, and clinics. Stories, articles, and clinics have drafts, and the preview uses the same components as the site, so what you see before publishing is what goes live.
+The CMS handles stories (with quotes, callouts, and podcasts), comments (only approved ones show up), resources, a glossary, and clinics. Stories, resources, and clinics have drafts, and the preview uses the same components as the site, so what you see before publishing is what goes live.
 
 ## How the site gets updated
 
@@ -45,7 +46,7 @@ Since the site is static, every content change means generating it again. When s
 
 <BetaesperaPublishFlow lang="en" />
 
-The token the CMS uses can only trigger workflows, not touch the code, and the workflow only builds commits that are already on its environment's branch. Each environment has its own queue, with at most one deploy running and one pending. So ten publishes in a row end up as two _builds_, and the last one has everything.
+The token the CMS uses only has workflow permissions (it can't touch the code), and the workflow only builds commits that are already on its environment's branch. Each environment has its own queue, with at most one deploy running and one pending. So ten publishes in a row end up as two _builds_, and the last one has everything.
 
 ## Performance, SEO and GEO
 
