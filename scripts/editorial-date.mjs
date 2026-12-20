@@ -4,6 +4,7 @@
 // Only *editorial* commits count: those whose subject starts with `content:` or
 // `content(scope):`, committed on/after EDITORIAL_CUTOFF. Technical or migration
 // commits (Astro migration, images, i18n, a11y...) never mark an old post as updated.
+// The commit that adds a post and same-day edits never count as updates.
 // A frontmatter `updatedDate` always wins as a manual override.
 // Needs full git history (`fetch-depth: 0` in CI/deploy). Without git it yields
 // `undefined`. A shallow clone is detected and also yields `undefined` (with a
@@ -70,7 +71,8 @@ export function getGitUpdatedDate(file, { cutoff = EDITORIAL_CUTOFF, readLog = r
 
 function readGitLog(file) {
   if (isShallowRepo()) return "";
-  return execFileSync("git", ["log", "--format=%cI%x09%s", "--", file], {
+  // --diff-filter=M: the commit that *adds* a post is its publication, not an update.
+  return execFileSync("git", ["log", "--diff-filter=M", "--format=%cI%x09%s", "--", file], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
   });
@@ -78,13 +80,15 @@ function readGitLog(file) {
 
 /**
  * Returns `data` with `updatedDate` filled from git when the frontmatter has none
- * and the editorial date is later than `date`. Never mutates `data`.
+ * and the editorial date falls on a later calendar day (UTC) than `date`. Never mutates `data`.
  */
 export function withGitUpdatedDate(data, file, options) {
   if (!data || data.updatedDate || !file) return data;
   const iso = getGitUpdatedDate(file, options);
   if (!iso) return data;
   const published = data.date instanceof Date ? data.date : new Date(data.date);
-  if (!Number.isNaN(published.valueOf()) && new Date(iso) <= published) return data;
+  // Compare calendar days (UTC): frontmatter dates are midnight UTC, commits carry a
+  // time of day, so a same-day edit must not count as an update.
+  if (!Number.isNaN(published.valueOf()) && iso.slice(0, 10) <= published.toISOString().slice(0, 10)) return data;
   return { ...data, updatedDate: new Date(iso) };
 }

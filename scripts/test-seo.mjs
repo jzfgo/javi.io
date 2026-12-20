@@ -372,6 +372,7 @@ try {
     const manual = new Date("2021-01-01");
     assert.equal(withGitUpdatedDate({ date, updatedDate: manual }, "x.md", { readLog: stub }).updatedDate, manual, "frontmatter override must win");
     assert.equal(withGitUpdatedDate({ date: new Date("2027-06-01") }, "x.md", { readLog: stub }).updatedDate, undefined, "never earlier than date");
+    assert.equal(withGitUpdatedDate({ date: new Date("2026-12-25") }, "x.md", { readLog: stub }).updatedDate, undefined, "same-day edit is not an update");
     assert.equal(withGitUpdatedDate({ date }, "x.md", { readLog: () => { throw new Error("no git"); } }).updatedDate, undefined);
     // A file whose history (stubbed) has only technical commits gets no updatedDate.
     assert.equal(getGitUpdatedDate("src/content/blog-es/hola-mundo.md", { readLog: () => "2026-12-21T00:00:00Z\tfeat(blog): x" }), undefined);
