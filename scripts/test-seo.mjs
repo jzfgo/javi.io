@@ -18,6 +18,7 @@ import matter from "gray-matter";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import assert from "node:assert/strict";
+import { withGitUpdatedDate, latestEditorialDate, getGitUpdatedDate } from "./editorial-date.mjs";
 import { resolveBlogLastmod, resolveProjectLastmod } from "./sitemap-meta.mjs";
 
 const DIST_DIR = "dist";
@@ -76,7 +77,7 @@ function readPublishedCollection(collectionDir) {
     const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
     const { data } = matter(readFileSync(file, "utf8"));
     if (data.draft) continue;
-    entries.set(slug, data);
+    entries.set(slug, collectionDir.startsWith("blog-") ? withGitUpdatedDate(data, file) : data);
   }
   return entries;
 }
@@ -345,6 +346,33 @@ try {
     assert.equal(notFound.canonical, null, "404.html: must omit canonical");
     assert.equal(Object.keys(notFound.hreflangs).length, 0, "404.html: must omit hreflang links");
     assertTwitterMeta(notFound, "404.html");
+  });
+
+  await step("updatedDate derives from editorial git commits only (JAV-394)", async () => {
+    const log = [
+      "2026-12-25T10:00:00+01:00\tcontent(blog): fix typo",
+      "2026-12-24T10:00:00+01:00\trefactor: restructure headings",
+      "2026-12-21T09:00:00Z\tcontent: expand intro",
+      "2026-01-05T09:00:00Z\tcontent: pre-cutoff edit",
+      "2027-01-10T09:00:00Z\tfix(a11y): contrast",
+    ].join("\n");
+    assert.equal(latestEditorialDate(log), "2026-12-25T09:00:00.000Z");
+    assert.equal(latestEditorialDate("2026-12-24T10:00:00Z\tchore: deps\n2026-12-23T10:00:00Z\tfeat(seo): x"), undefined);
+    assert.equal(latestEditorialDate("2026-01-05T09:00:00Z\tcontent: old"), undefined);
+    assert.equal(latestEditorialDate(""), undefined);
+
+    const stub = () => log;
+    const date = new Date("2020-01-01");
+    assert.equal(
+      withGitUpdatedDate({ date }, "x.md", { readLog: stub }).updatedDate.toISOString(),
+      "2026-12-25T09:00:00.000Z"
+    );
+    const manual = new Date("2021-01-01");
+    assert.equal(withGitUpdatedDate({ date, updatedDate: manual }, "x.md", { readLog: stub }).updatedDate, manual, "frontmatter override must win");
+    assert.equal(withGitUpdatedDate({ date: new Date("2027-06-01") }, "x.md", { readLog: stub }).updatedDate, undefined, "never earlier than date");
+    assert.equal(withGitUpdatedDate({ date }, "x.md", { readLog: () => { throw new Error("no git"); } }).updatedDate, undefined);
+    // Technical-only history (today's files) must not produce an updatedDate.
+    assert.equal(getGitUpdatedDate("src/content/blog-es/hola-mundo.md", { readLog: () => "2026-12-21T00:00:00Z\tfeat(blog): x" }), undefined);
   });
 
   await step("sitemap emits editorial lastmod for blog posts and projects and omits it on static pages", async () => {

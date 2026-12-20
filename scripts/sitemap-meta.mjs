@@ -1,5 +1,6 @@
 // scripts/sitemap-meta.mjs
 import matter from "gray-matter";
+import { withGitUpdatedDate } from "./editorial-date.mjs";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -48,7 +49,7 @@ export function getSitemapLastmodMap(siteOrigin = "https://javi.io", contentRoot
       // Keep in sync with idToSlug (src/lib/utils.ts) and readPublishedCollection (scripts/test-seo.mjs).
       // Assumes filenames are already lowercase kebab-case: pages use post.id, which Astro's loader slugifies.
       const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
-      const lastmod = resolveLastmod(data);
+      const lastmod = resolveLastmod(resolveLastmod === resolveBlogLastmod ? withGitUpdatedDate(data, file) : data);
       if (lastmod) {
         map.set(new URL(`${prefix}${slug}/`, base).href, lastmod);
       }
