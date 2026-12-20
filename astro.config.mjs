@@ -53,6 +53,8 @@ export default defineConfig({
     "/authors/javier-zapata": "/",
     "/es": "/",
     "/es/projects": "/projects/",
+    "/es/blog": "/blog/",
+    "/es/blog/[...slug]": "/blog/[...slug]",
     "/work/bahiazul": "/work/",
     "/work/fly-fut": "/work/",
     "/work/interacso": "/work/",

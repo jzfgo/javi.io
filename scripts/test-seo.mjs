@@ -9,6 +9,7 @@
 // - Blog posts emit og:type="article", article:published_time, and BlogPosting JSON-LD
 // - Projects emit SoftwareSourceCode (when repoURL exists) or CreativeWork JSON-LD
 // - 404.html emits noindex and omits canonical/hreflang
+// - Legacy /es/blog/* URLs redirect to /blog/* and /es/rss.xml serves the Spanish feed
 // - sitemap emits editorial lastmod for blog posts and projects only, never on static pages (JAV-388)
 //
 // Runs against the built site, so run `pnpm build` first.
@@ -338,6 +339,32 @@ try {
       assert.ok(demoUrlCount > 0, `${locale}: expected at least one project with demoURL`);
       assert.ok(keywordsCount > 0, `${locale}: expected at least one project with keywords`);
     }
+  });
+
+  await step("legacy /es/ blog URLs redirect and /es/rss.xml serves the Spanish feed", async () => {
+    const assertRedirect = (relPath, target) => {
+      const file = join(DIST_DIR, relPath);
+      assert.ok(existsSync(file), `Missing legacy redirect page: ${relPath}`);
+      const html = readFileSync(file, "utf8");
+      const match = html.match(/<meta http-equiv="refresh" content="0;url=([^"]+)"/);
+      assert.ok(match, `${relPath}: expected a meta-refresh redirect`);
+      assert.equal(match[1], target, `${relPath}: meta-refresh must point to ${target}`);
+    };
+
+    assertRedirect("es/blog/index.html", "/blog/");
+    const posts = readPublishedCollection("blog-es");
+    assert.ok(posts.size > 0, "Expected at least one published blog-es post");
+    for (const slug of posts.keys()) {
+      assertRedirect(`es/blog/${slug}/index.html`, `/blog/${slug}`);
+    }
+
+    const legacyFeed = join(DIST_DIR, "es/rss.xml");
+    assert.ok(existsSync(legacyFeed), "Missing dist/es/rss.xml");
+    assert.equal(
+      readFileSync(legacyFeed, "utf8"),
+      readFileSync(join(DIST_DIR, "rss.xml"), "utf8"),
+      "dist/es/rss.xml must be identical to dist/rss.xml"
+    );
   });
 
   await step("404.html has noindex, omits canonical/hreflang, and uses name=twitter:* tags", async () => {
