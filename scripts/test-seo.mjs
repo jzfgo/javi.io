@@ -9,6 +9,7 @@
 // - Blog posts emit og:type="article", article:published_time, and BlogPosting JSON-LD
 // - Projects emit SoftwareSourceCode (when repoURL exists) or CreativeWork JSON-LD
 // - 404.html emits noindex and omits canonical/hreflang
+// - sitemap emits editorial lastmod for blog posts and projects only, never on static pages (JAV-388)
 //
 // Runs against the built site, so run `pnpm build` first.
 //   node scripts/test-seo.mjs
@@ -17,7 +18,7 @@ import matter from "gray-matter";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import assert from "node:assert/strict";
-import { resolveBlogLastmod } from "./sitemap-meta.mjs";
+import { resolveBlogLastmod, resolveProjectLastmod } from "./sitemap-meta.mjs";
 
 const DIST_DIR = "dist";
 const SITE_ORIGIN = "https://javi.io";
@@ -346,7 +347,7 @@ try {
     assertTwitterMeta(notFound, "404.html");
   });
 
-  await step("sitemap lastmod uses blog updatedDate with fallback to date", async () => {
+  await step("sitemap emits editorial lastmod for blog posts and projects and omits it on static pages", async () => {
     assert.equal(
       resolveBlogLastmod({ date: new Date("2026-01-01"), updatedDate: new Date("2026-06-15") }),
       "2026-06-15T00:00:00.000Z"
@@ -360,27 +361,69 @@ try {
       "2026-01-01T00:00:00.000Z"
     );
     assert.equal(resolveBlogLastmod({}), undefined);
+    assert.equal(
+      resolveProjectLastmod({ date: new Date("2026-03-26"), updatedDate: new Date("2026-06-15") }),
+      "2026-03-26T00:00:00.000Z"
+    );
+    assert.equal(resolveProjectLastmod({}), undefined);
 
     const sitemapPath = join(DIST_DIR, "sitemap-0.xml");
+    const sitemapIndexPath = join(DIST_DIR, "sitemap-index.xml");
     assert.ok(existsSync(sitemapPath), "Missing dist/sitemap-0.xml");
+    assert.ok(existsSync(sitemapIndexPath), "Missing dist/sitemap-index.xml");
+
     const sitemapXml = readFileSync(sitemapPath, "utf8");
     const lastmodByUrl = new Map();
     for (const match of sitemapXml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)) {
       lastmodByUrl.set(match[1], match[2]);
     }
+    const totalUrlTags = (sitemapXml.match(/<url>/g) ?? []).length;
+    assert.ok(lastmodByUrl.size > 0, "Expected at least one URL in dist/sitemap-0.xml");
+    assert.equal(
+      lastmodByUrl.size,
+      totalUrlTags,
+      `sitemap-0.xml contains unexpected <url> shapes: parsed ${lastmodByUrl.size}, found ${totalUrlTags}`
+    );
 
-    for (const [collectionDir, prefix] of [["blog-es", "/blog/"], ["blog-en", "/en/blog/"]]) {
-      const expectedPosts = readPublishedCollection(collectionDir);
-      for (const [slug, expected] of expectedPosts.entries()) {
-        const url = `${SITE_ORIGIN}${prefix}${slug}/`;
-        assert.ok(lastmodByUrl.has(url), `sitemap-0.xml missing blog URL: ${url}`);
-        assert.equal(
-          lastmodByUrl.get(url),
-          resolveBlogLastmod(expected),
-          `sitemap-0.xml lastmod mismatch for ${url}`
-        );
+    const expectedEditorialLastmod = new Map();
+    const sources = [
+      ["blog-es", "/blog/", resolveBlogLastmod],
+      ["blog-en", "/en/blog/", resolveBlogLastmod],
+      ["projects-es", "/projects/", resolveProjectLastmod],
+      ["projects-en", "/en/projects/", resolveProjectLastmod],
+    ];
+    for (const [collectionDir, prefix, resolveLastmod] of sources) {
+      const entries = readPublishedCollection(collectionDir);
+      for (const [slug, data] of entries.entries()) {
+        const expectedLastmod = resolveLastmod(data);
+        assert.ok(expectedLastmod, `${collectionDir}/${slug}: missing expected editorial lastmod`);
+        expectedEditorialLastmod.set(`${SITE_ORIGIN}${prefix}${slug}/`, expectedLastmod);
       }
     }
+
+    for (const [url, expectedLastmod] of expectedEditorialLastmod.entries()) {
+      assert.ok(lastmodByUrl.has(url), `sitemap-0.xml missing editorial URL: ${url}`);
+      assert.equal(lastmodByUrl.get(url), expectedLastmod, `sitemap-0.xml lastmod mismatch for ${url}`);
+    }
+
+    let staticPageCount = 0;
+    for (const [url, actualLastmod] of lastmodByUrl.entries()) {
+      if (!expectedEditorialLastmod.has(url)) {
+        staticPageCount++;
+        assert.equal(actualLastmod, undefined, `sitemap-0.xml must omit lastmod on non-editorial URL: ${url} (got ${actualLastmod})`);
+      }
+    }
+    assert.ok(staticPageCount > 0, "Expected at least one non-editorial page in sitemap-0.xml");
+
+    const latestEditorialLastmod = Array.from(expectedEditorialLastmod.values()).sort().at(-1);
+    const sitemapIndexXml = readFileSync(sitemapIndexPath, "utf8");
+    const indexLastmodMatch = sitemapIndexXml.match(/<lastmod>([^<]+)<\/lastmod>/);
+    assert.ok(indexLastmodMatch, "sitemap-index.xml missing <lastmod>");
+    assert.equal(
+      indexLastmodMatch[1],
+      latestEditorialLastmod,
+      "sitemap-index.xml <lastmod> must match latest editorial date"
+    );
   });
 } finally {
   await browser?.close();
