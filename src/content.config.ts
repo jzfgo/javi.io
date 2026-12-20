@@ -1,6 +1,28 @@
 import { file, glob } from "astro/loaders";
+import type { Loader } from "astro/loaders";
+import { resolve } from "node:path";
+import { withGitUpdatedDate } from "../scripts/editorial-date.mjs";
 import { defineCollection, type SchemaContext } from "astro:content";
 import { z } from "zod";
+
+// Fills `updatedDate` from editorial git commits when the frontmatter has none (JAV-394).
+function withEditorialUpdatedDate(loader: Loader): Loader {
+  return {
+    ...loader,
+    load: (context) =>
+      loader.load({
+        ...context,
+        parseData: (props) =>
+          context.parseData({
+            ...props,
+            data: withGitUpdatedDate(
+              props.data,
+              props.filePath ? resolve(props.filePath) : undefined,
+            ),
+          }),
+      }),
+  };
+}
 
 const blogSchema = ({ image }: SchemaContext) =>
   z.object({
@@ -17,11 +39,11 @@ const blogSchema = ({ image }: SchemaContext) =>
   });
 
 const blogEs = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog-es" }),
+  loader: withEditorialUpdatedDate(glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog-es" })),
   schema: blogSchema,
 });
 const blogEn = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog-en" }),
+  loader: withEditorialUpdatedDate(glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog-en" })),
   schema: blogSchema,
 });
 

@@ -29,6 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # updatedDate se deriva de commits `content:` en git log (JAV-394)
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v6
 

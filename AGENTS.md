@@ -70,7 +70,7 @@ Both `work` and `education` entries support `include: { cv: bool, web: bool }` t
 
 ### Blog frontmatter
 
-Required: `title`, `description`, `date`. Optional: `updatedDate` (must be later than `date`; drives the "Updated" label, JSON-LD `dateModified`, `article:modified_time` and sitemap `<lastmod>`), `draft`, `translationKey`, `hero` (image).
+Required: `title`, `description`, `date`. Optional: `updatedDate` (must be later than `date`; if omitted it is derived automatically at build time from git commits whose subject starts with `content:` / `content(scope):` made on/after 2026-12-20 — see `scripts/editorial-date.mjs`; use the `content:` prefix only for editorial edits to a post, never for refactors/migrations; a frontmatter value overrides the derived one (so when editing a post that already has a frontmatter `updatedDate`, update or remove that line); the commit that adds a post and same-day edits never count as updates; needs full git history, hence `fetch-depth: 0` in CI/deploy (a shallow clone is detected and derives nothing); because PRs are squash-merged, an editorial PR's **title** (the squash commit subject) must also start with `content:`, and editorial and technical changes must not be mixed in one PR; Astro's content cache does not notice git-only changes, so run `rm -rf .astro node_modules/.astro` before a local `pnpm build` + `pnpm deploy`; drives the "Updated" label, JSON-LD `dateModified`, `article:modified_time` and sitemap `<lastmod>`), `draft`, `translationKey`, `hero` (image).
 
 ### Projects frontmatter
 
