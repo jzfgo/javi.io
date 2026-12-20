@@ -5,8 +5,10 @@
 // `content(scope):`, committed on/after EDITORIAL_CUTOFF. Technical or migration
 // commits (Astro migration, images, i18n, a11y...) never mark an old post as updated.
 // A frontmatter `updatedDate` always wins as a manual override.
-// Needs full git history (`fetch-depth: 0` in CI/deploy); with a shallow clone or
-// without git it silently yields `undefined`.
+// Needs full git history (`fetch-depth: 0` in CI/deploy). Without git it yields
+// `undefined`. A shallow clone is detected and also yields `undefined` (with a
+// warning): its boundary commit looks like a root commit that adds every file, so
+// a `content:` HEAD would otherwise mark every post as updated.
 import { execFileSync } from "node:child_process";
 
 // Day JAV-389 (updatedDate support) shipped. Earlier history is never editorial.
@@ -30,6 +32,25 @@ export function latestEditorialDate(logOutput, cutoff = EDITORIAL_CUTOFF) {
 }
 
 const cache = new Map();
+let shallow;
+
+function isShallowRepo() {
+  if (shallow === undefined) {
+    try {
+      shallow =
+        execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "ignore"],
+        }).trim() === "true";
+    } catch {
+      shallow = false; // no git: readGitLog throws and yields undefined anyway
+    }
+    if (shallow) {
+      console.warn("[editorial-date] shallow git clone detected; skipping derived updatedDate (use fetch-depth: 0).");
+    }
+  }
+  return shallow;
+}
 
 /** Latest editorial commit date for `file`, or `undefined` (no git, shallow clone, no match). */
 export function getGitUpdatedDate(file, { cutoff = EDITORIAL_CUTOFF, readLog = readGitLog } = {}) {
@@ -48,6 +69,7 @@ export function getGitUpdatedDate(file, { cutoff = EDITORIAL_CUTOFF, readLog = r
 }
 
 function readGitLog(file) {
+  if (isShallowRepo()) return "";
   return execFileSync("git", ["log", "--format=%cI%x09%s", "--", file], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],

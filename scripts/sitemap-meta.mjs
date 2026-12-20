@@ -34,13 +34,14 @@ export function getSitemapLastmodMap(siteOrigin = "https://javi.io", contentRoot
   const base = `${siteOrigin.replace(/\/$/, "")}/`;
   const map = new Map();
   const sources = [
-    ["blog-es", "/blog/", resolveBlogLastmod],
-    ["blog-en", "/en/blog/", resolveBlogLastmod],
-    ["projects-es", "/projects/", resolveProjectLastmod],
-    ["projects-en", "/en/projects/", resolveProjectLastmod],
+    // gitUpdated: derive updatedDate from editorial commits (JAV-394); keep in sync with readPublishedCollection (scripts/test-seo.mjs).
+    ["blog-es", "/blog/", resolveBlogLastmod, true],
+    ["blog-en", "/en/blog/", resolveBlogLastmod, true],
+    ["projects-es", "/projects/", resolveProjectLastmod, false],
+    ["projects-en", "/en/projects/", resolveProjectLastmod, false],
   ];
 
-  for (const [collectionDir, prefix, resolveLastmod] of sources) {
+  for (const [collectionDir, prefix, resolveLastmod, gitUpdated] of sources) {
     const baseDir = join(contentRoot, collectionDir);
     for (const file of walkContent(baseDir)) {
       const { data } = matter(readFileSync(file, "utf8"));
@@ -49,7 +50,7 @@ export function getSitemapLastmodMap(siteOrigin = "https://javi.io", contentRoot
       // Keep in sync with idToSlug (src/lib/utils.ts) and readPublishedCollection (scripts/test-seo.mjs).
       // Assumes filenames are already lowercase kebab-case: pages use post.id, which Astro's loader slugifies.
       const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
-      const lastmod = resolveLastmod(resolveLastmod === resolveBlogLastmod ? withGitUpdatedDate(data, file) : data);
+      const lastmod = resolveLastmod(gitUpdated ? withGitUpdatedDate(data, file) : data);
       if (lastmod) {
         map.set(new URL(`${prefix}${slug}/`, base).href, lastmod);
       }

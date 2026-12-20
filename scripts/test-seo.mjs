@@ -360,6 +360,8 @@ try {
     assert.equal(latestEditorialDate("2026-12-24T10:00:00Z\tchore: deps\n2026-12-23T10:00:00Z\tfeat(seo): x"), undefined);
     assert.equal(latestEditorialDate("2026-01-05T09:00:00Z\tcontent: old"), undefined);
     assert.equal(latestEditorialDate(""), undefined);
+    assert.equal(latestEditorialDate("2026-12-22T09:00:00Z\tcontent!: rewrite"), "2026-12-22T09:00:00.000Z");
+    assert.equal(latestEditorialDate("2026-12-22T09:00:00Z\tContent(blog): fix"), "2026-12-22T09:00:00.000Z");
 
     const stub = () => log;
     const date = new Date("2020-01-01");
@@ -371,7 +373,7 @@ try {
     assert.equal(withGitUpdatedDate({ date, updatedDate: manual }, "x.md", { readLog: stub }).updatedDate, manual, "frontmatter override must win");
     assert.equal(withGitUpdatedDate({ date: new Date("2027-06-01") }, "x.md", { readLog: stub }).updatedDate, undefined, "never earlier than date");
     assert.equal(withGitUpdatedDate({ date }, "x.md", { readLog: () => { throw new Error("no git"); } }).updatedDate, undefined);
-    // Technical-only history (today's files) must not produce an updatedDate.
+    // A file whose history (stubbed) has only technical commits gets no updatedDate.
     assert.equal(getGitUpdatedDate("src/content/blog-es/hola-mundo.md", { readLog: () => "2026-12-21T00:00:00Z\tfeat(blog): x" }), undefined);
   });
 
