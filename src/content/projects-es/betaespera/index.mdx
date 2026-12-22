@@ -8,7 +8,6 @@ translationKey: "betaespera"
 skills:
   - "Antigravity"
   - "Claude Code"
-  - "Claude Design"
   - "Cloud Run"
   - "Firebase"
   - "GitHub Actions"
@@ -95,7 +94,7 @@ Corregir los contrastes de color y las etiquetas accesibles subió accesibilidad
 
 ## Infraestructura
 
-- **SQLite** en local y **PostgreSQL** en **Neon** para staging y producción, donde se apaga cuando no recibe consultas. En esos dos entornos el esquema solo cambia con migraciones.
+- **SQLite** en local y **PostgreSQL** en **Neon** (que se apaga cuando no recibe consultas) para staging y producción. En esos dos entornos el esquema solo cambia con migraciones.
 - Las imágenes van a **Google Cloud Storage**.
 - La newsletter va con **Resend** y tiene doble confirmación: la suscripción solo cuenta cuando se pulsa el enlace del correo.
 - Algunas secciones se pueden apagar por entorno con _feature flags_ (interruptores de funcionalidad). Si una está apagada, su página ni siquiera llega al _build_.

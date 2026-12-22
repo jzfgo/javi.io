@@ -8,7 +8,6 @@ translationKey: "betaespera"
 skills:
   - "Antigravity"
   - "Claude Code"
-  - "Claude Design"
   - "Cloud Run"
   - "Firebase"
   - "GitHub Actions"
@@ -95,7 +94,7 @@ Fixing color contrast and accessible labels took accessibility from 94 to 100, a
 
 ## Infrastructure
 
-- **SQLite** locally and **PostgreSQL** on **Neon** for staging and production, where it shuts down when it gets no queries. In those two environments the schema only changes through migrations.
+- **SQLite** locally and **PostgreSQL** on **Neon** (which shuts down when it gets no queries) for staging and production. In those two environments the schema only changes through migrations.
 - Images go to **Google Cloud Storage**.
 - The newsletter runs on **Resend** with double opt-in: the subscription only counts once the link in the email is clicked.
 - Some sections can be switched off per environment with _feature flags_. If one is off, its page doesn't even make it into the _build_.
