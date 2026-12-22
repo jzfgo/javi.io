@@ -8,7 +8,6 @@ translationKey: "betaespera"
 skills:
   - "Antigravity"
   - "Claude Code"
-  - "Claude Design"
   - "Cloud Run"
   - "Firebase"
   - "GitHub Actions"
@@ -29,24 +28,49 @@ import BetaesperaPublishFlow from "../../../components/diagrams/BetaesperaPublis
 
 Each story covers the treatment and how it ended. Whoever tells it can ask for it to be narrated as a podcast, with an AI-generated voice. Their own voice is never recorded. You can see it at [betaespera.es](https://betaespera.es).
 
-## Architecture
+## The approach
 
-What mattered most to me was for the site to show up in search engines and chatbots, and for that, performance is key. That's why the public site is static, and from what I'd already done with **Payload** and **Google Cloud**, I knew how to build it. As a bonus, it costs next to nothing: the admin panel on **Cloud Run** scales to zero when nobody's using it, the database on **Neon** shuts down when it gets no queries, and what the public sees is static HTML.
+The stories are intimate health accounts, so the first thing is respecting the privacy of the people who tell them. The second is for the site to show up in search engines and chatbots. The main decisions in the project come from there:
+
+- **Privacy sets what is asked for and what is kept.** Health data has special protection under the **GDPR** (General Data Protection Regulation), and the site was planned around those rules: explicit consent, deletion deadlines, and no sharing of data with third parties for commercial purposes.
+- **The stories can be cited, but not used to train models.** AI assistants that link to the source are let in. Bots that only collect text for training are not, because nobody gave permission for that.
+- **Comments are reviewed before they go live.** Anyone can write one, but nothing is published until it's approved.
+- **The public site is static.** Performance is key to showing up in search engines, and serving pre-generated HTML is the best fit for that. The catch is that every content change means generating the site again, so that process had to be automatic.
+- **The stack starts from what I already knew.** I had worked with **Payload** and **Google Cloud**, and I knew how to build it with them.
+- **It costs next to nothing.** The admin panel and the database shut down when nobody's using them, and what the public sees is static files.
+
+The design is by Elena, the founder of **Betaespera**. It was made in **Claude Design**, with a clear vision and through an iterative process of weeks of creation and refinement.
+
+The stack and the infrastructure design are mine. I did the implementation with **Claude Code** and **Antigravity**, using one _worktree_ (an isolated copy of the repository) per task.
+
+## Architecture
 
 It's a single **Next.js** app (with the _App Router_) that has **Payload CMS 3** built in, and it gets built in two different ways:
 
 - The **public site** is exported as static HTML and served from **Firebase Hosting**. Content comes out of the database at _build_ time, through **Payload**'s Local API.
-- The **admin panel** and the API run in _standalone_ mode on **Cloud Run**. Every time something is published in the CMS, the site is regenerated.
+- The **admin panel** and the API run in _standalone_ mode on **Cloud Run**, which scales to zero when nobody's using them.
 
 The CMS handles stories (with quotes, callouts, and podcasts), comments (only approved ones show up), resources, a glossary, and clinics. Stories, resources, and clinics have drafts, and the preview uses the same components as the site, so what you see before publishing is what goes live.
 
 ## How the site gets updated
 
-Since the site is static, every content change means generating it again. When something is published, unpublished, or deleted in **Payload**, a _hook_ (a function that runs on save) triggers the site workflow on **GitHub Actions**. Drafts trigger nothing, and comments only do when they go on or off the site.
+When something is published, unpublished, or deleted in **Payload**, a _hook_ (a function that runs on save) triggers the workflow that regenerates the site on **GitHub Actions**. Drafts trigger nothing, and comments only do when they go on or off the site.
 
 <BetaesperaPublishFlow lang="en" />
 
 The token the CMS uses only has workflow permissions (it can't touch the code), and the workflow only builds commits that are already on its environment's branch. Each environment has its own queue, with at most one deploy running and one pending. So ten publishes in a row end up as two _builds_, and the last one has everything.
+
+## Privacy
+
+Talking about a fertility treatment means sharing health data, which Article 9 of the **GDPR** gives special protection. In practice, that means:
+
+- **Explicit consent** in every form, which can be withdrawn at any time.
+- **Only the data that's needed.** People can sign with a pseudonym, the email of whoever tells their story is never published, and commenting doesn't even ask for one.
+- **Deletion deadlines.** Stories that don't end up published are deleted after 6 months, and comments after 30 days. If someone asks for their story to be taken down, it's deleted within 30 days at most.
+- **Analytics only with permission.** **Google Analytics** isn't activated unless its cookies are accepted, and it never receives what people write in the forms.
+- **Notifications without content.** The email that says a story or a comment has come in includes neither the text nor the sender's data.
+
+It's all explained, with no fine print, in the [privacy policy](https://betaespera.es/privacidad) (in Spanish).
 
 ## Performance, SEO and GEO
 
@@ -60,7 +84,7 @@ For search engines, every page declares its canonical URL, and `sitemap.xml` and
 
 Pages also carry JSON-LD structured data (`Organization`, `WebSite`, `Article` on stories and resources, and `FAQPage` on resources with questions), plus complete Open Graph tags, so a shared link shows up with a title, description, and image.
 
-_GEO_ (_generative engine optimization_, getting the site into AI assistants' answers) involved a decision. `robots.txt` lets in the search crawlers from **ChatGPT**, **Claude**, **Gemini**, and **Perplexity**, because they cite and link to the source. Bots that only collect text to train models are kept out: the stories are intimate health accounts, and nobody gave permission for that.
+For _GEO_ (_generative engine optimization_, getting the site into AI assistants' answers), `robots.txt` lets in the search crawlers from **ChatGPT**, **Claude**, **Gemini**, and **Perplexity**, and blocks bots that only collect text to train models.
 
 ## Accessibility and forms
 
@@ -70,13 +94,9 @@ Fixing color contrast and accessible labels took accessibility from 94 to 100, a
 
 ## Infrastructure
 
-- **SQLite** locally and **PostgreSQL** on **Neon** for staging and production. In those two environments the schema only changes through migrations.
+- **SQLite** locally and **PostgreSQL** on **Neon** (which shuts down when it gets no queries) for staging and production. In those two environments the schema only changes through migrations.
 - Images go to **Google Cloud Storage**.
 - The newsletter runs on **Resend** with double opt-in: the subscription only counts once the link in the email is clicked.
 - Some sections can be switched off per environment with _feature flags_. If one is off, its page doesn't even make it into the _build_.
 - CI on **GitHub Actions** (types, lint, formatting, and **Vitest** integration tests, against SQLite and also against **PostgreSQL**) plus _end-to-end_ tests with **Playwright**. Every push to `develop` deploys staging, and every push to `main` deploys production.
 - **pnpm** won't install any version published less than seven days ago, in case one turns out to be compromised. Workflow actions are pinned by SHA, and **Dependabot** proposes the updates.
-
-## How I built it
-
-The stack and the infrastructure design are mine. The visual design was done entirely in **Claude Design**, and the implementation with **Claude Code** and **Antigravity**, using one _worktree_ (an isolated copy of the repository) per task.

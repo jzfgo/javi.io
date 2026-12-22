@@ -8,7 +8,6 @@ translationKey: "betaespera"
 skills:
   - "Antigravity"
   - "Claude Code"
-  - "Claude Design"
   - "Cloud Run"
   - "Firebase"
   - "GitHub Actions"
@@ -29,24 +28,49 @@ import BetaesperaPublishFlow from "../../../components/diagrams/BetaesperaPublis
 
 Cada historia recoge el tratamiento y cómo acabó. Quien la cuenta puede pedir que se narre en formato podcast, con una voz generada por IA. Su propia voz no se graba. Se puede ver en [betaespera.es](https://betaespera.es).
 
-## Arquitectura
+## Planteamiento
 
-Lo que más me importaba era que la web apareciera en los buscadores y en los chatbots, y para eso el rendimiento es clave. Por eso la parte pública es estática, y con lo que ya había hecho con **Payload** y **Google Cloud** sabía cómo montarlo. De paso, el coste es prácticamente cero: el panel en **Cloud Run** escala a cero cuando nadie lo usa, la base de datos en **Neon** se apaga cuando no recibe consultas, y lo que ve el público es HTML estático.
+Las historias son relatos íntimos de salud, así que lo primero es el respeto a la privacidad de quien las cuenta. Lo segundo, que la web aparezca en los buscadores y en los chatbots. De ahí salen las decisiones principales del proyecto:
+
+- **La privacidad marca qué se pide y qué se guarda.** Los datos de salud tienen una protección especial en el **RGPD** (Reglamento General de Protección de Datos), y la web se ha planteado siguiendo esa normativa: consentimiento explícito, plazos de borrado y ninguna cesión de datos a terceros con fines comerciales.
+- **Las historias se pueden citar, pero no usar para entrenar modelos.** Los asistentes de IA que enlazan la fuente pueden entrar. Los bots que solo recogen textos para entrenar, no, porque nadie ha dado permiso para eso.
+- **Los comentarios se revisan antes de salir.** Cualquiera puede escribir, pero no se publica nada hasta que se aprueba.
+- **La web pública es estática.** Para aparecer en los buscadores el rendimiento es clave, y servir HTML ya generado es lo que mejor encaja. Eso sí, cada cambio de contenido obliga a generar la web otra vez, así que ese proceso tenía que ser automático.
+- **El stack parte de lo que ya conocía.** Había trabajado con **Payload** y **Google Cloud**, y sabía cómo montarlo con ellos.
+- **El coste es prácticamente cero.** El panel de administración y la base de datos se apagan cuando nadie los usa, y lo que ve el público son ficheros estáticos.
+
+El diseño es de Elena, la fundadora de **Betaespera**. Lo ha hecho con **Claude Design**, con una visión clara y en un proceso iterativo de semanas de creación y refinamiento.
+
+El stack y el diseño de la infraestructura son míos. La implementación la he hecho con **Claude Code** y **Antigravity**, con un _worktree_ (una copia aislada del repositorio) por cada tarea.
+
+## Arquitectura
 
 Es una sola aplicación **Next.js** (con _App Router_) que lleva **Payload CMS 3** dentro, y que se construye de dos formas distintas:
 
 - La **web pública** se exporta como HTML estático y se sirve desde **Firebase Hosting**. El contenido sale de la base de datos en el momento del _build_, a través de la Local API de **Payload**.
-- El **panel de administración** y la API van en modo _standalone_ en **Cloud Run**. Cada vez que se publica algo en el CMS, la web se vuelve a generar.
+- El **panel de administración** y la API van en modo _standalone_ en **Cloud Run**, que escala a cero cuando nadie los usa.
 
 Desde el CMS se gestionan las historias (con citas, recuadros y podcast), los comentarios (solo salen los aprobados), los recursos, un glosario y las clínicas. Las historias, los recursos y las clínicas tienen borradores, y la vista previa usa los mismos componentes que la web, así que lo que ves antes de publicar es lo que sale.
 
 ## Cómo se actualiza la web
 
-Como la web es estática, cada cambio de contenido obliga a generarla otra vez. Al publicar, despublicar o borrar algo en **Payload**, un _hook_ (una función que se ejecuta al guardar) lanza el workflow de la web en **GitHub Actions**. Los borradores no lanzan nada, y los comentarios solo cuando entran o salen de la web.
+Al publicar, despublicar o borrar algo en **Payload**, un _hook_ (una función que se ejecuta al guardar) lanza el workflow que vuelve a generar la web en **GitHub Actions**. Los borradores no lanzan nada, y los comentarios solo cuando entran o salen de la web.
 
 <BetaesperaPublishFlow lang="es" />
 
 El token que usa el CMS solo tiene permisos sobre workflows (no puede tocar el código), y el workflow solo construye commits que ya están en la rama de su entorno. Cada entorno tiene su cola, con como mucho un despliegue en marcha y otro pendiente. Así, diez publicaciones seguidas acaban en dos _builds_, y el último lleva todo.
+
+## Privacidad
+
+Hablar de un tratamiento de fertilidad es compartir datos de salud, que el artículo 9 del **RGPD** protege de forma especial. En la práctica, eso se traduce en:
+
+- **Consentimiento explícito** en cada formulario, que se puede retirar en cualquier momento.
+- **Los datos justos.** Se puede firmar con seudónimo, el correo de quien cuenta su historia nunca se publica, y para comentar ni siquiera se pide.
+- **Plazos de borrado.** Las historias que no llegan a publicarse se eliminan a los 6 meses, y los comentarios, a los 30 días. Si alguien pide retirar su historia, se borra en 30 días como máximo.
+- **Analítica solo con permiso.** **Google Analytics** no se activa si no se aceptan sus cookies, y nunca recibe lo que se escribe en los formularios.
+- **Avisos sin contenido.** El correo que avisa de que ha llegado una historia o un comentario no incluye ni el texto ni los datos de quien lo envía.
+
+Todo está explicado, sin letra pequeña, en la [política de privacidad](https://betaespera.es/privacidad).
 
 ## Rendimiento, SEO y GEO
 
@@ -60,7 +84,7 @@ Para los buscadores, cada página declara su URL canónica, y el `sitemap.xml` y
 
 Las páginas llevan además datos estructurados en JSON-LD (`Organization`, `WebSite`, `Article` en historias y recursos, y `FAQPage` en los recursos con preguntas), y etiquetas Open Graph completas, para que un enlace compartido salga con título, descripción e imagen.
 
-Con el _GEO_ (_generative engine optimization_, que la web salga en las respuestas de los asistentes de IA) hay una decisión de por medio. El `robots.txt` deja entrar a los buscadores de **ChatGPT**, **Claude**, **Gemini** y **Perplexity**, porque citan y enlazan la fuente. A los bots que solo recogen textos para entrenar modelos, no: las historias son relatos íntimos de salud, y nadie ha dado permiso para eso.
+Para el _GEO_ (_generative engine optimization_, que la web salga en las respuestas de los asistentes de IA), el `robots.txt` deja entrar a los buscadores de **ChatGPT**, **Claude**, **Gemini** y **Perplexity**, y bloquea a los bots que solo recogen textos para entrenar modelos.
 
 ## Accesibilidad y formularios
 
@@ -70,13 +94,9 @@ Corregir los contrastes de color y las etiquetas accesibles subió accesibilidad
 
 ## Infraestructura
 
-- **SQLite** en local y **PostgreSQL** en **Neon** para staging y producción. En esos dos entornos el esquema solo cambia con migraciones.
+- **SQLite** en local y **PostgreSQL** en **Neon** (que se apaga cuando no recibe consultas) para staging y producción. En esos dos entornos el esquema solo cambia con migraciones.
 - Las imágenes van a **Google Cloud Storage**.
 - La newsletter va con **Resend** y tiene doble confirmación: la suscripción solo cuenta cuando se pulsa el enlace del correo.
 - Algunas secciones se pueden apagar por entorno con _feature flags_ (interruptores de funcionalidad). Si una está apagada, su página ni siquiera llega al _build_.
 - CI en **GitHub Actions** (tipos, lint, formato y tests de integración con **Vitest**, contra SQLite y también contra **PostgreSQL**) y tests _end-to-end_ con **Playwright**. Cada push a `develop` despliega staging, y cada push a `main` despliega producción.
 - **pnpm** no instala ninguna versión con menos de siete días publicada, por si sale alguna comprometida. Las acciones de los workflows están fijadas por SHA y **Dependabot** propone las actualizaciones.
-
-## Cómo lo he hecho
-
-El stack y el diseño de la infraestructura son míos. El diseño visual está hecho entero con **Claude Design**, y la implementación con **Claude Code** y **Antigravity**, con un _worktree_ (una copia aislada del repositorio) por cada tarea.
