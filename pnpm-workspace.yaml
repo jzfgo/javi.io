@@ -1,5 +1,4 @@
 allowBuilds:
-  esbuild: true
   sharp: true
 minimumReleaseAge: 10080
 overrides:
@@ -7,9 +6,8 @@ overrides:
   # 6.1.6 fixes GHSA-67xj-gfww-g738 (and GHSA-rj75-hqrm-r3gf). Drop once typography widens its range.
   "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
   # svgo 4.1.0 (latest, via astro) needs css-select ^6 and css-what ^7, whose ranges
-  # only allow vulnerable versions. Fixes GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr and
-  # related domutils/css-what advisories. Drop both once svgo widens its ranges.
-  "css-select>domutils": "^4.1.0"
-  "css-what": "^8.1.0"
-  # Optional peer of vite; fixes GHSA-g7r4-m6w7-qqqr. Drop once vite requires >=0.28.1.
-  "vite>esbuild": "^0.28.1"
+  # only allow vulnerable versions. css-select 7 is the first to support the patched
+  # domutils 4. Fixes GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr and related
+  # domutils/css-what advisories. Drop both once svgo widens its ranges.
+  "svgo>css-select": "^7.0.0"
+  "svgo>css-what": "^8.1.0"
