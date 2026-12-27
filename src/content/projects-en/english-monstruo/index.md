@@ -1,5 +1,6 @@
 ---
 title: "English Monstruo"
+seoTitle: "English Monstruo: a First Certificate study game"
 description: "Brain Trainer-style mobile game to teach English learners the most common mistakes in the First Certificate Exam (FCE)."
 date: 2013-03-01
 type: "professional"

@@ -21,10 +21,12 @@ import { join, relative } from "node:path";
 import assert from "node:assert/strict";
 import { withGitUpdatedDate, latestEditorialDate, getGitUpdatedDate } from "./editorial-date.mjs";
 import { resolveBlogLastmod, resolveProjectLastmod } from "./sitemap-meta.mjs";
+import { getRelated } from "../src/lib/related.ts";
 
 const DIST_DIR = "dist";
 const SITE_ORIGIN = "https://javi.io";
-const SITE_NAME = "Hic sunt dracones";
+const SITE_NAME = "Javier Zapata";
+const SITE_TAGLINE = "Hic sunt dracones";
 const AUTHOR_NAME = "Javier Zapata";
 const EXPECTED_SOCIALS = [
   "https://www.linkedin.com/in/jzfgo",
@@ -180,7 +182,12 @@ try {
       const jsonLdRaw = Array.from(document.querySelectorAll("script[type=\"application/ld+json\"]")).map(
         (el) => el.textContent ?? ""
       );
-      return { isRedirect, canonical, robots, hreflangs, og, twitterByName, twitterPropertyTags, jsonLdRaw };
+      const title = document.title;
+      const h1 = document.querySelector("h1")?.textContent?.trim() ?? "";
+      const byline = document.querySelector("main a[rel=\"author\"]");
+      const author = byline && { text: byline.textContent?.trim(), href: byline.getAttribute("href") };
+      const related = Array.from(document.querySelectorAll("[data-related] a")).map((el) => el.getAttribute("href"));
+      return { title, h1, author, related, isRedirect, canonical, robots, hreflangs, og, twitterByName, twitterPropertyTags, jsonLdRaw };
     });
 
     if (data.isRedirect) continue;
@@ -239,6 +246,13 @@ try {
         assert.ok(person.sameAs.includes(socialUrl), `${rel}: Person.sameAs missing ${socialUrl}`);
       }
       assertDistAssetExists(person.image, `${rel} (Person.image)`);
+      assert.equal(person.image, `${SITE_ORIGIN}/avatar.jpg`, `${rel}: Person.image must be the portrait`);
+      assert.ok(person.alternateName?.includes("Javi Zapata"), `${rel}: Person.alternateName mismatch`);
+      assert.ok(person.worksFor?.name, `${rel}: missing Person.worksFor`);
+      assert.ok(person.address?.addressLocality, `${rel}: missing Person.address`);
+      assert.ok(person.knowsAbout?.length > 0, `${rel}: missing Person.knowsAbout`);
+      assert.ok(website.alternateName?.includes(SITE_TAGLINE), `${rel}: WebSite.alternateName must keep the tagline`);
+      assert.ok(r.h1.includes(AUTHOR_NAME), `${rel}: H1 must include the full name, got "${r.h1}"`);
       assert.equal(website.name, SITE_NAME, `${rel}: WebSite.name mismatch`);
       assert.equal(website.inLanguage, locale, `${rel}: WebSite.inLanguage mismatch`);
       assert.equal(website.url, r.canonical, `${rel}: WebSite.url mismatch`);
@@ -341,6 +355,52 @@ try {
     }
   });
 
+  await step("posts show a byline, and posts and projects link to related same-language entries", async () => {
+    const rendered = new Set(non404.map((r) => `/${r.rel.replace(/index\.html$/, "")}`));
+    for (const r of non404) {
+      const match = r.rel.match(/^(en\/)?(blog|projects)\/.+\/index\.html$/);
+      if (!match) continue;
+      const [, en = "", section] = match;
+      const self = `/${r.rel.replace(/index\.html$/, "")}`;
+      if (section === "blog") {
+        assert.deepEqual(r.author, { text: AUTHOR_NAME, href: `/${en}` }, `${r.rel}: byline mismatch`);
+      }
+      assert.ok(r.related.length >= 1 && r.related.length <= 3, `${r.rel}: expected 1-3 related entries, got ${r.related.length}`);
+      assert.equal(new Set(r.related).size, r.related.length, `${r.rel}: duplicated related entries`);
+      for (const href of r.related) {
+        assert.ok(href.startsWith(`/${en}${section}/`) && href !== self, `${r.rel}: bad related link ${href}`);
+        assert.ok(rendered.has(href), `${r.rel}: related link to a missing page ${href}`);
+      }
+    }
+  });
+
+  await step("related entries rank rare shared terms first and fall back to the closest dates", () => {
+    const entry = (id, day, terms) => ({ id, data: { date: new Date(Date.UTC(2026, 0, day)), terms } });
+    const current = entry("current", 10, ["common", "rare"]);
+    const all = [
+      current,
+      entry("common-near", 11, ["common"]),
+      entry("common-far", 20, ["common"]),
+      entry("rare", 30, ["rare"]),
+      entry("unrelated", 9, ["other"]),
+      entry("untagged", 14, undefined),
+    ];
+    const ids = (from, limit) => getRelated(from, all, (e) => e.data.terms, limit).map((e) => e.id);
+    assert.deepEqual(ids(current), ["rare", "common-near", "common-far"], "rare terms first, then the closest date");
+    assert.deepEqual(ids(current, 5), ["rare", "common-near", "common-far"], "must not pad with unrelated entries");
+    assert.deepEqual(ids(all[5]), ["common-near", "current", "unrelated"], "no shared terms: closest dates");
+  });
+
+  await step("project pages use their seoTitle", async () => {
+    for (const [prefix, collection] of [["projects/", "projects-es"], ["en/projects/", "projects-en"]]) {
+      for (const [slug, data] of readPublishedCollection(collection)) {
+        const r = records.find((rec) => rec.rel === `${prefix}${slug}/index.html`);
+        assert.ok(data.seoTitle, `${collection}/${slug}: missing seoTitle`);
+        assert.equal(r?.title, `${data.seoTitle} | ${AUTHOR_NAME}`, `${collection}/${slug}: <title> mismatch`);
+      }
+    }
+  });
+
   await step("legacy /es/ blog URLs redirect and /es/rss.xml serves the Spanish feed", async () => {
     const assertRedirect = (relPath, target) => {
       const file = join(DIST_DIR, relPath);
@@ -355,7 +415,7 @@ try {
     const posts = readPublishedCollection("blog-es");
     assert.ok(posts.size > 0, "Expected at least one published blog-es post");
     for (const slug of posts.keys()) {
-      assertRedirect(`es/blog/${slug}/index.html`, `/blog/${slug}`);
+      assertRedirect(`es/blog/${slug}/index.html`, `/blog/${slug}/`);
     }
 
     const legacyFeed = join(DIST_DIR, "es/rss.xml");

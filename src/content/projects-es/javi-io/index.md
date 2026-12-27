@@ -1,5 +1,6 @@
 ---
 title: "javi.io"
+seoTitle: "javi.io: portfolio bilingüe con Astro"
 description: "Portfolio bilingüe construido con Astro 6: blog, historial de proyectos, CV autogenerado con Playwright y algoritmo de decay temporal para curar el listado de skills."
 date: 2026-03-01
 type: "personal"

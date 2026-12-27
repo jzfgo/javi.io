@@ -1,5 +1,6 @@
 ---
 title: "Atopechavalote!"
+seoTitle: "Atopechavalote!: red social de la noche madrileña"
 description: "Plataforma de red social pionera en la construcción de comunidades online en torno al ocio nocturno de Madrid, que alcanzó 25.000 usuarios registrados."
 date: 2007-01-01
 type: "professional"

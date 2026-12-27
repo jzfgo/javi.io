@@ -2,6 +2,7 @@
 title: "Opera Mobile 9.5. Presto!"
 description: "Opera announces Opera Mobile 9.5, featuring a ground-up rewritten Presto engine, the Futhark JavaScript engine, and Flash support — unveiled at Mobile World Congress 2008."
 date: 2008-02-11
+tags: ["web-2008", "browsers"]
 translationKey: "opera-mobile-95"
 ---
 

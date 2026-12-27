@@ -2,6 +2,7 @@
 title: "IE8 ♥ Acid2: Better Late Than Never"
 description: "IE8 announces it passes the Acid2 test — a historic milestone for web developers who have spent years battling Internet Explorer's compatibility issues."
 date: 2007-12-20
+tags: ["web-2008", "browsers"]
 translationKey: "ie8-acid2"
 ---
 

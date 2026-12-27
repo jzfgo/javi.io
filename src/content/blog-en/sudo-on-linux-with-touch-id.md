@@ -2,6 +2,7 @@
 title: "Touch ID for sudo on a remote Linux server"
 description: "Approve sudo on a remote Linux server with your Mac's fingerprint reader, using 1Password's SSH agent, agent forwarding and pam_rssh. Step-by-step setup."
 date: 2026-05-01
+tags: ["linux", "ssh", "tooling"]
 translationKey: "sudo-touch-id"
 hero: "../../assets/blog/sudo-touch-id/0a0a3aa8-69a7-43f9-8dbb-df2ab9e4c8c5.png"
 ---

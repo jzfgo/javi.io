@@ -1,5 +1,6 @@
 ---
 title: "Quiosco Digital Bahiazul"
+seoTitle: "Quiosco digital con QR para Bahiazul Resort"
 description: "Quiosco web mobile-first para Bahiazul Resort que permite a los huéspedes acceder a folletos y materiales del resort escaneando códigos QR."
 date: 2020-01-01
 type: "professional"

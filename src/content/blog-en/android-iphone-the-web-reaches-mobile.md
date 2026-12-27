@@ -2,6 +2,7 @@
 title: "Android, iPhone. The Web Reaches Mobile"
 description: "Google and Apple are leading a mobile web revolution with Android and iPhone — two platforms that promise to change forever how we access the internet from our phones."
 date: 2007-12-03
+tags: ["web-2008", "mobile", "apple"]
 translationKey: "android-iphone-mobile-web"
 ---
 

@@ -30,6 +30,8 @@ const blogSchema = ({ image }: SchemaContext) =>
     description: z.string(),
     date: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
+    // Only used to pick related posts; not rendered.
+    tags: z.array(z.string()).optional(),
     draft: z.boolean().optional(),
     translationKey: z.string().optional(),
     hero: image().optional(),
@@ -78,6 +80,8 @@ const workEn = defineCollection({
 const projectsSchema = ({ image }: SchemaContext) =>
   z.object({
     title: z.string(),
+    // Descriptive <title>; cards, H1 and JSON-LD keep the short `title`.
+    seoTitle: z.string(),
     description: z.string(),
     date: z.coerce.date(),
     type: z.enum(["personal", "professional"]),

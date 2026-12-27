@@ -2,6 +2,7 @@
 title: "Workaholics"
 description: "A reflection on the difference between fear-driven workaholism and genuine passion for work, sparked by a Seth Godin essay."
 date: 2008-01-22
+tags: ["personal", "work"]
 translationKey: "workaholics"
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: "AI Agent Skills"
+seoTitle: "AI Agent Skills for Claude Code, Codex and Cursor"
 description: "Personal library of AI agent skills, built with evals and compatible with six harnesses from a single source: Claude Code, Codex, Cursor, Google Antigravity, OpenCode, and Pi."
 date: 2026-05-30
 type: "personal"

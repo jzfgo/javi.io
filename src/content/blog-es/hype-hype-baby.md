@@ -2,6 +2,7 @@
 title: "Hype, hype, Baby!"
 description: "Un análisis del marketing de Apple alrededor de sus grandes eventos: desde los rumores controlados hasta el efecto viral que convierte cada lanzamiento en un fenómeno de internet."
 date: 2008-01-15
+tags: ["apple", "marketing", "web-2008"]
 translationKey: "hype-hype-baby"
 ---
 

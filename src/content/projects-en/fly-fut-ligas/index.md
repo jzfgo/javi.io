@@ -1,5 +1,6 @@
 ---
 title: "Fly-Fut Ligas"
+seoTitle: "Fly-Fut Ligas: cloud football video platform"
 description: "Consumer football platform with cloud-based video production and mobile application."
 date: 2022-09-01
 type: "professional"

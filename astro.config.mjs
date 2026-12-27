@@ -4,11 +4,17 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "node:path";
 import { computeCvMeta } from "./scripts/cv-meta.mjs";
-import { getSitemapLastmodMap } from "./scripts/sitemap-meta.mjs";
+import { getPublishedSlugs, getSitemapLastmodMap } from "./scripts/sitemap-meta.mjs";
 
 const SITE_URL = "https://javi.io";
 const { hash: CV_HASH, updated: CV_UPDATED } = computeCvMeta();
 let sitemapLastmodMap;
+
+// One redirect per post: Astro requires a dynamic destination to match a route pattern, which
+// drops the trailing slash and adds an extra hop on GitHub Pages.
+const legacyBlogRedirects = Object.fromEntries(
+  getPublishedSlugs("blog-es").map((slug) => [`/es/blog/${slug}`, `/blog/${slug}/`]),
+);
 
 export default defineConfig({
   site: SITE_URL,
@@ -54,7 +60,7 @@ export default defineConfig({
     "/es": "/",
     "/es/projects": "/projects/",
     "/es/blog": "/blog/",
-    "/es/blog/[...slug]": "/blog/[...slug]",
+    ...legacyBlogRedirects,
     "/work/bahiazul": "/work/",
     "/work/fly-fut": "/work/",
     "/work/interacso": "/work/",

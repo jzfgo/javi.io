@@ -30,6 +30,20 @@ export function resolveProjectLastmod(data) {
   return parseEditorialDate(data?.date);
 }
 
+// Keep in sync with idToSlug (src/lib/utils.ts) and readPublishedCollection (scripts/test-seo.mjs).
+// Assumes filenames are already lowercase kebab-case: pages use post.id, which Astro's loader slugifies.
+function fileToSlug(baseDir, file) {
+  const rel = relative(baseDir, file).replace(/\\/g, "/");
+  return rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
+}
+
+export function getPublishedSlugs(collectionDir, contentRoot = "src/content") {
+  const baseDir = join(contentRoot, collectionDir);
+  return walkContent(baseDir)
+    .filter((file) => !matter(readFileSync(file, "utf8")).data.draft)
+    .map((file) => fileToSlug(baseDir, file));
+}
+
 export function getSitemapLastmodMap(siteOrigin = "https://javi.io", contentRoot = "src/content") {
   const base = `${siteOrigin.replace(/\/$/, "")}/`;
   const map = new Map();
@@ -46,10 +60,7 @@ export function getSitemapLastmodMap(siteOrigin = "https://javi.io", contentRoot
     for (const file of walkContent(baseDir)) {
       const { data } = matter(readFileSync(file, "utf8"));
       if (data.draft) continue;
-      const rel = relative(baseDir, file).replace(/\\/g, "/");
-      // Keep in sync with idToSlug (src/lib/utils.ts) and readPublishedCollection (scripts/test-seo.mjs).
-      // Assumes filenames are already lowercase kebab-case: pages use post.id, which Astro's loader slugifies.
-      const slug = rel.replace(/(?:^|\/)index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "") || "index";
+      const slug = fileToSlug(baseDir, file);
       const lastmod = resolveLastmod(gitUpdated ? withGitUpdatedDate(data, file) : data);
       if (lastmod) {
         map.set(new URL(`${prefix}${slug}/`, base).href, lastmod);

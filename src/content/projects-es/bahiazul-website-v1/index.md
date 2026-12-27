@@ -1,5 +1,6 @@
 ---
 title: "Bahiazul Website (v1)"
+seoTitle: "Primera web de Bahiazul Resort en PHP"
 description: "Primera versión del sitio web de Bahiazul Resort — una plataforma PHP full-stack con diseño UI personalizado, construida como presencia digital principal y plataforma de reservas."
 date: 2014-01-01
 type: "professional"

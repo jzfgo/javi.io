@@ -2,6 +2,7 @@
 title: "On Facebook + Nokia"
 description: "Rumours of a Facebook–Nokia alliance echo the old browser wars and raise the question of whether the social web is about to make the same mistakes all over again."
 date: 2008-01-30
+tags: ["web-2008", "tech-business"]
 translationKey: "facebook-nokia"
 ---
 

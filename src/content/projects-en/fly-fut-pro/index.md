@@ -1,5 +1,6 @@
 ---
 title: "Fly-Fut Pro"
+seoTitle: "Fly-Fut Pro: football analysis with drones"
 description: "Professional football analysis system with autonomous drone controls and tactical video analysis."
 date: 2022-10-01
 type: "professional"

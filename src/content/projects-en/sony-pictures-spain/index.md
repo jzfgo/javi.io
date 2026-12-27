@@ -1,5 +1,6 @@
 ---
 title: "Sony Pictures Spain"
+seoTitle: "Sony Pictures Spain website: migration to AWS"
 description: "Official Spanish website for Sony Pictures Entertainment — infrastructure migration from GCP to AWS, and ongoing maintenance and feature delivery."
 date: 2023-01-01
 type: "professional"

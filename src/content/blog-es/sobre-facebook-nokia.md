@@ -2,6 +2,7 @@
 title: "Sobre Facebook + Nokia"
 description: "El rumor de una alianza entre Facebook y Nokia evoca los paralelismos con la antigua guerra de navegadores y plantea si la web social caerá en las mismas trampas del pasado."
 date: 2008-01-30
+tags: ["web-2008", "tech-business"]
 translationKey: "facebook-nokia"
 ---
 

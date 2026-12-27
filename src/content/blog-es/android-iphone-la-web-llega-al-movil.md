@@ -2,6 +2,7 @@
 title: "Android, iPhone. La web llega al móvil"
 description: "Google y Apple lideran una revolución de la web móvil con Android e iPhone, dos plataformas que prometen cambiar para siempre cómo accedemos a internet desde el móvil."
 date: 2007-12-03
+tags: ["web-2008", "mobile", "apple"]
 translationKey: "android-iphone-mobile-web"
 ---
 

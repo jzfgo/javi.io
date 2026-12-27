@@ -1,5 +1,6 @@
 ---
 title: "Porcelanosa Ecommerce"
+seoTitle: "Porcelanosa’s headless ecommerce with Next.js"
 description: "Global headless ecommerce platform for Porcelanosa — Next.js 15 with Payload CMS as BFF, three production markets, and Google Cloud Run deployment."
 date: 2025-12-01
 type: "professional"

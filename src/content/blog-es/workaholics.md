@@ -2,6 +2,7 @@
 title: "Workaholics"
 description: "Una reflexión sobre la diferencia entre la adicción al trabajo movida por el miedo y la pasión por el trabajo, a partir de un texto de Seth Godin."
 date: 2008-01-22
+tags: ["personal", "work"]
 translationKey: "workaholics"
 ---
 

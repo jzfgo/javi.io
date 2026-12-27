@@ -5,6 +5,8 @@ import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import BackToPrev from "@components/BackToPrev.astro";
 import HeroImage from "@components/HeroImage.astro";
+import RelatedEntries from "@components/RelatedEntries.astro";
+import { getRelated } from "@lib/related";
 import Link from "@components/Link.astro";
 import { idToSlug } from "@lib/utils";
 import { buildProjectJsonLd, getSiteBase } from "@lib/seo";
@@ -23,6 +25,9 @@ type Props = CollectionEntry<"projects-es">;
 const project = Astro.props;
 const { Content } = await render(project);
 
+const projects = await getCollection("projects-es", ({ data }) => !data.draft);
+const related = getRelated(project, projects, p => p.data.skills);
+
 const siteBase = getSiteBase(Astro.site);
 const canonicalUrl = `${siteBase}/projects/${idToSlug(project.id)}/`;
 const jsonLd = buildProjectJsonLd({
@@ -39,7 +44,7 @@ const jsonLd = buildProjectJsonLd({
 });
 ---
 
-<PageLayout title={project.data.title} description={project.data.description} image={project.data.hero?.src} jsonLd={jsonLd}>
+<PageLayout title={project.data.seoTitle} description={project.data.description} image={project.data.hero?.src} jsonLd={jsonLd}>
   <Container>
     <div class="animate">
       <BackToPrev href="/projects/">
@@ -86,5 +91,6 @@ const jsonLd = buildProjectJsonLd({
         ))}
       </div>
     )}
+    <RelatedEntries entries={related} basePath="/projects/" heading="Proyectos relacionados" />
   </Container>
 </PageLayout>

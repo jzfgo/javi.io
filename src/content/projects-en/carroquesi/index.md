@@ -1,5 +1,6 @@
 ---
 title: "carroquesi"
+seoTitle: "carroquesi: shared, offline-first shopping list"
 description: "Collaborative grocery shopping PWA with offline-first write queue, Gemini-powered receipt scanning, barcode lookup, community prices via Open Food Facts, and algorithmic restocking suggestions."
 date: 2026-03-26
 type: "personal"

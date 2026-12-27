@@ -6,6 +6,9 @@ import FormattedDate from "@components/FormattedDate.astro";
 import { readingTime, idToSlug } from "@lib/utils";
 import { buildBlogPostingJsonLd, getSiteBase } from "@lib/seo";
 import BackToPrev from "@components/BackToPrev.astro";
+import RelatedEntries from "@components/RelatedEntries.astro";
+import { AUTHOR } from "@consts";
+import { getRelated } from "@lib/related";
 import HeroImage from "@components/HeroImage.astro";
 
 export async function getStaticPaths() {
@@ -26,6 +29,9 @@ const esPosts = await getCollection("blog-es", ({ data }) => !data.draft);
 const translation = post.data.translationKey
   ? esPosts.find(p => p.data.translationKey === post.data.translationKey)
   : esPosts.find(p => idToSlug(p.id) === idToSlug(post.id));
+
+const posts = await getCollection("blog-en", ({ data }) => !data.draft);
+const related = getRelated(post, posts, p => p.data.tags);
 
 const siteBase = getSiteBase(Astro.site);
 const alternateUrls = {
@@ -71,6 +77,10 @@ const jsonLd = buildBlogPostingJsonLd({
     <div class="space-y-1 my-10">
       <div class="animate flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
         <div class="font-base text-sm">
+          <a href="/en/" rel="author" class="underline underline-offset-2">{AUTHOR.NAME}</a>
+        </div>
+        <span aria-hidden="true">&bull;</span>
+        <div class="font-base text-sm">
           <FormattedDate date={post.data.date} />
         </div>
         {post.data.updatedDate && (
@@ -93,5 +103,6 @@ const jsonLd = buildBlogPostingJsonLd({
     <article class="animate">
       <Content />
     </article>
+    <RelatedEntries entries={related} basePath="/en/blog/" heading="Related posts" />
   </Container>
 </PageLayout>

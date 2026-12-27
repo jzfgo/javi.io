@@ -1,5 +1,6 @@
 ---
 title: "English Monstruo"
+seoTitle: "English Monstruo: juego para preparar el First"
 description: "Juego móvil tipo Brain Trainer para enseñar a estudiantes de inglés los errores más comunes del First Certificate Exam (FCE)."
 date: 2013-03-01
 type: "professional"

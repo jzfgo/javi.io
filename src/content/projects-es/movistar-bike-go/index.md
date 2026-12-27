@@ -1,5 +1,6 @@
 ---
 title: "Movistar Bike & Go"
+seoTitle: "Movistar Bike & Go: app de rutas ciclistas"
 description: "Aplicación móvil de ciclismo para Movistar que ofrece navegación de rutas y seguimiento de actividad para ciclistas."
 date: 2012-01-01
 type: "professional"

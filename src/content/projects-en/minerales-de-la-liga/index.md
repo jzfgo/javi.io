@@ -1,5 +1,6 @@
 ---
 title: "Minerales de LaLiga"
+seoTitle: "Minerales de LaLiga: 3D data art"
 description: "Interactive 3D data art experience for Solán de Cabras × LaLiga — parametric crystal generation, Three.js visualization, and video pipeline."
 date: 2024-12-01
 type: "professional"
