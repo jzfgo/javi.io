@@ -10,6 +10,7 @@
 // - Projects emit SoftwareSourceCode (when repoURL exists) or CreativeWork JSON-LD
 // - 404.html emits noindex and omits canonical/hreflang
 // - Legacy /es/blog/* URLs redirect to /blog/* and /es/rss.xml serves the Spanish feed
+// - robots.txt allows search bots and selected AI training bots, blocks the rest, and keeps CV files out (JAV-517)
 // - sitemap emits editorial lastmod for blog posts and projects only, never on static pages (JAV-388)
 //
 // Runs against the built site, so run `pnpm build` first.
@@ -45,6 +46,48 @@ const TWITTER_TAGS = [
 if (!existsSync("dist/index.html")) {
   console.error("Error: dist/ not found. Did you run pnpm build first?");
   process.exit(1);
+}
+
+// Minimal robots.txt reader (RFC 9309): a bot obeys only the groups naming it, or else `*`;
+// the longest matching path wins, and Allow wins ties. Only the `$` wildcard is supported.
+function parseRobots(text) {
+  const groups = [];
+  let group = null;
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.replace(/#.*/, "").trim();
+    const separator = line.indexOf(":");
+    if (separator === -1) continue;
+    const key = line.slice(0, separator).trim().toLowerCase();
+    const value = line.slice(separator + 1).trim();
+    if (key === "user-agent") {
+      if (!group || group.closed) {
+        group = { agents: [], rules: [], signal: null, closed: false };
+        groups.push(group);
+      }
+      group.agents.push(value.toLowerCase());
+    } else if (group && key !== "sitemap") {
+      group.closed = true;
+      if (key === "content-signal") group.signal = value;
+      if ((key === "allow" || key === "disallow") && value) {
+        assert.ok(!value.includes("*"), `robots.txt: unsupported wildcard in "${line}"`);
+        group.rules.push({ allow: key === "allow", path: value });
+      }
+    }
+  }
+  const groupsFor = (bot) => {
+    const named = groups.filter(({ agents }) => agents.includes(bot.toLowerCase()));
+    return named.length > 0 ? named : groups.filter(({ agents }) => agents.includes("*"));
+  };
+  return {
+    signals: (bot) => groupsFor(bot).map(({ signal }) => signal),
+    canFetch(bot, path) {
+      const [winner] = groupsFor(bot)
+        .flatMap(({ rules }) => rules)
+        .filter((rule) => rule.path.endsWith("$") ? path === rule.path.slice(0, -1) : path.startsWith(rule.path))
+        .sort((a, b) => b.path.length - a.path.length || Number(b.allow) - Number(a.allow));
+      return winner?.allow ?? true;
+    },
+  };
 }
 
 function walkHtml(dir, results = []) {
@@ -425,6 +468,30 @@ try {
       readFileSync(join(DIST_DIR, "rss.xml"), "utf8"),
       "dist/es/rss.xml must be identical to dist/rss.xml"
     );
+  });
+
+  await step("robots.txt applies the AI crawler policy and keeps CV files out (JAV-517)", async () => {
+    const text = readFileSync(join(DIST_DIR, "robots.txt"), "utf8");
+    const robots = parseRobots(text);
+    const pages = ["/", "/en/", "/blog/", "/cv/", "/en/cv/"];
+    const cvFiles = ["/cv/javier-zapata-es-abc123.pdf", "/cv/javier-zapata-en-abc123.docx"];
+    const searchBots = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot"];
+    const allowedTraining = ["GPTBot", "ClaudeBot", "Google-Extended"];
+    const blockedTraining = ["CCBot", "Bytespider", "Meta-ExternalAgent", "Applebot-Extended", "Amazonbot"];
+
+    for (const bot of [...searchBots, ...allowedTraining]) {
+      for (const path of pages) assert.ok(robots.canFetch(bot, path), `robots.txt: ${bot} must be able to fetch ${path}`);
+      for (const path of cvFiles) assert.ok(!robots.canFetch(bot, path), `robots.txt: ${bot} must not fetch ${path}`);
+    }
+    for (const bot of blockedTraining) {
+      for (const path of [...pages, ...cvFiles]) assert.ok(!robots.canFetch(bot, path), `robots.txt: ${bot} must not fetch ${path}`);
+    }
+    for (const bot of allowedTraining) {
+      const signals = robots.signals(bot);
+      assert.ok(signals.length > 0 && signals.every((signal) => signal?.includes("ai-train=yes")), `robots.txt: ${bot} must get ai-train=yes`);
+    }
+    assert.ok(robots.signals("*").every((signal) => signal?.includes("ai-train=no")), "robots.txt: the default signal must stay ai-train=no");
+    assert.ok(text.includes(`Sitemap: ${SITE_ORIGIN}/sitemap-index.xml`), "robots.txt: missing sitemap");
   });
 
   await step("404.html has noindex, omits canonical/hreflang, and uses name=twitter:* tags", async () => {
