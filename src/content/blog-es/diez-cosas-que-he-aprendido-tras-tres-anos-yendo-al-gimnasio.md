@@ -1,9 +1,8 @@
 ---
 title: "Diez cosas que he aprendido tras tres años yendo al gimnasio"
-description: "JUST DO IT."
+description: "Diez consejos para empezar en el gimnasio y no dejarlo, sacados de mis tres primeros años: calienta, pierde el miedo a las pesas, descansa y sé constante."
 date: 2020-02-01
 tags: ["personal", "habits"]
-updatedDate: 2020-02-02
 translationKey: "gym-lessons"
 hero: "../../assets/blog/gym-lessons/george-pagan-iii-PsifAN6_z-k-unsplash.jpg"
 ---

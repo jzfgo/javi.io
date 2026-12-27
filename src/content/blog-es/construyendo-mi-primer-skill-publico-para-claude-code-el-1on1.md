@@ -75,7 +75,7 @@ La próxima revisión está programada. Un agente remoto preparará el resumen e
 
 ## Pruébalo
 
-El skill está disponible en mi repositorio: [github.com/jzfgo/agents](https://github.com/jzfgo/agents). Ejecuta `/1on1` en cualquier directorio de proyecto para empezar.
+El skill está disponible en mi repositorio: [github.com/jzfgo/agents](https://github.com/jzfgo/agents). Ejecuta `/1on1` en cualquier directorio de proyecto para empezar. El resto de mis skills están en [la página del proyecto AI Agent Skills](/projects/agents/).
 
 ---
 

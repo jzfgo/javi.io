@@ -73,6 +73,6 @@ Even so, I have the last word, by reading the result.
 
 ## Try it
 
-It's at [github.com/jzfgo/agents](https://github.com/jzfgo/agents/tree/main/skills/write-like-me), with instructions for installing it in **Claude Code** and other agents. My advice is to start with texts you wrote before using AI and, if they've been through a migration, to look for the originals.
+It's at [github.com/jzfgo/agents](https://github.com/jzfgo/agents/tree/main/skills/write-like-me), with instructions for installing it in **Claude Code** and other agents. My advice is to start with texts you wrote before using AI and, if they've been through a migration, to look for the originals. The rest of my skills are on [the AI Agent Skills project page](/en/projects/agents/).
 
 I still have a good part of this website to rewrite. I already know which post I'm starting with.

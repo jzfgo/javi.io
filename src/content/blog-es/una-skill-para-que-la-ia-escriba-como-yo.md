@@ -73,6 +73,6 @@ Y aun así, la última palabra la tengo yo, leyendo el resultado.
 
 ## Pruébala
 
-La tienes en [github.com/jzfgo/agents](https://github.com/jzfgo/agents/tree/main/skills/write-like-me), con las instrucciones para instalarla en **Claude Code** y en otros agentes. Mi recomendación es que empieces por textos que escribieras antes de usar IA y, si han pasado por alguna migración, que busques los originales.
+La tienes en [github.com/jzfgo/agents](https://github.com/jzfgo/agents/tree/main/skills/write-like-me), con las instrucciones para instalarla en **Claude Code** y en otros agentes. Mi recomendación es que empieces por textos que escribieras antes de usar IA y, si han pasado por alguna migración, que busques los originales. El resto de mis skills están en [la página del proyecto AI Agent Skills](/projects/agents/).
 
 A mí todavía me queda reescribir buena parte de esta web. Ya sé por qué artículo empezar.

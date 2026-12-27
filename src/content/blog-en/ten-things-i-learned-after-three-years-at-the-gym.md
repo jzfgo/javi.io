@@ -1,9 +1,8 @@
 ---
 title: "Ten Things I Learned After Three Years at the Gym"
-description: "JUST DO IT."
+description: "Ten tips for starting at the gym and sticking with it, from my first three years: warm up, lose your fear of weights, get some rest and be consistent."
 date: 2020-02-01
 tags: ["personal", "habits"]
-updatedDate: 2020-02-02
 translationKey: "gym-lessons"
 hero: "../../assets/blog/gym-lessons/george-pagan-iii-PsifAN6_z-k-unsplash.jpg"
 ---

@@ -22,11 +22,11 @@ Mi biblioteca personal de _skills_ para agentes de IA, conforme al estándar abi
 
 ### [1on1](https://github.com/jzfgo/agents/blob/main/skills/1on1/SKILL.md)
 
-Una reunión 1:1 profesional entre tú y tu agente. Antes de la primera pregunta, el agente se prepara sin decir nada: lee el `git log`, revisa el estado del repo y repasa los 1:1 anteriores. Luego conduce la entrevista pregunta a pregunta, hace autocrítica de verdad (no está ahí para darte la razón) y guarda los _action items_ en el fichero de instrucciones que ya exista en el proyecto, `AGENTS.md` o `CLAUDE.md`, sin crear el otro. El informe queda en `.agents/1on1-reviews/`, así que los 1:1 lanzados desde agentes distintos forman un único historial.
+Una reunión 1:1 profesional entre tú y tu agente. Antes de la primera pregunta, el agente se prepara sin decir nada: lee el `git log`, revisa el estado del repo y repasa los 1:1 anteriores. Luego conduce la entrevista pregunta a pregunta, hace autocrítica de verdad (no está ahí para darte la razón) y guarda los _action items_ en el fichero de instrucciones que ya exista en el proyecto, `AGENTS.md` o `CLAUDE.md`, sin crear el otro. El informe queda en `.agents/1on1-reviews/`, así que los 1:1 lanzados desde agentes distintos forman un único historial. Cuento cómo la hice en [el artículo sobre 1on1](/blog/construyendo-mi-primer-skill-publico-para-claude-code-el-1on1/).
 
 ### [write-like-me](https://github.com/jzfgo/agents/blob/main/skills/write-like-me/SKILL.md)
 
-Escribe, reescribe y revisa textos con tu propia voz. El modo `init` construye un perfil a partir de un corpus de textos tuyos, y `update` corrige una regla concreta cuando algo no suena a ti, sin rehacer el perfil entero. Cada corrección se añade a una suite de regresión que se puede volver a ejecutar, para que lo arreglado siga arreglado. El perfil vive fuera del repo y no se publica. Castellano e inglés están igual de soportados. Por cierto, esta página la ha redactado esta misma skill.
+Escribe, reescribe y revisa textos con tu propia voz. El modo `init` construye un perfil a partir de un corpus de textos tuyos, y `update` corrige una regla concreta cuando algo no suena a ti, sin rehacer el perfil entero. Cada corrección se añade a una suite de regresión que se puede volver a ejecutar, para que lo arreglado siga arreglado. El perfil vive fuera del repo y no se publica. Castellano e inglés están igual de soportados. Por cierto, esta página la ha redactado esta misma skill. Los problemas que me fui encontrando están en [el artículo sobre write-like-me](/blog/una-skill-para-que-la-ia-escriba-como-yo/).
 
 ### [cdmon](https://github.com/jzfgo/agents/blob/main/skills/cdmon/SKILL.md)
 

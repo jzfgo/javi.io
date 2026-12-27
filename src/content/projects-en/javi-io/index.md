@@ -1,7 +1,7 @@
 ---
 title: "javi.io"
 seoTitle: "javi.io: a bilingual portfolio built with Astro"
-description: "Bilingual portfolio built with Astro 6: blog, project history, Playwright-generated CV, and a temporal decay algorithm to curate the CV skills list."
+description: "Bilingual portfolio built with Astro 7: blog, project history, Playwright-generated CV, and a temporal decay algorithm to curate the CV skills list."
 date: 2026-03-01
 type: "personal"
 repoURL: "https://github.com/jzfgo/javi.io"
@@ -19,7 +19,7 @@ This site. Portfolio, blog, work history and CV as a fully version-controlled st
 
 ## Architecture
 
-Astro 6 with Zod-typed content collections: `blog`, `work`, `projects`, and `education`, each in two languages. The i18n system uses unprefixed routes for Spanish (`/blog/`) and a `/en/` prefix for English (`/en/blog/`), with `translationKey` to pair translations across blog posts and projects.
+Astro 7 with Zod-typed content collections: `blog`, `work`, `projects`, and `education`, each in two languages. The i18n system uses unprefixed routes for Spanish (`/blog/`) and a `/en/` prefix for English (`/en/blog/`), with `translationKey` to pair translations across blog posts and projects.
 
 ## Skills algorithm
 

@@ -1,9 +1,8 @@
 ---
 title: "Servicios de pago ofrecidos gratuitamente debido al Coronavirus COVID-19"
-description: "Recursos para sobrellevar el confinamiento."
+description: "Lista de servicios de pago que se ofrecieron gratis durante el confinamiento de 2020 por la COVID-19: cursos, salud, comunicación, seguridad y ocio."
 date: 2020-03-20
 tags: ["resources"]
-updatedDate: 2020-04-03
 translationKey: "coronafreemium"
 hero: "../../assets/blog/coronafreemium/fusion-medical-animation-EAgGqOiDDMg-unsplash.jpg"
 ---
@@ -36,7 +35,7 @@ Si quieres contribuir a esta lista, puedes escribirme a [javierzapata82@gmail.co
 
 ## Creatividad
 
-- **Affinity (90 días gratis):** Suite de herramientas creativas profesionales. [Enlace](https://affinity.serif.com/es/supporting-the-creative-community/)
+- **Affinity (90 días gratis):** Suite de herramientas creativas profesionales. [Enlace](https://web.archive.org/web/20200402055356/https://affinity.serif.com/es/supporting-the-creative-community/)
 
 ## Seguridad
 

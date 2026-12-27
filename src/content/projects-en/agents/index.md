@@ -22,11 +22,11 @@ My personal library of AI agent skills, following the open [AgentSkills](https:/
 
 ### [1on1](https://github.com/jzfgo/agents/blob/main/skills/1on1/SKILL.md)
 
-A professional 1:1 between you and your agent. Before the first question, the agent prepares silently: it reads `git log`, checks the state of the repo, and goes over past 1:1s. Then it runs the interview one question at a time, reflects honestly on its own work (it isn't there to agree with you), and saves the action items to whichever instructions file the project already has, `AGENTS.md` or `CLAUDE.md`, without creating the other one. The report goes to `.agents/1on1-reviews/`, so 1:1s run from different agents build a single history.
+A professional 1:1 between you and your agent. Before the first question, the agent prepares silently: it reads `git log`, checks the state of the repo, and goes over past 1:1s. Then it runs the interview one question at a time, reflects honestly on its own work (it isn't there to agree with you), and saves the action items to whichever instructions file the project already has, `AGENTS.md` or `CLAUDE.md`, without creating the other one. The report goes to `.agents/1on1-reviews/`, so 1:1s run from different agents build a single history. I explain how I built it in [the post about 1on1](/en/blog/building-my-first-public-claude-code-skill-the-1on1/).
 
 ### [write-like-me](https://github.com/jzfgo/agents/blob/main/skills/write-like-me/SKILL.md)
 
-Writes, rewrites, and reviews text in your own voice. The `init` mode builds a profile from a corpus of your own writing, and `update` fixes one specific rule when something doesn't sound like you, without rebuilding the whole profile. Every fix is added to a re-runnable regression suite, so what was fixed stays fixed. The profile lives outside the repo and is never published. Spanish and English are equally supported. By the way, this page was written with this very skill.
+Writes, rewrites, and reviews text in your own voice. The `init` mode builds a profile from a corpus of your own writing, and `update` fixes one specific rule when something doesn't sound like you, without rebuilding the whole profile. Every fix is added to a re-runnable regression suite, so what was fixed stays fixed. The profile lives outside the repo and is never published. Spanish and English are equally supported. By the way, this page was written with this very skill. The problems I ran into are in [the post about write-like-me](/en/blog/a-skill-that-makes-ai-write-like-me/).
 
 ### [cdmon](https://github.com/jzfgo/agents/blob/main/skills/cdmon/SKILL.md)
 

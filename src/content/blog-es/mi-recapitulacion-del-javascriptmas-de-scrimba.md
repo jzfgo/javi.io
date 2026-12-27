@@ -1,9 +1,8 @@
 ---
 title: "Mi recapitulación del #JavaScriptmas de Scrimba"
-description: "¡Fue muy divertido!"
+description: "Mis soluciones a los retos diarios de JavaScript del calendario de Adviento de Scrimba de 2020, con el código de cada una y la solución oficial."
 date: 2020-12-20
 tags: ["javascript", "learning"]
-updatedDate: 2020-12-24
 translationKey: "javascriptmas"
 hero: "../../assets/blog/javascriptmas/michael-hacker-OM5Zy3_7pGU-unsplash.jpg"
 ---

@@ -1,9 +1,8 @@
 ---
 title: "Paid Services Offered for Free Due to COVID-19"
-description: "Resources to help get through lockdown."
+description: "A list of paid services that were offered for free during the 2020 COVID-19 lockdown: courses, health, communication, security and entertainment."
 date: 2020-03-20
 tags: ["resources"]
-updatedDate: 2020-04-03
 translationKey: "coronafreemium"
 hero: "../../assets/blog/coronafreemium/fusion-medical-animation-EAgGqOiDDMg-unsplash.jpg"
 ---
@@ -36,7 +35,7 @@ If you'd like to contribute to the list, you can write to me at [javierzapata82@
 
 ## Creativity
 
-- **Affinity (90 days free):** Suite of professional creative tools. [Link](https://affinity.serif.com/en-gb/supporting-the-creative-community/)
+- **Affinity (90 days free):** Suite of professional creative tools. [Link](https://web.archive.org/web/20200402044327/https://affinity.serif.com/en-gb/supporting-the-creative-community/)
 
 ## Security
 
