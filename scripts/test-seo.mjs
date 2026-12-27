@@ -17,6 +17,7 @@
 //   node scripts/test-seo.mjs
 import { chromium } from "playwright";
 import matter from "gray-matter";
+import sharp from "sharp";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import assert from "node:assert/strict";
@@ -146,6 +147,32 @@ function assertDistAssetExists(imageUrl, label) {
   assert.ok(existsSync(assetPath), `${label}: image asset missing in dist/: ${assetPath} (from ${imageUrl})`);
 }
 
+// Compares the built icon with its source file, not with other pages: they all share getEntryIcon
+// (src/lib/icons.ts), so they would agree on a wrong icon. SVGs are copied as is; raster icons are
+// re-encoded, so their pixels are compared with a tolerance for lossy compression.
+const ICON_MAX_MEAN_DIFF = 12;
+const iconPixels = (file) => sharp(file).resize(64, 64, { fit: "cover" }).flatten({ background: "#fff" }).toColourspace("srgb").raw().toBuffer();
+const iconDiffs = new Map();
+
+function iconDiff(built, source) {
+  const key = `${built}|${source}`;
+  if (!iconDiffs.has(key)) {
+    iconDiffs.set(key, Promise.all([iconPixels(built), iconPixels(source)]).then(([a, b]) =>
+      a.length === b.length ? a.reduce((sum, value, i) => sum + Math.abs(value - b[i]), 0) / a.length : Infinity
+    ));
+  }
+  return iconDiffs.get(key);
+}
+
+async function isIconFrom(src, iconDir) {
+  const built = join(DIST_DIR, src);
+  const name = existsSync(iconDir) && readdirSync(iconDir).find((file) => file.startsWith("icon."));
+  if (!name || !existsSync(built)) return false;
+  const source = join(iconDir, name);
+  if (built.endsWith(".svg") || source.endsWith(".svg")) return readFileSync(built).equals(readFileSync(source));
+  return (await iconDiff(built, source)) <= ICON_MAX_MEAN_DIFF;
+}
+
 function assertTwitterMeta(meta, label, expectedUrl, expectedImage) {
   assert.equal(
     meta.twitterPropertyTags.length,
@@ -229,9 +256,11 @@ try {
       const h1 = document.querySelector("h1")?.textContent?.trim() ?? "";
       const byline = document.querySelector("main a[rel=\"author\"]");
       const author = byline && { text: byline.textContent?.trim(), href: byline.getAttribute("href") };
-      const related = Array.from(document.querySelectorAll("[data-related] a")).map((el) => el.getAttribute("href"));
-      const relatedIcons = document.querySelectorAll("[data-related] a img[data-icon-image]").length;
-      return { title, h1, author, related, relatedIcons, isRedirect, canonical, robots, hreflangs, og, twitterByName, twitterPropertyTags, jsonLdRaw };
+      const related = Array.from(document.querySelectorAll("[data-related] a")).map((el) => ({
+        href: el.getAttribute("href"),
+        icons: Array.from(el.querySelectorAll("img[data-icon-image]")).map((img) => img.getAttribute("src")),
+      }));
+      return { title, h1, author, related, isRedirect, canonical, robots, hreflangs, og, twitterByName, twitterPropertyTags, jsonLdRaw };
     });
 
     if (data.isRedirect) continue;
@@ -401,6 +430,9 @@ try {
 
   await step("posts show a byline, and posts and projects link to related same-language entries", async () => {
     const rendered = new Set(non404.map((r) => `/${r.rel.replace(/index\.html$/, "")}`));
+    const published = Object.fromEntries(
+      ["blog-es", "blog-en", "projects-es", "projects-en"].map((name) => [name, readPublishedCollection(name)])
+    );
     for (const r of non404) {
       const match = r.rel.match(/^(en\/)?(blog|projects)\/.+\/index\.html$/);
       if (!match) continue;
@@ -410,11 +442,15 @@ try {
         assert.deepEqual(r.author, { text: AUTHOR_NAME, href: `/${en}` }, `${r.rel}: byline mismatch`);
       }
       assert.ok(r.related.length >= 1 && r.related.length <= 3, `${r.rel}: expected 1-3 related entries, got ${r.related.length}`);
-      assert.equal(new Set(r.related).size, r.related.length, `${r.rel}: duplicated related entries`);
-      assert.equal(r.relatedIcons, r.related.length, `${r.rel}: related entries without an icon`);
-      for (const href of r.related) {
+      assert.equal(new Set(r.related.map(({ href }) => href)).size, r.related.length, `${r.rel}: duplicated related entries`);
+      const entries = published[`${section}-${en ? "en" : "es"}`];
+      for (const { href, icons } of r.related) {
         assert.ok(href.startsWith(`/${en}${section}/`) && href !== self, `${r.rel}: bad related link ${href}`);
         assert.ok(rendered.has(href), `${r.rel}: related link to a missing page ${href}`);
+        assert.equal(icons.length, 1, `${r.rel}: expected exactly one icon in related card ${href}, got ${icons.length}`);
+        const slug = href.slice(`/${en}${section}/`.length, -1);
+        const iconDir = join("src/assets", section, entries.get(slug)?.translationKey ?? slug);
+        assert.ok(await isIconFrom(icons[0], iconDir), `${r.rel}: related card ${href} shows ${icons[0]}, which is not the icon in ${iconDir}`);
       }
     }
   });

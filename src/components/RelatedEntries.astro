@@ -1,8 +1,8 @@
 ---
-import type { ImageMetadata } from "astro";
 import type { CollectionEntry } from "astro:content";
 import ArrowCard from "@components/ArrowCard.astro";
-import { getIconMap, idToSlug } from "@lib/utils";
+import { getEntryIcon } from "@lib/icons";
+import { idToSlug } from "@lib/utils";
 
 type Props = {
   entries: CollectionEntry<"blog-es" | "blog-en" | "projects-es" | "projects-en">[];
@@ -11,14 +11,6 @@ type Props = {
 };
 
 const { entries, basePath, heading } = Astro.props;
-
-const blogIcons = getIconMap(import.meta.glob<{ default: ImageMetadata }>("/src/assets/blog/*/icon.*", { eager: true }));
-const projectIcons = getIconMap(import.meta.glob<{ default: ImageMetadata }>("/src/assets/projects/*/icon.*", { eager: true }));
-
-function getIcon(entry: Props["entries"][number]): ImageMetadata | undefined {
-  const icons = entry.collection.startsWith("blog-") ? blogIcons : projectIcons;
-  return icons[entry.data.translationKey ?? idToSlug(entry.id)];
-}
 ---
 
 {entries.length > 0 && (
@@ -27,7 +19,7 @@ function getIcon(entry: Props["entries"][number]): ImageMetadata | undefined {
     <ul class="flex flex-col gap-4">
       {entries.map(entry => (
         <li>
-          <ArrowCard entry={entry} href={`${basePath}${idToSlug(entry.id)}/`} icon={getIcon(entry)} />
+          <ArrowCard entry={entry} href={`${basePath}${idToSlug(entry.id)}/`} icon={getEntryIcon(entry)} />
         </li>
       ))}
     </ul>
