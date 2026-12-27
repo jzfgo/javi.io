@@ -74,9 +74,12 @@ try {
       try {
         const response = await route.fetch({ url: route.request().url().replace(BASE, LOCAL) });
         await route.fulfill({ response });
-      } catch {
-        // The context closed with this request in flight. Any other failure leaves
-        // the request unanswered, so the step that needs it times out.
+      } catch (err) {
+        // Closing the context with a request in flight is expected. Report anything
+        // else, since the step that needs the request would only show a timeout.
+        if (!/closed|disposed/i.test(err.message)) {
+          console.error(`Proxying ${route.request().url()} failed:`, err);
+        }
       }
     });
     const page = await context.newPage();
