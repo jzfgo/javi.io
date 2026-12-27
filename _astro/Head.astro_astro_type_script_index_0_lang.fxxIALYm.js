@@ -1,0 +1,1 @@
+import{r as e}from"./analytics.CYM5dPBd.js";document.addEventListener(`astro:before-swap`,t=>{let n=t,r=e()??document.documentElement.dataset.cookieConsent;r&&(n.newDocument.documentElement.dataset.cookieConsent=r),[...n.newDocument.head.querySelectorAll(`link[as="font"]`)].forEach(e=>e.remove())});
