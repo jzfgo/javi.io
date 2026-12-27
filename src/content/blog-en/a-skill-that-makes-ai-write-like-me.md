@@ -10,7 +10,7 @@ hero: "../../assets/blog/write-like-me/hero.jpg"
 
 ---
 
-In June I redesigned this website and let AI write a good part of the copy: project pages, work experience, the odd blog post... And I don't like how it turned out.
+In June 2026 I redesigned this website and let AI write a good part of the copy: project pages, work experience, the odd blog post... And I don't like how it turned out.
 
 It wasn't badly written, but I don't talk like that. For example, [the post about my first skill](/en/blog/building-my-first-public-claude-code-skill-the-1on1/) ends with this sentence:
 

@@ -10,7 +10,7 @@ hero: "../../assets/blog/write-like-me/hero.jpg"
 
 ---
 
-En junio rediseñé esta web y dejé que la IA redactara buena parte de los textos: fichas de proyecto, experiencia laboral, algún artículo... Y no me gusta cómo quedaron.
+En junio de 2026 rediseñé esta web y dejé que la IA redactara buena parte de los textos: fichas de proyecto, experiencia laboral, algún artículo... Y no me gusta cómo quedaron.
 
 No estaban mal escritos, pero yo no hablo así. Sin ir más lejos, [el artículo sobre mi primera skill](/blog/construyendo-mi-primer-skill-publico-para-claude-code-el-1on1/) termina con esta frase:
 
