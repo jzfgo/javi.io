@@ -101,7 +101,7 @@ The **Neon** figure is with constant publishing and code changes, so in a quiet 
 
 I wouldn't put the end-to-end tests (the ones that try the site in a browser) on **GitHub Actions**. In a private repository the minutes are limited, and those tests took almost half of the ones we were using. If you go over, it can get expensive.
 
-Now they run on my computer before every push, in about 30 seconds, and again before deploying to production. Without that second run, nothing can be merged.
+Now they run on my computer before every push, in about 30 seconds, and again before deploying to production. Without that second run, the release can't be merged.
 
 ## Is it right for you?
 
