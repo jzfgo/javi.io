@@ -44,7 +44,7 @@ const jsonLd = buildProjectJsonLd({
 });
 ---
 
-<PageLayout title={project.data.seoTitle ?? project.data.title} description={project.data.description} image={project.data.hero?.src} jsonLd={jsonLd}>
+<PageLayout title={project.data.seoTitle} description={project.data.description} image={project.data.hero?.src} jsonLd={jsonLd}>
   <Container>
     <div class="animate">
       <BackToPrev href="/projects/">

@@ -74,8 +74,8 @@ Required: `title`, `description`, `date`. Optional: `updatedDate` (must be later
 
 ### Projects frontmatter
 
-Required: `title`, `description`, `date`, `type` (`"personal"` | `"professional"`).
-Optional: `seoTitle` (descriptive `<title>`, without the author suffix; required by `test:e2e`), `demoURL`, `repoURL`, `translationKey`, `hero` (image).
+Required: `title`, `seoTitle` (descriptive `<title>`, without the author suffix), `description`, `date`, `type` (`"personal"` | `"professional"`).
+Optional: `demoURL`, `repoURL`, `translationKey`, `hero` (image).
 
 ### CV generation
 

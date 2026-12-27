@@ -31,6 +31,7 @@ export const AUTHOR = {
   BRIDGE_ES:
     "Aquí encontrarás en qué trabajo, qué he construido y algún que otro artículo sobre código, IA y herramientas.",
   AVATAR: "/avatar.jpg",
+  // Keep in sync with the current job in src/content/work-*; BIO_* names it too.
   EMPLOYER: { NAME: "Interacso", URL: "https://interacso.com/" },
   LOCATION: { LOCALITY: "Madrid", COUNTRY: "ES" },
   KNOWS_ABOUT: [

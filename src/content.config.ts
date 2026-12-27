@@ -81,7 +81,7 @@ const projectsSchema = ({ image }: SchemaContext) =>
   z.object({
     title: z.string(),
     // Descriptive <title>; cards, H1 and JSON-LD keep the short `title`.
-    seoTitle: z.string().optional(),
+    seoTitle: z.string(),
     description: z.string(),
     date: z.coerce.date(),
     type: z.enum(["personal", "professional"]),

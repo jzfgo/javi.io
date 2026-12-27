@@ -21,6 +21,7 @@ import { join, relative } from "node:path";
 import assert from "node:assert/strict";
 import { withGitUpdatedDate, latestEditorialDate, getGitUpdatedDate } from "./editorial-date.mjs";
 import { resolveBlogLastmod, resolveProjectLastmod } from "./sitemap-meta.mjs";
+import { getRelated } from "../src/lib/related.ts";
 
 const DIST_DIR = "dist";
 const SITE_ORIGIN = "https://javi.io";
@@ -371,6 +372,23 @@ try {
         assert.ok(rendered.has(href), `${r.rel}: related link to a missing page ${href}`);
       }
     }
+  });
+
+  await step("related entries rank rare shared terms first and fall back to the closest dates", () => {
+    const entry = (id, day, terms) => ({ id, data: { date: new Date(Date.UTC(2026, 0, day)), terms } });
+    const current = entry("current", 10, ["common", "rare"]);
+    const all = [
+      current,
+      entry("common-near", 11, ["common"]),
+      entry("common-far", 20, ["common"]),
+      entry("rare", 30, ["rare"]),
+      entry("unrelated", 9, ["other"]),
+      entry("untagged", 14, undefined),
+    ];
+    const ids = (from, limit) => getRelated(from, all, (e) => e.data.terms, limit).map((e) => e.id);
+    assert.deepEqual(ids(current), ["rare", "common-near", "common-far"], "rare terms first, then the closest date");
+    assert.deepEqual(ids(current, 5), ["rare", "common-near", "common-far"], "must not pad with unrelated entries");
+    assert.deepEqual(ids(all[5]), ["common-near", "current", "unrelated"], "no shared terms: closest dates");
   });
 
   await step("project pages use their seoTitle", async () => {
