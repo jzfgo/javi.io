@@ -1,5 +1,6 @@
 ---
 title: "Bahiazul PMS"
+seoTitle: "Bahiazul PMS: custom hotel management system"
 description: "Custom Property Management System for Bahiazul Resort, centralizing reservations, guest management, and internal operations."
 date: 2015-01-01
 type: "professional"

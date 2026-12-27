@@ -1,5 +1,6 @@
 ---
 title: "Adrià en casa"
+seoTitle: "Adrià en casa: Ferran Adrià’s cooking app"
 description: "Mobile cooking application for Telefónica, developed in collaboration with world-renowned chef Ferran Adrià."
 date: 2012-01-01
 type: "professional"

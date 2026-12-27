@@ -1,5 +1,6 @@
 ---
 title: "Bahiazul Website"
+seoTitle: "Bahiazul Resort website with Next.js"
 description: "Next.js and TypeScript redesign of the resort's main website featuring rich media elements and a personalized booking experience."
 date: 2020-12-01
 type: "professional"

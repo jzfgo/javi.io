@@ -1,5 +1,6 @@
 ---
 title: "Quadrant Travel Cloud"
+seoTitle: "Quadrant Travel Cloud: travel management platform"
 description: "Travel management platform simplifying booking, expense management, and policy compliance."
 date: 2023-07-01
 type: "professional"

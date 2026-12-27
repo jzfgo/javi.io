@@ -1,5 +1,6 @@
 ---
 title: "Fuera de Juego"
+seoTitle: "Fuera de Juego: app de pronósticos de fútbol"
 description: "Aplicación web mobile-first de página única que permite a los usuarios pronosticar partidos de fútbol y ganar premios promocionales."
 date: 2017-08-01
 type: "professional"

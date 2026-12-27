@@ -1,5 +1,6 @@
 ---
 title: "Un Mundo Aparte"
+seoTitle: "Un Mundo Aparte: app para Las Colinas Golf"
 description: "Aplicación móvil para Las Colinas Golf & Country Club que actúa como compañero digital para los huéspedes del resort."
 date: 2018-01-01
 type: "professional"

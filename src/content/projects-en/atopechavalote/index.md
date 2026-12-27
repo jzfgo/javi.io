@@ -1,5 +1,6 @@
 ---
 title: "Atopechavalote!"
+seoTitle: "Atopechavalote!: Madrid nightlife social network"
 description: "Social networking platform that pioneered online community building around Madrid's nightlife scene, reaching 25,000 registered users."
 date: 2007-01-01
 type: "professional"

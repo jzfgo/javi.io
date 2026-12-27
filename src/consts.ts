@@ -3,7 +3,8 @@ import type { Metadata, Site, Socials } from "@types";
 export const GA_MEASUREMENT_ID = "G-XC1PL1R71D";
 
 export const SITE: Site = {
-  NAME: "Hic sunt dracones",
+  NAME: "Javier Zapata",
+  TAGLINE: "Hic sunt dracones",
   EMAIL: "javierzapata82@gmail.com",
   NUM_POSTS_ON_HOMEPAGE: 2,
   NUM_WORKS_ON_HOMEPAGE: 2,
@@ -12,14 +13,15 @@ export const SITE: Site = {
 
 export const AUTHOR = {
   NAME: "Javier Zapata",
+  ALTERNATE_NAMES: ["Javi Zapata", "jzfgo"],
   JOB_TITLE_EN: "Software Developer & Tech Lead",
   JOB_TITLE_ES: "Desarrollador & Tech Lead",
-  H1_EN: "Hi, I’m Javi.",
-  H1_ES: "Hola, soy Javi.",
+  H1_EN: "Hi, I’m Javier Zapata.",
+  H1_ES: "Hola, soy Javier Zapata.",
   BIO_EN:
-    "I’m a developer, tech lead, and recovering designer who has been shipping things for more than 20 years. Still learning, though.",
+    "I’m a full-stack and AI developer, tech lead at Interacso in Madrid, and recovering designer who has been shipping things for more than 20 years. Still learning, though.",
   BIO_ES:
-    "Soy desarrollador, tech lead y diseñador en rehabilitación que lleva más de 20 años lanzando cosas. Aun así, sigo aprendiendo.",
+    "Soy desarrollador full stack y de IA, tech lead en Interacso (Madrid) y diseñador en rehabilitación que lleva más de 20 años lanzando cosas. Aun así, sigo aprendiendo.",
   PRODUCT_EN:
     "I'm passionate about building products people actually want to use, not just software that technically works.",
   PRODUCT_ES:
@@ -29,6 +31,18 @@ export const AUTHOR = {
   BRIDGE_ES:
     "Aquí encontrarás en qué trabajo, qué he construido y algún que otro artículo sobre código, IA y herramientas.",
   AVATAR: "/avatar.jpg",
+  EMPLOYER: { NAME: "Interacso", URL: "https://interacso.com/" },
+  LOCATION: { LOCALITY: "Madrid", COUNTRY: "ES" },
+  KNOWS_ABOUT: [
+    "Full-stack web development",
+    "Software architecture",
+    "Technical leadership",
+    "AI engineering",
+    "AI agent skills",
+    "TypeScript",
+    "Next.js",
+    "Payload CMS",
+  ],
 };
 
 export const HOME_EN: Metadata = {
@@ -44,35 +58,35 @@ export const HOME_ES: Metadata = {
 };
 
 export const BLOG_EN: Metadata = {
-  TITLE: "Blog",
+  TITLE: "Blog on code, AI and tooling",
   DESCRIPTION: "Posts on tech, design, and whatever else.",
   TAGLINE: "Rambling.",
 };
 
 export const BLOG_ES: Metadata = {
-  TITLE: "Blog",
+  TITLE: "Blog sobre código, IA y herramientas",
   DESCRIPTION: "Posts sobre tecnología, diseño y lo que sea.",
   TAGLINE: "Divagando.",
 };
 
 export const WORK_EN: Metadata = {
-  TITLE: "Work",
+  TITLE: "Work experience as a developer and tech lead",
   DESCRIPTION: "Where I have worked and what I have done.",
 };
 
 export const WORK_ES: Metadata = {
-  TITLE: "Experiencia",
+  TITLE: "Experiencia como desarrollador y tech lead",
   DESCRIPTION: "Dónde he trabajado y qué he hecho.",
 };
 
 export const PROJECTS_EN: Metadata = {
-  TITLE: "Projects",
+  TITLE: "Web, app and AI projects",
   DESCRIPTION:
     "A collection of my projects, with links to repositories and demos.",
 };
 
 export const PROJECTS_ES: Metadata = {
-  TITLE: "Proyectos",
+  TITLE: "Proyectos web, apps e IA",
   DESCRIPTION:
     "Una colección de mis proyectos, con enlaces a repositorios y demos.",
 };

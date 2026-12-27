@@ -2,6 +2,7 @@
 title: "Opera Mobile 9.5. Presto!"
 description: "Opera anuncia Opera Mobile 9.5, con un motor Presto reescrito desde cero, JavaScript Futhark y soporte para Flash, presentado en el Mobile World Congress 2008."
 date: 2008-02-11
+tags: ["web-2008", "browsers"]
 translationKey: "opera-mobile-95"
 ---
 

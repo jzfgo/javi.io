@@ -1,5 +1,6 @@
 ---
 title: "Aramón Snow & Go"
+seoTitle: "Aramón Snow & Go: ski resort app"
 description: "Mobile companion app for Aramón ski resorts developed for Movistar, providing resort information and navigation for skiers across multiple platforms."
 date: 2012-01-01
 type: "professional"

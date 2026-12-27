@@ -2,6 +2,7 @@
 title: "IE8 ♥ Acid2: Más vale tarde que nunca"
 description: "IE8 anuncia que pasa el test Acid2, un hito histórico para los desarrolladores web que llevan años lidiando con los problemas de compatibilidad de Internet Explorer."
 date: 2007-12-20
+tags: ["web-2008", "browsers"]
 translationKey: "ie8-acid2"
 ---
 

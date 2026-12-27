@@ -2,6 +2,7 @@
 title: "Construyendo mi primer Skill público para Claude Code: el 1on1"
 description: "Construí un comando /1on1 para Claude Code que ejecuta una reunión de seguimiento estructurada entre mi IA colaboradora y yo. Esta es la historia de cómo y por qué."
 date: 2026-06-01
+tags: ["ai-agents", "claude-code", "tooling"]
 translationKey: "1on1-skill"
 hero: "../../assets/blog/1on1-skill/hero.png"
 ---

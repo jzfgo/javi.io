@@ -2,6 +2,7 @@
 title: "Microhoo?"
 description: "Microsoft launches a $44 billion bid to acquire Yahoo! — a deal that could become the largest purchase in the history of the internet."
 date: 2008-02-07
+tags: ["web-2008", "tech-business"]
 translationKey: "microhoo"
 ---
 

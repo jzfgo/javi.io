@@ -2,6 +2,7 @@
 title: "A Skill That Makes AI Write Like Me"
 description: "I didn't like how AI had written the copy on my website, so I made write-like-me: a skill that learns how you write from your own texts."
 date: 2026-12-27
+tags: ["ai-agents", "claude-code", "tooling"]
 translationKey: "write-like-me"
 hero: "../../assets/blog/write-like-me/hero.jpg"
 ---

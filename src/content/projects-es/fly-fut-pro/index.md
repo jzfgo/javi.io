@@ -1,5 +1,6 @@
 ---
 title: "Fly-Fut Pro"
+seoTitle: "Fly-Fut Pro: análisis de fútbol con drones"
 description: "Sistema de análisis de fútbol profesional con controles de drones autónomos y análisis de vídeo táctico."
 date: 2022-10-01
 type: "professional"

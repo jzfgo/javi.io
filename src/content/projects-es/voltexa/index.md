@@ -1,5 +1,6 @@
 ---
 title: "Voltexa"
+seoTitle: "Voltexa: MVP para una startup de energía"
 description: "MVP para una startup de energía renovable — portal de clientes, panel de administración, branding, landing page y flujo de registro desarrollados con un equipo de cinco personas."
 date: 2023-01-01
 type: "professional"

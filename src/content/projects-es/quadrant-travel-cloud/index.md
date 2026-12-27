@@ -1,5 +1,6 @@
 ---
 title: "Quadrant Travel Cloud"
+seoTitle: "Quadrant Travel Cloud: gestión de viajes"
 description: "Plataforma de gestión de viajes que simplifica las reservas, la gestión de gastos y el cumplimiento de políticas."
 date: 2023-07-01
 type: "professional"

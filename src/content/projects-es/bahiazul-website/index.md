@@ -1,5 +1,6 @@
 ---
 title: "Bahiazul Website"
+seoTitle: "Web de Bahiazul Resort con Next.js"
 description: "Rediseño en Next.js y TypeScript de la web principal del resort, con elementos multimedia enriquecidos y una experiencia de reserva personalizada."
 date: 2020-12-01
 type: "professional"

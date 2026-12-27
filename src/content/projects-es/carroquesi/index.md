@@ -1,5 +1,6 @@
 ---
 title: "carroquesi"
+seoTitle: "carroquesi: lista de la compra compartida y offline"
 description: "Lista de la compra colaborativa con PWA offline-first, escaneado de tickets con Gemini, búsqueda por código de barras, precios de comunidad (Open Food Facts) y sugerencias algorítmicas de reposición."
 date: 2026-03-26
 type: "personal"

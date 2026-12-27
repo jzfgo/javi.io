@@ -2,6 +2,7 @@
 title: "¿Microhoo?"
 description: "Microsoft lanza una oferta de 30.000 millones de euros para comprar Yahoo!, una operación que podría convertirse en la compra más grande de la historia de internet."
 date: 2008-02-07
+tags: ["web-2008", "tech-business"]
 translationKey: "microhoo"
 ---
 

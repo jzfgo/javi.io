@@ -1,5 +1,6 @@
 ---
 title: "Telefónica SDiE 2017"
+seoTitle: "Telefónica SDiE 2017: visualización de datos"
 description: "Aplicación web de página única con visualización interactiva de datos para el informe anual sobre la sociedad digital en España de Fundación Telefónica."
 date: 2017-01-01
 type: "professional"

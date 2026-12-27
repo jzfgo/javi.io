@@ -1,5 +1,6 @@
 ---
 title: "Market Maker Monitoring"
+seoTitle: "Market Maker Monitoring para MIBGAS"
 description: "Sistema interno de MIBGAS para automatizar la vigilancia regulatoria de Market Makers en el mercado organizado de gas natural en España — desde la ingesta de datos hasta la generación de informes de cumplimiento normativo."
 date: 2025-12-01
 type: "professional"

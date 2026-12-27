@@ -1,5 +1,6 @@
 ---
 title: "Bahiazul Digital Kiosk"
+seoTitle: "QR digital kiosk for Bahiazul Resort"
 description: "Mobile-first web kiosk for Bahiazul Resort allowing guests to access brochures and resort materials by scanning QR codes."
 date: 2020-01-01
 type: "professional"

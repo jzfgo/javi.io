@@ -2,6 +2,7 @@
 title: "La web asalta el escritorio: Mozilla Prism"
 description: "Mozilla Prism permite a cualquier usuario convertir sus servicios web favoritos en aplicaciones de escritorio, de forma extremadamente sencilla y sin necesidad de programar."
 date: 2008-03-04
+tags: ["web-2008", "desktop-web"]
 translationKey: "web-desktop-mozilla-prism"
 ---
 

@@ -2,6 +2,7 @@
 title: "The Web Storms the Desktop: Adobe AIR"
 description: "Adobe AIR lets web developers build cross-platform desktop applications using the same technologies they already know: HTML, JavaScript, and Flash."
 date: 2008-03-03
+tags: ["web-2008", "desktop-web"]
 translationKey: "web-desktop-adobe-air"
 ---
 

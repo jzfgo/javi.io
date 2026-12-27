@@ -1,5 +1,6 @@
 ---
 title: "Fuera de Juego"
+seoTitle: "Fuera de Juego: football prediction app"
 description: "Mobile-first single page app allowing users to predict football matches and win promotional prizes."
 date: 2017-08-01
 type: "professional"

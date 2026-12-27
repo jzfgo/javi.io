@@ -1,5 +1,6 @@
 ---
 title: "Email Marketing Bahiazul"
+seoTitle: "Email marketing para Bahiazul Resort"
 description: "Serie de campañas de email marketing segmentadas para impulsar las reservas post-pandemia de Bahiazul Resort, usando segmentación, A/B testing y automatización."
 date: 2020-01-01
 type: "professional"

@@ -1,5 +1,6 @@
 ---
 title: "Telefónica SDiE 2017"
+seoTitle: "Telefónica SDiE 2017: data visualization"
 description: "Interactive data visualization single-page application for Fundación Telefónica's annual digital society report."
 date: 2017-01-01
 type: "professional"

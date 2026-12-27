@@ -1,5 +1,6 @@
 ---
 title: "Aramón Snow & Go"
+seoTitle: "Aramón Snow & Go: app para estaciones de esquí"
 description: "Aplicación móvil para las estaciones de esquí de Aramón, desarrollada para Movistar, que ofrece información del resort y navegación para esquiadores en múltiples plataformas."
 date: 2012-01-01
 type: "professional"
