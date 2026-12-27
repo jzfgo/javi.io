@@ -1,7 +1,7 @@
 ---
 title: "Una skill para que la IA escriba como yo"
 description: "No me gustaba cómo había redactado la IA los textos de mi web, así que hice write-like-me: una skill que aprende cómo escribes a partir de tus propios textos."
-date: 2026-12-27
+date: 2026-09-03
 tags: ["ai-agents", "claude-code", "tooling"]
 translationKey: "write-like-me"
 hero: "../../assets/blog/write-like-me/hero.jpg"
