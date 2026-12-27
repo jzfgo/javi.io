@@ -11,7 +11,10 @@ import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const PORT = 4398;
-const BASE = `http://localhost:${PORT}`;
+const LOCAL = `http://localhost:${PORT}`;
+// GA4 only loads on the production host, so pages are visited as javi.io while
+// createContext() answers every request to it from the local preview server.
+const BASE = "https://javi.io";
 const GA_ID = "G-XC1PL1R71D";
 
 if (!existsSync("dist/index.html")) {
@@ -27,7 +30,7 @@ const server = spawn("pnpm", ["exec", "astro", "preview", "--port", String(PORT)
 async function waitForServer() {
   for (let i = 0; i < 60; i++) {
     try {
-      const res = await fetch(BASE);
+      const res = await fetch(LOCAL);
       if (res.ok) return;
     } catch {
       // not up yet
@@ -66,6 +69,18 @@ try {
         contentType: "application/javascript",
         body: "/* mocked analytics */",
       });
+    });
+    await context.route(`${BASE}/**`, async route => {
+      try {
+        const response = await route.fetch({ url: route.request().url().replace(BASE, LOCAL) });
+        await route.fulfill({ response });
+      } catch (err) {
+        // Closing the context with a request in flight is expected. Report anything
+        // else, since the step that needs the request would only show a timeout.
+        if (!/closed|disposed/i.test(err.message)) {
+          console.error(`Proxying ${route.request().url()} failed:`, err);
+        }
+      }
     });
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
@@ -397,6 +412,25 @@ try {
     }
   });
 
+  await step("accepting on localhost keeps the banner working but never loads GA4", async () => {
+    const { context, page, requests } = await createContext();
+    try {
+      await page.goto(`${LOCAL}/`);
+      await page.click("#cookie-accept-button");
+      assert.equal(await page.evaluate(() => document.querySelector("#cookie-banner")?.checkVisibility()), false);
+      assert.equal(await page.evaluate(() => localStorage.getItem("cookie-consent")), "accepted");
+
+      await navigateBy(page, () => page.click("header a[href=\"/blog/\"]"));
+      await page.reload({ waitUntil: "networkidle" });
+
+      assert.deepEqual(requests, [], `unexpected analytics requests: ${requests.join(", ")}`);
+      assert.equal(await page.evaluate(() => window.gaInitialized), undefined);
+      assert.deepEqual(await getPageViews(page), []);
+    } finally {
+      await context.close();
+    }
+  });
+
   await step("revoking consent disables GA4, clears _ga cookies, and stops further page_views", async () => {
     const { context, page } = await createContext();
     try {
@@ -546,7 +580,7 @@ try {
     const context = await browser.newContext({ javaScriptEnabled: false });
     try {
       const page = await context.newPage();
-      await page.goto(`${BASE}/`);
+      await page.goto(`${LOCAL}/`);
       const vis = await page.evaluate(() => ({
         banner: document.querySelector("#cookie-banner")?.checkVisibility(),
         footerBtn: document.querySelector("#cookie-settings-button")?.checkVisibility(),
@@ -558,7 +592,7 @@ try {
       assert.equal(vis.footerPolicyVisible, true, "footer cookie policy link must remain visible when JS is disabled");
       assert.equal(vis.footerPolicyHref, "/cookies/");
 
-      await page.goto(`${BASE}/en/`);
+      await page.goto(`${LOCAL}/en/`);
       const enVis = await page.evaluate(() => ({
         footerPolicyVisible: document.querySelector("[data-footer-cookie-policy]")?.checkVisibility(),
         footerPolicyHref: document.querySelector("[data-footer-cookie-policy]")?.getAttribute("href"),
@@ -566,7 +600,7 @@ try {
       assert.equal(enVis.footerPolicyVisible, true, "EN footer cookie policy link must remain visible when JS is disabled");
       assert.equal(enVis.footerPolicyHref, "/en/cookies/");
 
-      await page.goto(`${BASE}/cookies/`);
+      await page.goto(`${LOCAL}/cookies/`);
       assert.equal(
         await page.evaluate(() => document.querySelector("[data-cookie-settings-trigger]")?.checkVisibility()),
         false,

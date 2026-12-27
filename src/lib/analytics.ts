@@ -34,7 +34,15 @@ export function setStoredConsent(choice: ConsentChoice): void {
   document.documentElement.dataset.cookieConsent = choice;
 }
 
+// Compares the host instead of import.meta.env.PROD because `astro preview` serves
+// a production build on localhost.
+function isProductionHost(): boolean {
+  return window.location.hostname === new URL(import.meta.env.SITE).hostname;
+}
+
 export function loadGa4(measurementId: string): void {
+  if (!isProductionHost()) return;
+
   const disableKey = `ga-disable-${measurementId}` as const;
   window[disableKey] = false;
 
