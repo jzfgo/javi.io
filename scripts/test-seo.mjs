@@ -230,7 +230,8 @@ try {
       const byline = document.querySelector("main a[rel=\"author\"]");
       const author = byline && { text: byline.textContent?.trim(), href: byline.getAttribute("href") };
       const related = Array.from(document.querySelectorAll("[data-related] a")).map((el) => el.getAttribute("href"));
-      return { title, h1, author, related, isRedirect, canonical, robots, hreflangs, og, twitterByName, twitterPropertyTags, jsonLdRaw };
+      const relatedIcons = document.querySelectorAll("[data-related] a img[data-icon-image]").length;
+      return { title, h1, author, related, relatedIcons, isRedirect, canonical, robots, hreflangs, og, twitterByName, twitterPropertyTags, jsonLdRaw };
     });
 
     if (data.isRedirect) continue;
@@ -410,6 +411,7 @@ try {
       }
       assert.ok(r.related.length >= 1 && r.related.length <= 3, `${r.rel}: expected 1-3 related entries, got ${r.related.length}`);
       assert.equal(new Set(r.related).size, r.related.length, `${r.rel}: duplicated related entries`);
+      assert.equal(r.relatedIcons, r.related.length, `${r.rel}: related entries without an icon`);
       for (const href of r.related) {
         assert.ok(href.startsWith(`/${en}${section}/`) && href !== self, `${r.rel}: bad related link ${href}`);
         assert.ok(rendered.has(href), `${r.rel}: related link to a missing page ${href}`);
