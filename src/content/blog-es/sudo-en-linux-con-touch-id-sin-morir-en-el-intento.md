@@ -13,7 +13,7 @@ hero: "../../assets/blog/sudo-touch-id/0a0a3aa8-69a7-43f9-8dbb-df2ab9e4c8c5.png"
 
 Desde que cambié Windows por Linux en mi PC principal, me he dado cuenta de que, aunque es una estación de trabajo y juegos sorprendentemente capaz, cada vez la uso más como servidor que como ordenador al uso; me "conecto" a ella más de lo que me "siento" frente a ella.
 
-De momento ya he conseguido migrar todo mi stack de IA Generativa ([ComfyUI](https://comfy.org/) y [vLLM](https://vllm.ai/)), desarrollo agéntico ([Claude Code](https://claude.com/product/claude-code)) y desarrollo más tradicional a esta máquina, aunque tengo la sensación de que apenas he rascado la superficie de lo que es posible con esta configuración.
+De momento ya he conseguido migrar todo mi stack de IA Generativa ([ComfyUI](https://comfy.org/) y [vLLM](https://vllm.ai/)), desarrollo agéntico (<a href="https://claude.ai/referral/0Fxl62bNYQ" rel="sponsored">Claude Code</a>, mi enlace de referido) y desarrollo más tradicional a esta máquina, aunque tengo la sensación de que apenas he rascado la superficie de lo que es posible con esta configuración.
 
 La experiencia ha sido tremendamente **gratificante** y **constructiva**. Me ha obligado a desempolvar conocimientos de _sysadmin_ de mis tiempos gestionando servidores _bare metal_ y VPS primigenios, aprender nuevas técnicas _DevOps_ y descubrir un montón de herramientas que hacen que trabajar en la terminal sea, en muchas ocasiones, hasta más eficiente que hacerlo con aplicaciones de escritorio.
 

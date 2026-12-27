@@ -13,7 +13,7 @@ hero: "../../assets/blog/sudo-touch-id/0a0a3aa8-69a7-43f9-8dbb-df2ab9e4c8c5.png"
 
 Since I switched from Windows to Linux on my main PC, I've come to realise that while it's a surprisingly capable workstation and gaming machine, I increasingly use it more as a server than as a traditional desktop. I "connect" to it more often than I "sit" in front of it.
 
-So far I've managed to migrate my entire Generative AI stack ([ComfyUI](https://comfy.org/) and [vLLM](https://vllm.ai/)), agentic development ([Claude Code](https://claude.com/product/claude-code)) and more traditional development to this machine, though I get the feeling I've barely scratched the surface of what's possible with this setup.
+So far I've managed to migrate my entire Generative AI stack ([ComfyUI](https://comfy.org/) and [vLLM](https://vllm.ai/)), agentic development (<a href="https://claude.ai/referral/0Fxl62bNYQ" rel="sponsored">Claude Code</a>, my referral link) and more traditional development to this machine, though I get the feeling I've barely scratched the surface of what's possible with this setup.
 
 The experience has been tremendously **rewarding** and **educational**. It's forced me to dust off sysadmin knowledge from my days managing bare metal servers and VPS, learn new DevOps techniques, and discover a whole range of tools that make working in the terminal, in many cases, even more efficient than desktop applications.
 
