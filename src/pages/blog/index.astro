@@ -1,11 +1,11 @@
 ---
-import type { ImageMetadata } from "astro";
 import { type CollectionEntry, getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import ArrowCard from "@components/ArrowCard.astro";
 import { BLOG_ES as BLOG } from "@consts";
-import { getIconMap, idToSlug } from "@lib/utils";
+import { getEntryIcon } from "@lib/icons";
+import { idToSlug } from "@lib/utils";
 
 const data = (await getCollection("blog-es"))
   .filter(post => !post.data.draft)
@@ -24,7 +24,6 @@ const posts = data.reduce((acc: Acc, post) => {
 
 const years = Object.keys(posts).sort((a, b) => parseInt(b) - parseInt(a));
 
-const icons = getIconMap(import.meta.glob<{ default: ImageMetadata }>("/src/assets/blog/*/icon.*", { eager: true }));
 const eagerPostIds = new Set(data.slice(0, 4).map(post => post.id));
 ---
 
@@ -46,7 +45,7 @@ const eagerPostIds = new Set(data.slice(0, 4).map(post => post.id));
                   <ArrowCard
                     entry={post}
                     href={`/blog/${idToSlug(post.id)}/`}
-                    icon={icons[post.data.translationKey ?? idToSlug(post.id)]}
+                    icon={getEntryIcon(post)}
                     iconLoading={eagerPostIds.has(post.id) ? "eager" : "lazy"}
                     showDate
                   />
