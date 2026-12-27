@@ -1,9 +1,8 @@
 ---
 title: "¡Hola Mundo!"
-description: "Esta entrada llega diez años tarde."
+description: "Por qué mi blog llega diez años tarde: de la página temporal con enlaces que hice en 2010 al blog que estreno en 2020, y qué quiero compartir en él."
 date: 2020-01-01
 tags: ["personal"]
-updatedDate: 2020-02-01
 translationKey: "hello-world"
 hero: "../../assets/blog/hello-world/yancy-min-842ofHC6MaI-unsplash.jpg"
 ---

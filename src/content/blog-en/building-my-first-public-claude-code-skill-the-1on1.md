@@ -75,7 +75,7 @@ The next review is scheduled. A remote agent will prepare the briefing on June 8
 
 ## Try it
 
-The skill is available in my repository: [github.com/jzfgo/agents](https://github.com/jzfgo/agents). Run `/1on1` in any project directory to start.
+The skill is available in my repository: [github.com/jzfgo/agents](https://github.com/jzfgo/agents). Run `/1on1` in any project directory to start. The rest of my skills are on [the AI Agent Skills project page](/en/projects/agents/).
 
 ---
 

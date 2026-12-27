@@ -1,9 +1,8 @@
 ---
 title: "Hello, World!"
-description: "This post is ten years late."
+description: "Why my blog is ten years late: from the temporary page of links I made in 2010 to the blog I'm launching in 2020, and what I want to share on it."
 date: 2020-01-01
 tags: ["personal"]
-updatedDate: 2020-02-01
 translationKey: "hello-world"
 hero: "../../assets/blog/hello-world/yancy-min-842ofHC6MaI-unsplash.jpg"
 ---
