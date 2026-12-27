@@ -96,6 +96,6 @@ And not all my skills have them: `cdmon`, `statusline` and `sync-docs` only have
 
 ## Where to start
 
-If you have a skill, you don't need to build a whole suite. Take the last failure it gave you, turn it into a case and run it three times, with the skill and without it. If it does just as well without it, maybe the problem isn't the test, and you don't need the skill.
+If you have a skill, you don't need to build a whole suite. Take the last failure it gave you, turn it into a case and run it three times, with the skill and without it. If it does just as well without it, maybe the problem isn't the test; maybe you don't need the skill.
 
 The cases I mention are at [github.com/jzfgo/agents](https://github.com/jzfgo/agents), in case you want to copy one, and [the project page](/en/projects/agents/) explains what each skill does.

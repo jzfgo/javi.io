@@ -7,7 +7,7 @@ translationKey: "skill-evals-harnesses"
 hero: "../../assets/blog/skill-evals-harnesses/hero.jpg"
 ---
 
-**TL;DR:** Tengo seis _skills_ (instrucciones para un agente de IA) en [github.com/jzfgo/agents](https://github.com/jzfgo/agents), preparadas para seis agentes desde un único `SKILL.md`. Tres de ellas tienen evals que se pueden ejecutar, y me han destapado fallos que leyendo no había visto. Eso sí: los evals solo corren en **Claude Code**, y que otro agente encuentre una skill no significa que se comporte igual.
+**TL;DR:** Tengo seis _skills_ (instrucciones para un agente de IA) en [github.com/jzfgo/agents](https://github.com/jzfgo/agents), preparadas para seis agentes, cada una desde un único `SKILL.md`. Tres de ellas tienen evals que se pueden ejecutar, y me han destapado fallos que leyendo no había visto. Eso sí: los evals solo corren en **Claude Code**, y que otro agente encuentre una skill no significa que se comporte igual.
 
 ---
 
