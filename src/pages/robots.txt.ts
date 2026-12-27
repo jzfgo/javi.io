@@ -4,6 +4,7 @@ const sitemapUrl = new URL("sitemap-index.xml", import.meta.env.SITE ?? "https:/
 
 const robotsTxt = `
 # Default: allow search engines and live AI retrieval; opt out of model training
+# except for the crawlers explicitly allowed below
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
@@ -28,9 +29,17 @@ Disallow: /cv/
 Allow: /en/cv/$
 Disallow: /en/cv/
 
-# AI model training crawlers (blocked)
+# AI model training crawlers (allowed: OpenAI and Anthropic)
 User-agent: GPTBot
 User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+Allow: /cv/$
+Disallow: /cv/
+Allow: /en/cv/$
+Disallow: /en/cv/
+
+# Other AI model training crawlers (blocked)
 User-agent: anthropic-ai
 User-agent: Applebot-Extended
 User-agent: CCBot
