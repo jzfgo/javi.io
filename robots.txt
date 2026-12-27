@@ -24,9 +24,10 @@ Disallow: /cv/
 Allow: /en/cv/$
 Disallow: /en/cv/
 
-# AI model training crawlers (allowed: OpenAI and Anthropic)
+# AI model training crawlers (allowed: OpenAI, Anthropic and Google)
 User-agent: GPTBot
 User-agent: ClaudeBot
+User-agent: Google-Extended
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Allow: /cv/$
