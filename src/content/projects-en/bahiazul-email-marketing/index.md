@@ -14,7 +14,7 @@ skills:
   - "Email Templates"
 ---
 
-With the pandemic, guests stopped coming to **Bahiazul Resort**. To bring them back we prepared a series of email campaigns, and I, as the technology consultant, took care of the technical strategy, the setup, and the optimization.
+After the pandemic we wanted guests to come back to **Bahiazul Resort**, so we prepared a series of email campaigns. As the technology consultant, I took care of the technical strategy, the setup, and the optimization.
 
 We sent them with **Campaign Monitor**, and this is what we did:
 

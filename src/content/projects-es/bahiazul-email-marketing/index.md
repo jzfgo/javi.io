@@ -14,7 +14,7 @@ skills:
   - "Email Templates"
 ---
 
-Con la pandemia, los huéspedes dejaron de venir a **Bahiazul Resort**. Para que volvieran preparamos una serie de campañas de email, y yo, como consultor tecnológico, llevé la estrategia técnica, la configuración y la optimización.
+Tras la pandemia queríamos que los huéspedes volvieran a **Bahiazul Resort**, así que preparamos una serie de campañas de email. Yo, como consultor tecnológico, llevé la estrategia técnica, la configuración y la optimización.
 
 Las enviamos con **Campaign Monitor**, y esto es lo que hicimos:
 

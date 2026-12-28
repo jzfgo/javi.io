@@ -1,7 +1,7 @@
 ---
 title: "Quadrant Travel Cloud"
 seoTitle: "Quadrant Travel Cloud: gestión de viajes"
-description: "Plataforma para gestionar viajes, gastos y políticas de empresa. Entré como desarrollador frontend y acabé con un papel de liderazgo, entre 40 personas."
+description: "Plataforma para gestionar viajes, gastos y políticas de viaje. Entré como desarrollador frontend y acabé con un papel de liderazgo, entre 40 personas."
 date: 2023-07-01
 type: "professional"
 translationKey: "quadrant-travel-cloud"
