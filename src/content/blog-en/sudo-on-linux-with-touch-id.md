@@ -81,6 +81,7 @@ The `Host *` block makes all hosts use the 1Password agent by default. `ForwardA
 ### `/etc/ssh/sshd_config.d/99-custom.conf`
 
 ```
+PasswordAuthentication no
 KbdInteractiveAuthentication no
 UsePAM yes
 PrintMotd no
@@ -90,7 +91,9 @@ StreamLocalBindUnlink yes
 
 - `AllowAgentForwarding yes`: essential for the server to accept the forwarded agent
 - `StreamLocalBindUnlink yes`: removes stale Unix sockets on reconnect; prevents failures when a previous session didn't close cleanly
-- `KbdInteractiveAuthentication no`: disables password prompts; if you're using keys only, this is good security practice
+- `PasswordAuthentication no` and `KbdInteractiveAuthentication no`: together they stop anyone logging in over SSH with a password; if you're using keys only, this is good security practice. Before applying them, check that you can log in with your key
+
+`sshd` keeps the first value it finds, so another file in `sshd_config.d` can override this one. Check the result with `sudo sshd -T | grep -i passwordauthentication`, which should say `no`.
 
 ### `/etc/pam.d/sudo`
 
