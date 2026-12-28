@@ -659,12 +659,15 @@ try {
       const [expected] = Array.from(readPublishedCollection(collection))
         .filter(([, data]) => data.featured)
         .sort(([, a], [, b]) => new Date(b.date) - new Date(a.date));
+      // Without a key the ES/EN comparison below would pass as undefined === undefined.
+      assert.ok(!expected || expected[1].translationKey, `${collection}/${expected?.[0]}: featured post needs a translationKey`);
       featuredKeys.push(expected?.[1].translationKey);
       await page.setContent(readFileSync(join(DIST_DIR, file), "utf8"), { waitUntil: "domcontentloaded" });
       const hrefsOf = (selector) =>
         page.locator(selector).evaluateAll((links) => links.map((link) => link.getAttribute("href")));
       const expectedHrefs = expected ? [`${prefix}${expected[0]}/`] : [];
       assert.deepEqual(await hrefsOf("[data-featured-post] a"), expectedHrefs, `${file}: featured post mismatch`);
+      // Only catches a repeat while the featured post is recent enough for "latest posts".
       const allHrefs = await hrefsOf("main a");
       for (const href of expectedHrefs) {
         assert.equal(allHrefs.filter((h) => h === href).length, 1, `${file}: ${href} must be linked once`);
