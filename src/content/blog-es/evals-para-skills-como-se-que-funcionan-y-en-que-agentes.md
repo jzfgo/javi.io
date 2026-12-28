@@ -92,7 +92,7 @@ En **Cursor**, **OpenCode** y **Pi** está todo preparado, pero no tengo ninguna
 
 Cada ejecución es una sesión de verdad con el modelo, y se paga. La suite de `write-like-me`, con ocho casos y tres repeticiones con la skill y otras tres sin ella, salió por unos 6 $ y tardó unos 20 minutos. La de `babysit-pr` tiene 28 casos y calculo que completa costaría unos 35 $, así que no la lanzo entera por cambiar una coma.
 
-Y no todas mis skills los tienen: `cdmon`, `statusline` y `sync-docs` solo llevan los casos descritos en un JSON que ninguna herramienta ejecuta. Es documentación, no una prueba.
+Y no todas mis skills los tienen: `cdmon`, `statusline` y `sync-docs` solo llevan los casos descritos en un `evals.json`, el formato de [`skill-creator`](https://github.com/anthropics/skills/tree/main/skills/skill-creator) (la skill de Anthropic para crear otras skills). Me sirven para mejorarlas con ella, pero `claude plugin eval` no los puede lanzar.
 
 ## Por dónde empezar
 

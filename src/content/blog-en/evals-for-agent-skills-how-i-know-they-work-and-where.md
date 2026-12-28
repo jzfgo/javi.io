@@ -92,7 +92,7 @@ For **Cursor**, **OpenCode** and **Pi** everything is set up, but I have no auto
 
 Each run is a real session with the model, and you pay for it. The `write-like-me` suite, with eight cases run three times with the skill and three without, came to about $6 and took around 20 minutes. The `babysit-pr` one has 28 cases and I estimate a full run would cost about $35, so I don't launch it all because I changed a comma.
 
-And not all my skills have them: `cdmon`, `statusline` and `sync-docs` only have cases described in a JSON file that no tool runs. That's documentation, not a test.
+And not all my skills have them: `cdmon`, `statusline` and `sync-docs` only have cases described in an `evals.json`, the format used by [`skill-creator`](https://github.com/anthropics/skills/tree/main/skills/skill-creator) (Anthropic's skill for creating other skills). They're useful for improving the skills with it, but `claude plugin eval` can't launch them.
 
 ## Where to start
 
