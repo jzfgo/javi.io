@@ -1,7 +1,7 @@
 ---
 title: "English Monstruo"
 seoTitle: "English Monstruo: juego para preparar el First"
-description: "Juego móvil tipo Brain Trainer para enseñar a estudiantes de inglés los errores más comunes del First Certificate Exam (FCE)."
+description: "Juego para iPhone de Cambridge University Press sobre los errores más comunes del First. Diseñé el juego y la UX, y ganó un Smile Award en 2013."
 date: 2013-03-01
 type: "professional"
 translationKey: "english-monstruo"
@@ -20,19 +20,8 @@ hero: ../../../assets/projects/english-monstruo/hero.jpg
 demoURL: https://www.youtube.com/watch?v=APXe6YBxmrE
 ---
 
-**English Monstruo** es una aplicación para iPhone desarrollada para **Cambridge University Press**.
+**English Monstruo** es un juego para iPhone que hicimos para **Cambridge University Press**. Es del estilo de "Brain Trainer", y enseña a evitar los errores más comunes del First Certificate (FCE).
 
-Es un juego al estilo "Brain Trainer" diseñado para enseñar a los estudiantes de inglés cómo evitar los errores más comunes del First Certificate Exam (FCE).
+Yo diseñé el juego y la experiencia de usuario: la arquitectura de la información, los flujos y las mecánicas. Había que encontrar el equilibrio entre enseñar inglés y que el juego fuera divertido.
 
-## Diseño y Experiencia
-
-Como **Diseñador de Juego** y **Diseñador UX**, estuve a cargo de:
-
-- **Arquitectura de la Información (IA)** y diseño de flujos.
-- **Diseño UX**.
-- **Mecánicas de juego**, equilibrando el contenido educativo con un bucle de juego divertido.
-
-## Resultados
-
-- Ganador del premio **Smile Award 2013** por su capacidad para combinar el humor y las mecánicas de juego para mejorar la experiencia de aprendizaje.
-- Alcanzó una calificación de **5 estrellas** en la App Store de Apple.
+Ganó el **Smile Award 2013** por cómo combinaba el humor y el juego para aprender, y llegó a tener **5 estrellas** en la App Store.

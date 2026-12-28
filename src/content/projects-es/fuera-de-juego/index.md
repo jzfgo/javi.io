@@ -1,7 +1,7 @@
 ---
 title: "Fuera de Juego"
 seoTitle: "Fuera de Juego: app de pronósticos de fútbol"
-description: "Aplicación web mobile-first de página única que permite a los usuarios pronosticar partidos de fútbol y ganar premios promocionales."
+description: "Web promocional de Mahou para pronosticar partidos de LaLiga con los códigos de las botellas. Trabajé en el frontend, con React y Redux."
 date: 2017-08-01
 type: "professional"
 translationKey: "fuera-de-juego"
@@ -14,18 +14,13 @@ skills:
 hero: ../../../assets/projects/fuera-de-juego/hero.jpg
 ---
 
-**Fuera de Juego** fue una aplicación web promocional desarrollada para **Mahou** con el fin de involucrar a los aficionados al fútbol durante la temporada de LaLiga.
+**Fuera de Juego** fue una promoción de **Mahou** para la temporada de LaLiga. En las botellas venía un código; lo metías en la web, pronosticabas los próximos partidos y, si acertabas, subías en la clasificación y podías ganar premios.
 
-La aplicación permitía a los usuarios enviar códigos promocionales encontrados en las botellas de cerveza Mahou para predecir los resultados de los próximos partidos de LaLiga, subir en la clasificación y ganar premios.
+Éramos cinco desarrolladores, y yo estaba en el frontend. Hicimos una SPA (_Single Page Application_) pensada para el móvil, con **React** y **Redux**, y la conectamos con tres sitios:
 
-## Arquitectura y Desarrollo
-
-Como **Desarrollador Frontend** dentro de un equipo de cinco desarrolladores, trabajé en:
-
-- Construcción de una **SPA (Single Page Application) mobile-first** utilizando **React** y **Redux** para la gestión del estado.
-- Integración del frontend con una API backend basada en **LoopBack 3**.
-- Conexión de resultados de partidos en tiempo real mediante la **API de BeSoccer**.
-- Integración de la API de autenticación de Mahou para una validación segura de los usuarios.
+- El backend, hecho con **LoopBack 3**.
+- La API de **BeSoccer**, de donde salían los resultados en tiempo real.
+- El sistema de autenticación de **Mahou**, para validar a los usuarios.
 
 ![Fuera de Juego – Pantallas pequeñas](../../../assets/projects/fuera-de-juego/fdj-mobile.png)
 

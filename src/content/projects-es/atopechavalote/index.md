@@ -1,7 +1,7 @@
 ---
 title: "Atopechavalote!"
 seoTitle: "Atopechavalote!: red social de la noche madrileña"
-description: "Plataforma de red social pionera en la construcción de comunidades online en torno al ocio nocturno de Madrid, que alcanzó 25.000 usuarios registrados."
+description: "Red social de la noche madrileña que llegó a 25.000 usuarios registrados. Entre 2007 y 2009 reescribí su código y rediseñé la interfaz."
 date: 2007-01-01
 type: "professional"
 translationKey: "atopechavalote"
@@ -13,15 +13,8 @@ skills:
 hero: ../../../assets/projects/atopechavalote/hero.jpg
 ---
 
-**Atopechavalote!** fue la red social de **Sharemusic!**, una productora de eventos de ocio nocturno en Madrid. Fue una de las primeras plataformas de redes sociales en España, funcionando de 2005 a 2010 y alcanzando **25.000 usuarios registrados** en su momento de mayor actividad.
+**Atopechavalote!** fue la red social de **Sharemusic!**, una productora de eventos de ocio nocturno de Madrid. Fue de las primeras redes sociales que hubo en España: funcionó de 2005 a 2010, y en su mejor momento llegó a los **25.000 usuarios registrados**.
 
-Me incorporé al proyecto en 2007 como **Desarrollador Full Stack** y **Diseñador UI**, y permanecí hasta 2009:
+Yo entré en 2007, como desarrollador full stack y diseñador de la interfaz, y estuve hasta 2009. En ese tiempo reescribí el código entero con **PHP**, **CodeIgniter** y **MySQL**, y rediseñé la web de arriba abajo.
 
-- Realicé una reescritura completa del código de la plataforma.
-- Rediseñé la interfaz de usuario y la experiencia general de la plataforma.
-- Desarrollé funcionalidades de comunidad que permitían a los usuarios conectarse en torno a eventos, música y cultura de ocio nocturno.
-
-## Tecnologías
-
-- **PHP** con **CodeIgniter** como framework web.
-- **MySQL** como base de datos.
+También desarrollé la parte de comunidad, para que la gente pudiera conectar alrededor de los eventos y la música.

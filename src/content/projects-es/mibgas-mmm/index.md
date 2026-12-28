@@ -1,7 +1,7 @@
 ---
 title: "Market Maker Monitoring"
 seoTitle: "Market Maker Monitoring para MIBGAS"
-description: "Sistema interno de MIBGAS para automatizar la vigilancia regulatoria de Market Makers en el mercado organizado de gas natural en España — desde la ingesta de datos hasta la generación de informes de cumplimiento normativo."
+description: "Sistema con el que MIBGAS vigila a los Market Makers del mercado español del gas. Diseñé la arquitectura de microservicios e implementé el backend."
 date: 2025-12-01
 type: "professional"
 translationKey: "mibgas-mmm"
@@ -21,28 +21,25 @@ skills:
   - "TypeScript"
 ---
 
-**MIBGAS** opera el mercado organizado de gas natural en España y está sujeta a regulación oficial que exige monitorizar el comportamiento de los Market Makers que operan en su plataforma. El **MMM (Market Maker Monitoring)** es el sistema interno que automatiza esa vigilancia, desde la ingesta de datos de mercado hasta la generación de informes de cumplimiento normativo.
+**MIBGAS** opera el mercado organizado de gas natural en España. La regulación le obliga a vigilar a los _Market Makers_ (los creadores de mercado, que se comprometen a ofrecer compra y venta) que trabajan en su plataforma. **MMM** (_Market Maker Monitoring_) es el sistema interno que automatiza esa vigilancia: recoge los datos del mercado, calcula si cada uno cumple y genera los informes.
 
-Como **Tech Lead / Arquitecto de Software**, diseñé la arquitectura de microservicios, implementé el servicio backend (BFF), definí la comunicación gRPC entre servicios y REST entre backend y frontend, y tomé las decisiones tecnológicas clave del proyecto. Equipo de 2–3 personas durante aproximadamente un año.
+Yo fui el **Tech Lead** y arquitecto de software, en un equipo de 2 o 3 personas y durante un año, más o menos. Diseñé la arquitectura, tomé las decisiones tecnológicas principales e implementé el backend.
 
 ## Arquitectura
 
-Monorepo (Turborepo) con 6 aplicaciones desplegadas en **Google Cloud Platform**:
+Es un monorepo con **Turborepo**, desplegado en **Google Cloud**, con seis aplicaciones:
 
-- **Frontend** (Next.js 15 / React 19): interfaz para operadores con visualización de datos de mercado, inicio manual de la ingesta de datos y descarga de informes.
-- **Backend BFF** (NestJS / PostgreSQL): API REST con JWT. Puerta de entrada única del frontend; los microservicios nunca se exponen directamente.
-- **Collection Service** (NestJS / gRPC / SOAP): ingesta diaria de libros de órdenes, ofertas y operaciones desde la API externa de MIBGAS vía SOAP. Iniciada por Cloud Scheduler o manualmente desde el frontend.
-- **Compliance Service** (NestJS / gRPC / _stateless_): algoritmo de cumplimiento implementado desde cero siguiendo la normativa regulatoria oficial española.
-- **Reporting Service** (NestJS / gRPC / _stateless_): generación de PDF (Puppeteer + Handlebars), Excel (ExcelJS), almacenamiento en GCS y envío por email (SendGrid).
-- **Backtesting** (React / Vite / standalone): herramienta interna para validar cambios en el algoritmo de cumplimiento mediante comparación de datasets CSV con métricas estadísticas (MAE, RMSE, MAPE).
+- **Frontend** (**Next.js 15** y **React 19**): donde los operadores consultan los datos del mercado, lanzan la recogida a mano si hace falta y descargan los informes.
+- **Backend** (**NestJS** y **PostgreSQL**): una API REST con JWT que hace de BFF (_Backend For Frontend_), es decir, de única puerta de entrada para el frontend.
+- **Recogida de datos** (**NestJS**): se trae cada día los libros de órdenes, las ofertas y las operaciones desde la API SOAP de **MIBGAS**. La lanza **Cloud Scheduler**.
+- **Cumplimiento** (**NestJS**): el algoritmo que decide si se cumple o no. Lo implementamos desde cero a partir de la normativa española.
+- **Informes** (**NestJS**): genera los PDF (**Puppeteer** y **Handlebars**) y los Excel (**ExcelJS**), los guarda en **Cloud Storage** y los envía por correo con **SendGrid**.
+- **Backtesting** (**React** y **Vite**): una herramienta interna para comprobar los cambios en el algoritmo. Compara dos conjuntos de datos en CSV y mide cuánto se desvían (MAE, RMSE y MAPE).
 
-## Decisiones técnicas clave
+## Decisiones técnicas
 
-- **gRPC unario** para toda la comunicación interservicios.
-- **BFF pattern**: el frontend nunca llama directamente a los microservicios. Las API routes de Next.js actúan como proxy seguro, centralizando autenticación y autorización.
-- **Servicios _stateless_ de Compliance y Reporting**: sin base de datos en estos servicios; toda persistencia delegada a la única instancia PostgreSQL del Backend BFF, simplificando el despliegue y el escalado.
-- **Mutex estáticos** para proteger contra cálculos de cumplimiento concurrentes duplicados sobre el mismo periodo (instancia única de Cloud SQL por diseño).
+- **Los microservicios no están expuestos.** El frontend solo habla con el backend, a través de las rutas de API de **Next.js**, y la autenticación y los permisos se resuelven en un único punto. Entre servicios, la comunicación va por **gRPC**.
+- **Cumplimiento e informes no guardan estado.** Toda la persistencia está en la base de datos del backend, y eso simplifica desplegarlos y escalarlos.
+- **No se calcula dos veces lo mismo.** Un _mutex_ (un bloqueo) evita que se lancen a la vez dos cálculos del mismo periodo.
 
-## Resultado
-
-Sistema en producción monitorizando ~10 Market Makers, con generación automática de informes de cumplimiento normativo según la normativa española.
+El sistema está en producción, vigila a unos 10 _Market Makers_ y genera los informes de cumplimiento automáticamente.

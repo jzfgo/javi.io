@@ -1,7 +1,7 @@
 ---
 title: "Bahiazul Email Marketing"
 seoTitle: "Email marketing for Bahiazul Resort"
-description: "Series of targeted email marketing campaigns to drive post-pandemic bookings for Bahiazul Resort, using segmentation, A/B testing, and automation."
+description: "Email campaigns to bring guests back to Bahiazul Resort after the pandemic, with segmentation, A/B tests, and dynamic content."
 date: 2020-01-01
 type: "professional"
 translationKey: "bahiazul-email-marketing"
@@ -14,20 +14,16 @@ skills:
   - "Email Templates"
 ---
 
-During my time at **Bahiazul Resort**, I led a series of targeted **email marketing campaigns** aimed at bringing guests back to the resort following the disruptions caused by the COVID-19 pandemic.
+After the pandemic we wanted guests to come back to **Bahiazul Resort**, so we prepared a series of email campaigns. As the technology consultant, I took care of the technical strategy, the setup, and the optimization.
 
-As **Technology Consultant**, I was responsible for the technical strategy, setup, and optimization of the campaigns.
+We sent them with **Campaign Monitor**, and this is what we did:
 
-## Approach
+- **A/B tests** to see which subject lines and messages worked best. In one of them we compared a light version with daytime photos and a dark one with night photos.
+- **Segmentation and dynamic content**, so each guest profile got what was relevant to them. Some blocks, for example, were only visible to subscribers in Spain.
+- **Automations** to send the follow-ups at the right time.
+- **A modular template** that could be reused from one campaign to the next.
 
-- **A/B Testing** to identify the most effective messaging and subject lines.
-- **Segmentation** and **Dynamic Content** to tailor messages to different guest profiles.
-- **Automation** workflows to send timely, personalized follow-ups.
-- **Analytics** to track campaign performance and iterate on results.
-
-## Tools
-
-- **Campaign Monitor** for email delivery and campaign management.
+After each campaign we looked at the data, and used it to adjust the next one.
 
 ![A/B test – Light mode version with day pictures](../../../assets/projects/bahiazul-email-marketing/news-1-light.png)
 

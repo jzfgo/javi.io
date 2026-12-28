@@ -1,7 +1,7 @@
 ---
 title: "Minerales de LaLiga"
 seoTitle: "Minerales de LaLiga: 3D data art"
-description: "Interactive 3D data art experience for Solán de Cabras × LaLiga — parametric crystal generation, Three.js visualization, and video pipeline."
+description: "3D crystals generated from real LaLiga player data, for Solán de Cabras. I was the Tech Lead and developed the website and the video generator."
 date: 2024-12-01
 type: "professional"
 translationKey: "minerales-de-la-liga"
@@ -23,35 +23,28 @@ skills:
 hero: ../../../assets/projects/minerales-de-la-liga/hero.webp
 ---
 
-**Minerales de LaLiga** is an interactive web application developed for **Solán de Cabras** and **LaLiga**, aimed at promoting the benefits of the minerals present in **Solán de Cabras** natural mineral water and their impact on sports performance.
+**Minerales de LaLiga** turns footballers' data into crystals. It's an interactive website we made for **LaLiga** and **Solán de Cabras** (a Spanish mineral water brand), to explain which minerals the water has and how they affect sports performance.
 
-Based on real data from **LaLiga** players, we designed a system capable of generating crystal representations for all teams in **LaLiga EA Sports** and **LaLiga HyperMotion**. These crystals could be viewed and manipulated in **three dimensions** within the web application, designed with a _mobile-first_ approach.
+From real player data we generated the crystals for every team in **LaLiga EA Sports** and **LaLiga HyperMotion**. You could view and rotate them in 3D on your phone, compare them, and check the player ranking for each parameter. There was also a promotion to win your team's jersey, connected to the **Solán de Cabras** CRM.
 
-In addition to exploring and comparing the crystals and the values they represent, users could access a **player ranking** for each of these parameters. The campaign also included a promotion allowing users to win an **official jersey of their favorite team** through an integration with **Solán de Cabras'** CRM.
+I was the **Tech Lead**. I led the development team, coordinated communication with the other teams, and oversaw the architecture. I also developed the website and the video generator, and took care of the infrastructure migration.
 
-To optimize development and enable rapid iterations, we created several **custom tools**, including:
+## Our own tools
 
-- A **data transformation manager** that allowed us to fine-tune data conversion parameters to generate more visually appealing crystals.
-- A **video generator** for sharing on social media.
-- A **real-time adjustment system** for fine-tuning the crystals' appearance directly from the **CMS**.
+To be able to try things quickly, we made our own tools:
+
+- **A data manager**, with **Streamlit**, to adjust how the data becomes crystals until they looked good.
+- **A video generator**, with **Remotion** (video programmed in **React**), for sharing on social media.
+- **Real-time adjustment** of how the crystals look, straight from the CMS.
 
 ## Technologies
 
-- **Streamlit** for **data transformation**.
-- **Blender** for the **parametric generation** of crystals.
-- **Next.js** and **Payload CMS** for the web application.
-- **Three.js (React Three Fiber)** for **3D visualization** of the crystals.
-- **Remotion** for parametric video generation using **React**.
-- **Turborepo** as the **monorepo orchestrator**, with 5 independent packages: frontend, backend CMS, design system, video generator, and data manager.
-- **Docker** and **Nginx** for containerization and production routing.
-- All **data processing** was implemented in **Python**, while **web development** was done in **TypeScript**.
+The data is processed in **Python** and the crystals are generated parametrically in **Blender**. The website is built in **TypeScript** with **Next.js** and **Payload CMS**, and the crystals are rendered with **Three.js** (through **React Three Fiber**).
 
-## Infrastructure
+Everything lives in a **Turborepo** monorepo, split into five packages: the frontend, the CMS, the design system, the video generator, and the data manager. In production it runs in **Docker** containers, with **Nginx** in front.
 
-The initial deployment was carried out using independent services on **Cloud Run**, with **Cloud SQL** as the database service and **Cloud Storage** for multimedia assets. Later, at the client's request, we performed a **migration from Google Cloud Platform to AWS**, adopting a containerized architecture on **EC2, RDS, and S3**.
+## From Google Cloud to AWS
 
-To handle automatic **AWS RDS password rotation** — managed through **AWS Secrets Manager** — we implemented a self-healing pattern: when the password rotates, Docker's healthcheck detects the failed backend connection and an _autoheal_ container restarts it automatically. On restart, the service fetches the new credential from Secrets Manager without manual intervention.
+We started on **Google Cloud**, with **Cloud Run**, **Cloud SQL**, and **Cloud Storage**. Later the client asked us to move it to **AWS**, and we migrated it to **EC2**, **RDS**, and **S3**.
 
-## My Role in the Project
-
-As the **Tech Lead**, I was responsible for leading the development team and coordinating communication between the different teams involved. Additionally, I oversaw the **functional and technical architecture**, the development of the **web application** and **video generator**, as well as the **cloud infrastructure migration**.
+There we found that **AWS** rotates the database password automatically, and when that happens the backend loses its connection. We solved it by making it recover on its own: **Docker**'s healthcheck detects the failure, an _autoheal_ container restarts the backend, and on startup the backend reads the new password from **Secrets Manager**. Nobody has to touch anything.

@@ -1,7 +1,7 @@
 ---
 title: "Un Mundo Aparte"
 seoTitle: "Un Mundo Aparte: app para Las Colinas Golf"
-description: "Aplicación móvil para Las Colinas Golf & Country Club que actúa como compañero digital para los huéspedes del resort."
+description: "App para los huéspedes de Las Colinas Golf & Country Club, en Alicante. Dirigí al equipo de desarrollo y diseñé la UX del backoffice."
 date: 2018-01-01
 type: "professional"
 translationKey: "un-mundo-aparte"
@@ -10,23 +10,11 @@ skills:
 hero: ../../../assets/projects/un-mundo-aparte/hero.jpg
 ---
 
-**Un Mundo Aparte** fue una aplicación móvil desarrollada para **Las Colinas Golf & Country Club**, un exclusivo resort de golf y country club en Alicante, España.
+**Un Mundo Aparte** fue la app de **Las Colinas Golf & Country Club**, un resort de golf en Alicante. Los huéspedes la usaban durante su estancia para consultar los servicios, las actividades y la información del resort.
 
-La aplicación servía como compañero digital para los huéspedes, proporcionando acceso a los servicios, actividades e información del resort durante su estancia.
+Yo fui el líder técnico y de UX. Dirigí al equipo de desarrollo, definí la arquitectura del sistema y diseñé la experiencia de usuario del backoffice (el panel desde el que se gestionaba todo).
 
-## Mi Rol
-
-Como **Líder Técnico** y **Líder de UX**, fui responsable de:
-
-- La arquitectura del sistema y la dirección técnica general del proyecto.
-- El diseño UX del backoffice de gestión.
-- La dirección del equipo de desarrollo.
-
-## Tecnologías
-
-- **React Native** para el desarrollo móvil multiplataforma.
-- **LoopBack** para la API backend.
-- **Sketch** para el diseño UX/UI.
+La app está hecha con **React Native**, para que funcionara en varias plataformas con el mismo código, y la API, con **LoopBack**. Los diseños los hicimos con **Sketch**.
 
 ![UMA – Aplicación móvil](../../../assets/projects/un-mundo-aparte/uma-app.png)
 

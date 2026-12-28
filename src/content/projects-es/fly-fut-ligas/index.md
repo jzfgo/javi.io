@@ -1,7 +1,7 @@
 ---
 title: "Fly-Fut Ligas"
 seoTitle: "Fly-Fut Ligas: vídeo de fútbol en la nube"
-description: "Plataforma de fútbol de consumo con producción de vídeo en la nube y aplicación móvil."
+description: "Partidos de fútbol aficionado grabados con drones y listos para ver en el móvil. Diseñé y desarrollé en solitario todo el backend, con NestJS y GCP."
 date: 2022-09-01
 type: "professional"
 translationKey: "fly-fut-ligas"
@@ -24,20 +24,14 @@ skills:
 hero: ../../../assets/projects/fly-fut-ligas/hero.png
 ---
 
-**Fly-Fut Ligas** es el producto de consumo de la empresa. Permite a equipos de fútbol aficionado tener sus partidos grabados y producidos profesionalmente con drones, y ver y compartir los momentos destacados a través de una aplicación móvil.
+**Fly-Fut Ligas** graba con drones los partidos de equipos aficionados y los produce como si fueran profesionales. Después, los jugadores pueden ver y compartir las mejores jugadas desde una app móvil.
 
-La plataforma está compuesta por una aplicación móvil orientada al consumidor, un pipeline de producción de vídeo en la nube, y herramientas internas de administración y gestión.
+Detrás de la app hay un sistema que procesa el vídeo en la nube y varias herramientas internas de gestión. Yo diseñé y desarrollé **en solitario todo el backend**:
 
-## Arquitectura e Implementación
-
-Como **Arquitecto de Sistemas** y **Desarrollador Backend**, diseñé y desarrollé en solitario toda la infraestructura backend de la plataforma.
-
-Aspectos clave de la implementación:
-
-- API REST modular en **NestJS** con tres scopes diferenciados (app móvil, backoffice y servicios internos), autenticación por **Firebase Auth** y control de acceso por roles (**RBAC**) con árbol jerárquico de permisos.
-- Modelado de dominio completo con **PostgreSQL** y **TypeORM** (85 entidades, 175 migraciones), siguiendo principios de **DDD** con interfaces documentadas en **OpenAPI**.
-- Integración dual de pagos y suscripciones: **Stripe** (Android) y **Apple In-App Purchases** (iOS), con webhooks, reconciliación de estados y gestión de expiración automatizada.
-- Pipeline de vídeo en **Google Cloud Platform** que automatiza la grabación, procesamiento y publicación.
-- Tres entornos completamente aislados (dev/staging/producción) con CI/CD en **Cloud Build** y gestión de secretos en runtime con **GCP Secret Manager**.
+- **La API**, en **NestJS** y documentada con **OpenAPI**. Está dividida en tres partes: la app, el backoffice y los servicios internos. El login va con **Firebase Auth**, y los permisos, por roles con jerarquía (RBAC).
+- **El modelo de datos**, en **PostgreSQL** con **TypeORM** y siguiendo los principios de DDD (_Domain-Driven Design_). Acabó teniendo 85 entidades y 175 migraciones.
+- **Los pagos y las suscripciones**, con **Stripe** en Android y las compras integradas de **Apple** en iOS. El backend recibe los _webhooks_ de los dos, reconcilia los estados y gestiona cuándo caduca cada suscripción.
+- **El vídeo**, con un proceso en **Google Cloud** que automatiza la grabación, el procesamiento y la publicación.
+- **Tres entornos aislados** (desarrollo, staging y producción), que se despliegan con **Cloud Build** y leen sus claves de **Secret Manager**.
 
 ![Aplicación iOS Fly-Fut Ligas](../../../assets/projects/fly-fut-ligas/fly-fut-ligas.png)

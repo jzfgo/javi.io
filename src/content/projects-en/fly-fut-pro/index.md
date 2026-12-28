@@ -1,7 +1,7 @@
 ---
 title: "Fly-Fut Pro"
 seoTitle: "Fly-Fut Pro: football analysis with drones"
-description: "Professional football analysis system with autonomous drone controls and tactical video analysis."
+description: "Autonomous drones, an iPad app, and video analysis for professional football teams. I designed the applications and led the prototype."
 date: 2022-10-01
 type: "professional"
 translationKey: "fly-fut-pro"
@@ -17,16 +17,10 @@ skills:
 hero: ../../../assets/projects/fly-fut-pro/hero.png
 ---
 
-**Fly-Fut Pro** is the company's professional offering. It enables football teams to self-record their training sessions, analyze them and share the results within the team.
+**Fly-Fut Pro** is the version for professional teams. The team records its own training sessions with autonomous drones, analyzes them tactically, and shares the result securely with the rest of the team.
 
-The platform is composed of autonomous drones, an iPad App for drone command & control, and a cloud-based video analysis tool assisted by AI.
+It has three parts: the drones, an iPad app to control them, and an AI-assisted video analysis tool in the cloud.
 
-## Architecture & Implementation
+I was the system architect, the UX/UI designer, and a frontend developer. I designed the set of applications in **Figma** and led the development of the prototype of the app that controls the drones.
 
-As the **System Architect**, **UX/UI Designer**, and **Frontend Developer**, I designed the new suite of professional applications and led the development of the prototype version of the drone control app.
-
-Key implementation details:
-
-- Designed user interfaces and experiences using **Figma**.
-- Developed the frontend web interfaces using **NuxtJS** and **VueJS** combined with **TypeScript** and styled with **Sass**.
-- Leveraged **Firebase** and **Firestore** for real-time state synchronization.
+The web interfaces are built with **Nuxt**, **Vue**, and **TypeScript**, with **Sass** for the styles. State is synced in real time with **Firebase** and **Firestore**.

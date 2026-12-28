@@ -1,7 +1,7 @@
 ---
 title: "Aramón Snow & Go"
 seoTitle: "Aramón Snow & Go: ski resort app"
-description: "Mobile companion app for Aramón ski resorts developed for Movistar, providing resort information and navigation for skiers across multiple platforms."
+description: "Movistar’s app for the Aramón ski resorts, on Android, BlackBerry, and iOS. I worked on the architecture and the backend."
 date: 2012-01-01
 type: "professional"
 translationKey: "aramon-snow-go"
@@ -22,12 +22,6 @@ hero: ../../../assets/projects/aramon-snow-go/hero.jpg
 demoURL: https://www.youtube.com/watch?v=CUl49qlDsGM
 ---
 
-**Aramón Snow & Go** was a mobile companion application for **Aramón** ski resorts, developed for **Movistar**.
+**Aramón Snow & Go** was the app for the **Aramón** ski resorts, with resort information and navigation for skiers. We developed it at **Neo Labels** for **Movistar**, and it came out on **Android**, **iOS**, and also **BlackBerry** (it was 2012).
 
-As **Technical Advisor** and **Backend Developer** at **Neo Labels**, I contributed to the technical architecture and backend development of the application.
-
-## Platforms
-
-- **Android**
-- **BlackBerry**
-- **iOS**
+I was a technical advisor and backend developer: I helped define the architecture and worked on the server side.

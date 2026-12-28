@@ -1,7 +1,7 @@
 ---
 title: "javi.io"
 seoTitle: "javi.io: a bilingual portfolio built with Astro"
-description: "Bilingual portfolio built with Astro 7: blog, project history, Playwright-generated CV, and a temporal decay algorithm to curate the CV skills list."
+description: "My personal website, in Spanish and English and built with Astro 7. The CV generates itself from the same code, with skills ranked by how recent they are."
 date: 2026-03-01
 type: "personal"
 repoURL: "https://github.com/jzfgo/javi.io"
@@ -15,24 +15,20 @@ skills:
   - "TypeScript"
 ---
 
-This site. Portfolio, blog, work history and CV as a fully version-controlled static site.
+It's the site you're looking at. This is where I keep the blog, my projects, my work history, and my CV, all in a static site that lives in a **GitHub** repository.
 
-## Architecture
+## Two languages
 
-Astro 7 with Zod-typed content collections: `blog`, `work`, `projects`, and `education`, each in two languages. The i18n system uses unprefixed routes for Spanish (`/blog/`) and a `/en/` prefix for English (`/en/blog/`), with `translationKey` to pair translations across blog posts and projects.
+It's built with **Astro 7**. Spanish has no prefix (`/blog/`) and English hangs from `/en/`. Every post and every project exists in both languages, and a shared field, `translationKey`, tells the language switcher which page pairs with which. The content is validated with **Zod**, so if I leave out a required field, the site doesn't build.
 
-## Skills algorithm
+## The CV makes itself
 
-The CV includes an algorithmically curated skill list: each work or project entry declares its technologies and a date (the last date worked on the project). An exponential decay algorithm with a 3-year half-life accumulates a score per skill, discarding those not used in the last 5 years and capping the output at the 25 most relevant.
+The CV comes from the same **TypeScript** code that renders the `/cv` page. One command, `pnpm generate:cv`, generates the PDF with **Playwright** and the Word file with the `docx` library, in both languages.
 
-## CV generation
-
-`pnpm generate:cv` automatically generates `javier-zapata-{lang}-{hash}.pdf` and `.docx` from the same TypeScript source that renders `/cv` on the web. PDF via Playwright (headless Chromium); DOCX via the `docx` library.
+I don't write the skills list by hand either. Each job and each project says which technologies it uses and what date it's from, and an algorithm gives them points, which halve in value every three years. Whatever I haven't touched in five years disappears, and the top 25 come out of what's left.
 
 ## Deployment
 
-Static site on GitHub Pages via `gh-pages`. CI with GitHub Actions: lint + build on PR, automatic deploy on push to `main`.
+It's on **GitHub Pages**. On every PR, **GitHub Actions** runs the lint, the build, and the tests, and when it reaches `master` it gets published on its own.
 
-## Methodology
-
-Built and maintained entirely with Claude Code.
+The whole site is built with **Claude Code**, and I maintain it with it too.

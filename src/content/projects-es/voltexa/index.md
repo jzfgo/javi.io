@@ -1,7 +1,7 @@
 ---
 title: "Voltexa"
 seoTitle: "Voltexa: MVP para una startup de energía"
-description: "MVP para una startup de energía renovable — portal de clientes, panel de administración, branding, landing page y flujo de registro desarrollados con un equipo de cinco personas."
+description: "MVP para una startup de energías renovables, hecho por cinco personas y con muy pocos recursos. Fui el Tech Lead y desarrollé el panel de administración."
 date: 2023-01-01
 type: "professional"
 translationKey: "voltexa"
@@ -14,15 +14,10 @@ skills:
 hero: ../../../assets/projects/voltexa/hero.webp
 ---
 
-**Voltexa Energy** es una startup en el sector de las energías renovables, comprometida con democratizar el acceso a la energía verde en todo el mundo.
+**Voltexa Energy** es una startup de energías renovables. Éramos un equipo de cinco personas con muy pocos recursos, así que aplicamos la metodología _Lean Startup_ y fuimos directos a un MVP (un producto mínimo viable) con dos partes: el **portal de clientes** y el **panel de administración**.
 
-Trabajando con un equipo de cinco personas y aplicando la **metodología Lean Startup**, desarrollamos un Proof of Concept / MVP para el **Portal de Clientes y Panel de Administración** de la empresa con recursos muy limitados. Además del producto principal, también entregamos el **naming, branding, landing page y flujo de registro** de la compañía.
+También les hicimos el nombre, la marca, la _landing page_ y el flujo de registro.
 
-Como **Tech Lead** en **Interacso**, fui responsable de la arquitectura, el desarrollo del panel de administración y el despliegue de todo el proyecto.
+Yo fui el **Tech Lead** en **Interacso**. Me encargué de la arquitectura, del desarrollo del panel de administración y del despliegue de todo el proyecto.
 
-## Tecnologías
-
-- **Next.js** y **TypeScript** para el frontend.
-- **Payload CMS** (Node.js) para el backend.
-- **MongoDB** como base de datos.
-- **Google Cloud Platform** para la infraestructura en la nube.
+El frontend está hecho con **Next.js** y **TypeScript**, y el backend, con **Payload CMS** y **MongoDB**. Todo corre en **Google Cloud**.

@@ -1,7 +1,7 @@
 ---
 title: "Adrià en casa"
 seoTitle: "Adrià en casa: app de recetas de Ferran Adrià"
-description: "Aplicación móvil de cocina para Telefónica, desarrollada en colaboración con el chef de fama mundial Ferran Adrià."
+description: "App de recetas de Ferran Adrià para Telefónica, en Android y iPad. Participé como asesor técnico desde Neo Labels."
 date: 2012-01-01
 type: "professional"
 translationKey: "adria-en-casa"
@@ -17,11 +17,6 @@ hero: ../../../assets/projects/adria-en-casa/hero.jpg
 demoURL: https://www.youtube.com/watch?v=FbqvLAkttxA
 ---
 
-**Adrià en casa** fue una aplicación móvil de cocina desarrollada para **Telefónica**, en colaboración con el chef de fama mundial **Ferran Adrià**.
+**Adrià en casa** fue una app de cocina para **Android** y **iPad**. La desarrollamos en **Neo Labels** para **Telefónica**, en colaboración con el chef **Ferran Adrià**.
 
-Como **Asesor Técnico** en **Neo Labels**, aporté consultoría técnica a lo largo del desarrollo de la aplicación.
-
-## Plataformas
-
-- **Android**
-- **iPadOS**
+Yo participé como asesor técnico durante todo el desarrollo.

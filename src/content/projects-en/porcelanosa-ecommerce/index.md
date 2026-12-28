@@ -1,7 +1,7 @@
 ---
 title: "Porcelanosa Ecommerce"
 seoTitle: "Porcelanosa’s headless ecommerce with Next.js"
-description: "Global headless ecommerce platform for Porcelanosa — Next.js 15 with Payload CMS as BFF, three production markets, and Google Cloud Run deployment."
+description: "Porcelanosa’s online store, migrated from Magento to a headless architecture with Next.js 15 and Payload CMS. I led the frontend team."
 date: 2025-12-01
 type: "professional"
 translationKey: "porcelanosa-ecommerce"
@@ -29,49 +29,42 @@ demoURL: "https://store.porcelanosa.com/"
 hero: ../../../assets/projects/porcelanosa-ecommerce/hero.webp
 ---
 
-**Porcelanosa** is a Spanish manufacturer of ceramics, kitchen furniture, and bathroom elements, with a presence in over 150 countries.
+**Porcelanosa** makes ceramics, kitchens, and bathrooms, and is present in more than 150 countries. Its online store ran on **Magento** on its own servers, and the project was about moving it to a headless architecture (with the frontend separate from the store) on **Adobe Commerce Cloud**.
 
-The project migrated its global ecommerce from **Magento _on-premise_** to a **_headless_** architecture on **Adobe Commerce Cloud**, replacing the existing frontend with a **Next.js 15** platform using **Payload CMS** as BFF. As **Tech Lead** at **Interacso**, I led the 5-person frontend team. The Adobe Commerce backend had its own Tech Lead on the Porcelanosa side.
+We built the new frontend, with **Next.js 15** and **Payload CMS**. I was the **Tech Lead** at **Interacso** and led a team of 5 people. The **Adobe Commerce** backend had its own Tech Lead, on **Porcelanosa**'s side.
 
-## BFF Architecture
+## Payload, in the middle of it all
 
-**Payload CMS** serves as the Backend For Frontend: it manages content owned by the frontend (pages, blog, configuration, feature flags) and holds references to the Adobe Commerce catalog. The catalog itself lives in Adobe. This model decouples the frontend from Adobe Commerce and centralizes authentication, caching, and data transformation at a single entry point.
-
-The Adobe Commerce integration follows a layered model:
+The catalog lives in **Adobe Commerce**. **Payload** manages what belongs to the frontend (the pages, the blog, the configuration, and the feature flags), and it's also the BFF (Backend For Frontend): the only point through which the frontend reaches **Adobe**.
 
 ```
-Frontend → Next.js API routes (proxy) → Payload services → Apollo → Adobe Commerce GraphQL
+Frontend → Next.js API routes → Payload services → Apollo → Adobe Commerce GraphQL
 ```
 
-The API routes act as a secure proxy: the frontend never calls Adobe Commerce directly. Authentication and authorization are resolved in the BFF.
+That way authentication, caching, and data transformation are handled in one place, and the frontend doesn't depend directly on **Adobe Commerce**.
 
-## Rendering
+## Performance and caching
 
-**React Server Components** is the default pattern: components are async server components unless they require state or interactivity, where `'use client'` is applied selectively. ISR is the primary rendering strategy, with three revalidation tiers configured via environment variables (10 / 30 / 120 minutes depending on content type). The production cache layer uses **Redis**. Payload includes an admin view to purge the cache without redeploying.
+We used **React Server Components** by default, and `'use client'` only where state or interaction is needed. The main strategy is ISR (Incremental Static Regeneration): pages are regenerated every 10, 30, or 120 minutes, depending on the type of content.
 
-## Multi-market
+The production cache is in **Redis**, and it can be purged from the **Payload** panel, without redeploying.
 
-Three markets in production: **us**, **uk**, and **fr**. Locale detection is handled in the Next.js middleware, with cookie-based persistence and server-side translation via **next-intl**. Each market has its own store code for Adobe Commerce API calls.
+## Three markets
 
-## Catalog Sync
+The store is in production in the United States, the United Kingdom, and France. The **Next.js** middleware detects which one applies and remembers it in a cookie, and translations use **next-intl**. Each market has its own store code in **Adobe Commerce**.
 
-I designed the incremental sync architecture from Adobe Commerce REST (**OAuth 1.0a**) to Payload PostgreSQL: timestamp-based delta sync, paginated at 100 items, covering categories, products, and variants. A colleague implemented the first version; I later refactored it.
+## Catalog sync
 
-## Infrastructure
+**Payload** keeps references to the categories, products, and variants in **Adobe Commerce**, and they have to be kept up to date. I designed an incremental sync, over **Adobe**'s REST API, that only asks for what has changed since the last time, in pages of 100 items. A colleague implemented the first version, and I refactored it later.
 
-I designed and set up the infrastructure on **Google Cloud Platform**: deployment on **Cloud Run** with Next.js standalone output containerized in **Docker**. Error monitoring via **Sentry**, integrated in both server and client runtimes.
+## Infrastructure and technologies
 
-## Technologies
+I also designed and set up the infrastructure on **Google Cloud**. The application runs in a **Docker** container on **Cloud Run**, and errors go to **Sentry**, both from the server and from the browser.
 
-- **Next.js 15** and **React 19** for the frontend.
-- **Payload CMS** as BFF and CMS.
-- **Adobe Commerce Cloud** as catalog and commerce backend.
-- **Apollo Client** for GraphQL queries to Adobe Commerce.
-- **TanStack React Query** for client-side state (cart, wishlist, profile).
-- **NextAuth** for customer authentication.
-- **next-intl** for multi-market internationalization.
-- **Tailwind CSS** and a design system based on Shadcn and Radix UI.
-- **PostgreSQL** as Payload's database.
-- **Redis** as the production cache layer.
-- **Google Cloud Platform** — Cloud Run, Docker, Sentry.
-- **Turborepo** as the monorepo orchestrator.
+The rest of the stack:
+
+- **TanStack React Query** for the cart, the wishlist, and the profile.
+- **NextAuth** for customer login.
+- **Tailwind CSS**, with a design system based on **Shadcn** and **Radix UI**.
+- **PostgreSQL** as **Payload**'s database.
+- **Turborepo** for the monorepo.
