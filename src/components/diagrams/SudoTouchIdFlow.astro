@@ -1,0 +1,153 @@
+---
+/**
+ * Diagram: how a remote `sudo` ends up asking for Touch ID on the Mac.
+ * Inline SVG (not <img>) so it inherits `currentColor` and follows the
+ * class-based dark mode. Narrow viewBox so labels stay legible on mobile.
+ */
+interface Props {
+  lang: "es" | "en";
+}
+
+const { lang } = Astro.props;
+
+const t = {
+  es: {
+    title: "Flujo de sudo con Touch ID en un servidor remoto",
+    desc: "Desde el Mac te conectas por SSH al servidor Linux con ForwardAgent activado. Al ejecutar sudo en el servidor, pam_rssh pide una firma a través del agente reenviado. La petición llega al agente SSH de 1Password en el Mac, que te pide confirmar con Touch ID. La firma vuelve al servidor, pam_rssh la verifica y sudo queda autorizado sin contraseña.",
+    caption: "La clave nunca sale del Mac: al servidor solo llega la firma.",
+    mac: "Mac",
+    linux: "Servidor Linux",
+    ssh: ["ssh linux", "con ForwardAgent"],
+    sudo: ["sudo", "pide autenticarte"],
+    pam: ["pam_rssh", "usa el agente reenviado"],
+    agent: ["1Password", "agente SSH"],
+    touch: ["Touch ID", "confirmas con tu huella"],
+    done: ["sudo autorizado", "sin contraseña"],
+    links: ["conexión", "pide firma", "firma"],
+  },
+  en: {
+    title: "Flow of sudo with Touch ID on a remote server",
+    desc: "From the Mac you connect over SSH to the Linux server with ForwardAgent enabled. When you run sudo on the server, pam_rssh requests a signature through the forwarded agent. The request reaches 1Password's SSH agent on the Mac, which asks you to confirm with Touch ID. The signature goes back to the server, pam_rssh verifies it, and sudo is authorised without a password.",
+    caption: "The key never leaves the Mac: only the signature reaches the server.",
+    mac: "Mac",
+    linux: "Linux server",
+    ssh: ["ssh linux", "with ForwardAgent"],
+    sudo: ["sudo", "asks you to authenticate"],
+    pam: ["pam_rssh", "uses the forwarded agent"],
+    agent: ["1Password", "SSH agent"],
+    touch: ["Touch ID", "confirm with your finger"],
+    done: ["sudo authorised", "no password"],
+    links: ["connection", "sign request", "signature"],
+  },
+}[lang];
+
+const id = `sudo-touch-id-flow-${lang}`;
+
+// Two machines side by side; the flow snakes between them, one row per crossing.
+const W = 160;
+const H = 56;
+const mac = { x: 16, cx: 96 };
+const linux = { x: 314, cx: 394 };
+const rows = [52, 148, 244];
+const mid = (row: number) => rows[row] + H / 2;
+
+const boxes = [
+  { x: mac.x, row: 0, label: t.ssh },
+  { x: linux.x, row: 0, label: t.sudo },
+  { x: linux.x, row: 1, label: t.pam },
+  { x: mac.x, row: 1, label: t.agent },
+  { x: mac.x, row: 2, label: t.touch, accent: true },
+  { x: linux.x, row: 2, label: t.done, accent: true },
+];
+---
+
+<figure class="not-prose my-8">
+  <svg
+    viewBox="0 0 490 326"
+    role="img"
+    aria-labelledby={`${id}-title ${id}-desc`}
+    class="mx-auto h-auto w-full max-w-[490px] font-sans text-black/70 dark:text-white/75"
+  >
+    <title id={`${id}-title`}>{t.title}</title>
+    <desc id={`${id}-desc`}>{t.desc}</desc>
+    <defs>
+      <marker
+        id={`${id}-arrow`}
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+      </marker>
+    </defs>
+
+    {/* Machines */}
+    {
+      [{ ...mac, name: t.mac }, { ...linux, name: t.linux }].map((machine) => (
+        <g>
+          <rect
+            x={machine.x - 12}
+            y={4}
+            width={W + 24}
+            height={318}
+            rx="12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.25"
+            stroke-dasharray="4 3"
+            opacity="0.6"
+          />
+          <text x={machine.cx} y={32} text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">
+            {machine.name}
+          </text>
+        </g>
+      ))
+    }
+
+    <g fill="none" stroke="currentColor" stroke-width="1.25">
+      {/* Between machines */}
+      <line x1={mac.x + W} y1={mid(0)} x2={linux.x - 2} y2={mid(0)} marker-end={`url(#${id}-arrow)`}></line>
+      <line x1={linux.x} y1={mid(1)} x2={mac.x + W + 2} y2={mid(1)} marker-end={`url(#${id}-arrow)`}></line>
+      <line x1={mac.x + W} y1={mid(2)} x2={linux.x - 2} y2={mid(2)} marker-end={`url(#${id}-arrow)`}></line>
+      {/* Within each machine */}
+      <line x1={linux.cx} y1={rows[0] + H} x2={linux.cx} y2={rows[1] - 2} marker-end={`url(#${id}-arrow)`}></line>
+      <line x1={mac.cx} y1={rows[1] + H} x2={mac.cx} y2={rows[2] - 2} marker-end={`url(#${id}-arrow)`}></line>
+    </g>
+    {
+      t.links.map((link, row) => (
+        <text x={245} y={mid(row) - 8} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
+          {link}
+        </text>
+      ))
+    }
+
+    {/* Steps */}
+    {
+      boxes.map(({ x, row, label, accent }) => (
+        <g>
+          <rect
+            x={x}
+            y={rows[row]}
+            width={W}
+            height={H}
+            rx="8"
+            fill="#5C7A6B"
+            fill-opacity={accent ? 0.22 : 0.08}
+            stroke="currentColor"
+            stroke-width="1.25"
+          />
+          <text x={x + W / 2} y={rows[row] + 24} text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">
+            {label[0]}
+          </text>
+          <text x={x + W / 2} y={rows[row] + 42} text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.9">
+            {label[1]}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption class="mt-3 text-center text-sm text-black/60 dark:text-white/60">{t.caption}</figcaption>
+</figure>

@@ -2,11 +2,14 @@
 title: "Touch ID for sudo on a remote Linux server"
 description: "Approve sudo on a remote Linux server with your Mac's fingerprint reader, using 1Password's SSH agent, agent forwarding and pam_rssh. Step-by-step setup."
 date: 2026-05-01
+updatedDate: 2026-12-28
 tags: ["linux", "ssh", "tooling"]
 translationKey: "sudo-touch-id"
 featured: true
 hero: "../../assets/blog/sudo-touch-id/0a0a3aa8-69a7-43f9-8dbb-df2ab9e4c8c5.png"
 ---
+
+import SudoTouchIdFlow from "../../components/diagrams/SudoTouchIdFlow.astro";
 
 **TL;DR**: With 1Password's SSH agent, `ForwardAgent yes` on the Mac, and `pam_rssh` on Linux, you can use Touch ID to authenticate on remote servers — including `sudo`.
 
@@ -36,7 +39,7 @@ When `ssh`-ing into my Linux box (Arch, btw) from the Mac:
 
 ## The complete stack
 
-![Flow diagram](../../assets/blog/sudo-touch-id/flow-diagram.png)
+<SudoTouchIdFlow lang="en" />
 
 ---
 
