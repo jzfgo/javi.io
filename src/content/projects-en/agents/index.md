@@ -59,7 +59,7 @@ Every skill ships with two kinds of cases:
 
 A skill's `description` is what the agent reads to decide whether to invoke it, so it has to be precise and also name what the skill doesn't cover; that's where the negative cases come from.
 
-The functional cases for `1on1`, `write-like-me`, `babysit-pr`, and `panopticon` run with `claude plugin eval`, which launches the real agent and scores the result with several graders (criteria checked by a script or a judge model). The ones for `cdmon`, `sync-docs`, and `statusline` are only described in an `evals.json`, which no tool runs for now. That said, the evals only run in Claude Code, so they don't prove how each skill behaves in the other harnesses. There's more detail in [the post about evals](/en/blog/evals-for-agent-skills-how-i-know-they-work-and-where/).
+The functional cases for `1on1`, `write-like-me`, `babysit-pr`, and `panopticon` run with `claude plugin eval`, which launches the real agent and scores the result with several graders (criteria checked by a script or a judge model). The ones for `cdmon`, `sync-docs`, and `statusline` are described in an `evals.json`, the format used by `skill-creator` (Anthropic's skill for creating other skills), and can't be launched with that command. That said, `claude plugin eval` only tests the skills in Claude Code, so it doesn't tell you how they behave in the other harnesses. There's more detail in [the post about evals](/en/blog/evals-for-agent-skills-how-i-know-they-work-and-where/).
 
 ## Multi-harness architecture
 
