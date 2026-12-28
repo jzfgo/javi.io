@@ -27,7 +27,7 @@ Todas las herramientas que ofrecen hoy se declaran de solo lectura: el agente pu
 
 ### **Antes de que te encariñes**
 
-John Mueller, de **Google**, [ha dicho del de **Search Console**](https://www.seroundtable.com/google-search-console-mcp-42834.html) que «no es un servidor MCP oficial todavía» y que sospecha que lo retirarán pronto. Para algo permanente recomienda la API de siempre.
+John Mueller, de **Google**, ha dicho del de **Search Console** que «no es un servidor MCP oficial todavía» y [ha confirmado que lo retirarán](https://www.seroundtable.com/google-search-console-mcp-going-away-42854.html). Para algo permanente recomienda la API de siempre.
 
 En **Analytics** la opción documentada es otra: [`analytics-mcp`](https://developers.google.com/analytics/devguides/MCP), un servidor también de **Google** que ejecutas en tu ordenador. Si dependes de estos datos para trabajar, empieza por ahí. Yo estoy usando los alojados: no hay que instalar nada y, si un día dejan de funcionar, esta web sigue igual.
 
@@ -73,6 +73,8 @@ codex mcp add search-console \
 codex mcp login search-console \
   --scopes https://www.googleapis.com/auth/webmasters.readonly
 ```
+
+Ten en cuenta que, así, el secreto se queda guardado en el historial de la terminal.
 
 Yo los uso como conectores de **Claude**. Estas dos últimas vías salen de la documentación y de la ayuda de cada herramienta, y no las he probado de principio a fin.
 

@@ -27,7 +27,7 @@ Every tool they offer today is declared read-only: the agent can query your data
 
 ### **Before you get attached**
 
-John Mueller, from **Google**, [said of the **Search Console** one](https://www.seroundtable.com/google-search-console-mcp-42834.html) that "it's not an official MCP server yet, and I suspect it will be taken down again soon". For anything permanent he recommends the normal API.
+John Mueller, from **Google**, said of the **Search Console** one that "it's not an official MCP server yet" and [has confirmed that it will be taken down](https://www.seroundtable.com/google-search-console-mcp-going-away-42854.html). For anything permanent he recommends the normal API.
 
 For **Analytics**, the documented option is a different one: [`analytics-mcp`](https://developers.google.com/analytics/devguides/MCP), a server also made by **Google** that you run on your own computer. If you depend on this data for work, start there. I'm using the hosted ones: there's nothing to install and, if they stop working one day, this website carries on as usual.
 
@@ -73,6 +73,8 @@ codex mcp add search-console \
 codex mcp login search-console \
   --scopes https://www.googleapis.com/auth/webmasters.readonly
 ```
+
+Bear in mind that this way the secret stays in your terminal history.
 
 I use them as **Claude** connectors. These last two routes come from each tool's documentation and built-in help, and I haven't tested them end to end.
 
