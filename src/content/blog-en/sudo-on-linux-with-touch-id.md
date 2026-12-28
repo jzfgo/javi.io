@@ -116,6 +116,48 @@ Defaults env_keep += "SSH_AUTH_SOCK"
 
 By default `sudo` strips environment variables, so `SSH_AUTH_SOCK` would disappear before `pam_rssh` could read it. This line preserves it.
 
+### If you're on Debian or Ubuntu
+
+`pam_rssh` isn't in the Debian or Ubuntu repositories, but you don't need to compile it: the project publishes `.deb` packages on [its releases page](https://github.com/z4yx/pam_rssh/releases). Pick the one for your version and architecture:
+
+```bash
+# Debian 13 (amd64)
+wget https://github.com/z4yx/pam_rssh/releases/download/v1.2.4-rc1/debian-trixie-amd64-pam-rssh_1.2.4-1_amd64.deb
+sudo apt install ./debian-trixie-amd64-pam-rssh_1.2.4-1_amd64.deb
+
+# Ubuntu 24.04 (amd64)
+wget https://github.com/z4yx/pam_rssh/releases/download/v1.2.4-rc1/ubuntu-24.04-pam-rssh_1.2.4-1_amd64.deb
+sudo apt install ./ubuntu-24.04-pam-rssh_1.2.4-1_amd64.deb
+```
+
+The `sshd` and `sudoers` settings are the same as on Arch. `/etc/pam.d/sudo` is different, for two reasons: the module is called `libpam_rssh.so` (with `lib` in front) and there is no `system-auth`. Don't copy my whole file; keep the one you have and add just the `auth` line at the top, before the `@include` lines:
+
+```
+#%PAM-1.0
+auth      sufficient  libpam_rssh.so
+```
+
+Before touching anything in `/etc/pam.d`, open a second session with `sudo -i` and keep it open until you've checked that everything works. A mistake in that file can leave you without `sudo`.
+
+These steps were tested in Debian 13, Ubuntu 24.04 and Ubuntu 26.04 containers, with a regular SSH agent instead of 1Password's. On Ubuntu 26.04 they work with both the traditional `sudo` and `sudo-rs`.
+
+### Optional: move the keys out of your home
+
+By default, `pam_rssh` accepts the keys in `~/.ssh/authorized_keys`, a file your user can modify. That means any program running as your user could add its own key and get `sudo` without you noticing. [The project itself warns about this](https://github.com/z4yx/pam_rssh#security-notice) and recommends a file that only root can write to:
+
+```bash
+sudo mkdir -p /etc/security/sudo_keys
+sudo cp ~/.ssh/authorized_keys /etc/security/sudo_keys/$USER.keys
+sudo chown root:root /etc/security/sudo_keys/$USER.keys
+sudo chmod 644 /etc/security/sudo_keys/$USER.keys
+```
+
+```
+auth      sufficient  libpam_rssh.so auth_key_file=/etc/security/sudo_keys/${user}.keys
+```
+
+Check the copied file and keep only the keys you want to accept for `sudo`. On Arch, remember that the module is `pam_rssh.so`.
+
 ---
 
 ## 4. The stupid mistake
@@ -160,6 +202,57 @@ ssh-add -l
 sudo ls /root
 # → Touch ID prompt on the Mac ✓
 ```
+
+---
+
+## 6. Common errors
+
+When something fails, `sudo` just asks for your password without saying why. The reason is in the log. First clear the previous authentication with `sudo -k`, so that `sudo` doesn't reuse the one it has cached, and then see what happened:
+
+```bash
+sudo -k && sudo true
+sudo journalctl -t sudo -n 20
+```
+
+These are the messages `pam_rssh` leaves and what to check for each one:
+
+| Log message | What's going on |
+|---|---|
+| `SSH agent socket address not configured` | `sudo` can't see `SSH_AUTH_SOCK`. If `echo $SSH_AUTH_SOCK` is empty, forwarding is failing: check `ForwardAgent` and `AllowAgentForwarding`. If it has a value, the `env_keep` line is missing from `sudoers` |
+| `No such file or directory (os error 2)` | The variable points to a socket that no longer exists. That was my stupid mistake above, and it can also happen in a `tmux` session opened before you reconnected |
+| `None of these keys passed authentication` | The agent responds, but has none of the authorised keys. Compare `ssh-add -L` with your `authorized_keys` |
+| `Failed to authenticate key 0: SSH-Agent reports failure` | The key is right, but the agent didn't sign. This is what happens if you reject the request |
+| `Failed to read` and a file path | The `auth_key_file` file doesn't exist or its name doesn't match your user |
+| `PAM unable to dlopen(pam_rssh.so)` | The module name isn't the one your distribution uses: `pam_rssh.so` on Arch, `libpam_rssh.so` on Debian and Ubuntu |
+
+If the log says nothing about `pam_rssh`, check that its line comes before the other `auth` lines. If it's at the end, `sudo` will ask for your password first.
+
+To see every step, add `debug` to the end of the line in `/etc/pam.d/sudo`, and remove it when you're done.
+
+---
+
+## 7. `pam_rssh` or `pam_ssh_agent_auth`
+
+`pam_ssh_agent_auth` is the veteran module for doing the same thing, and you'll probably come across it in other guides. Both work on Debian 13, Ubuntu 24.04 and Ubuntu 26.04 with Ed25519, ECDSA and RSA keys. These are the differences:
+
+- **Installing on Debian and Ubuntu**: `pam_ssh_agent_auth` is in `apt`; `pam_rssh` is installed from the `.deb` on GitHub.
+- **Maintenance**: `pam_rssh` had a release in December 2026. The latest one for `pam_ssh_agent_auth` is from [July 2020](https://github.com/jbeverly/pam_ssh_agent_auth/releases).
+- **FIDO2 security keys** (`ed25519-sk`): `pam_rssh` supports them. For `pam_ssh_agent_auth` there's [a request open since 2020](https://github.com/jbeverly/pam_ssh_agent_auth/issues/23).
+- **Authorised keys**: `pam_rssh` reads your `~/.ssh/authorized_keys` by default. With `pam_ssh_agent_auth` you set the file with `file=` and, if it belongs to your user, it rejects it unless you explicitly allow it.
+
+If you prefer `pam_ssh_agent_auth`, install it and put this line in `/etc/pam.d/sudo` instead of the `pam_rssh` one:
+
+```bash
+sudo apt install libpam-ssh-agent-auth
+```
+
+```
+auth      sufficient  pam_ssh_agent_auth.so file=/etc/security/authorized_keys
+```
+
+The file has to belong to root. If you point it at `~/.ssh/authorized_keys`, you'll see `Authentication refused: bad ownership or modes` in the log. You still need the `env_keep` line in `sudoers`.
+
+I'm sticking with `pam_rssh`, because it still gets releases and supports FIDO2 keys. If you manage Debian servers and would rather get everything from `apt`, `pam_ssh_agent_auth` will do the job too.
 
 ---
 

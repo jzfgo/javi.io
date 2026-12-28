@@ -116,6 +116,48 @@ Defaults env_keep += "SSH_AUTH_SOCK"
 
 Por defecto `sudo` limpia las variables de entorno, así que `SSH_AUTH_SOCK` desaparecería antes de que `pam_rssh` pudiera leerla. Esta línea la preserva.
 
+### Si usas Debian o Ubuntu
+
+`pam_rssh` no está en los repositorios de Debian ni de Ubuntu, pero no hace falta compilarlo: el proyecto publica paquetes `.deb` en [su página de _releases_](https://github.com/z4yx/pam_rssh/releases). Elige el de tu versión y tu arquitectura:
+
+```bash
+# Debian 13 (amd64)
+wget https://github.com/z4yx/pam_rssh/releases/download/v1.2.4-rc1/debian-trixie-amd64-pam-rssh_1.2.4-1_amd64.deb
+sudo apt install ./debian-trixie-amd64-pam-rssh_1.2.4-1_amd64.deb
+
+# Ubuntu 24.04 (amd64)
+wget https://github.com/z4yx/pam_rssh/releases/download/v1.2.4-rc1/ubuntu-24.04-pam-rssh_1.2.4-1_amd64.deb
+sudo apt install ./ubuntu-24.04-pam-rssh_1.2.4-1_amd64.deb
+```
+
+La configuración de `sshd` y la de `sudoers` son las mismas que en Arch. Cambia `/etc/pam.d/sudo`, por dos motivos: el módulo se llama `libpam_rssh.so` (con `lib` delante) y no existe `system-auth`. No copies mi fichero entero; deja el que tienes y añade solo la línea de `auth` al principio, antes de los `@include`:
+
+```
+#%PAM-1.0
+auth      sufficient  libpam_rssh.so
+```
+
+Antes de tocar nada en `/etc/pam.d`, abre otra sesión con `sudo -i` y no la cierres hasta comprobar que todo funciona. Si te equivocas en ese fichero, te puedes quedar sin `sudo`.
+
+Los pasos están probados en contenedores de Debian 13, Ubuntu 24.04 y Ubuntu 26.04, con un agente SSH normal en lugar del de 1Password. En Ubuntu 26.04 funciona tanto con el `sudo` de siempre como con `sudo-rs`.
+
+### Opcional: saca las claves de tu _home_
+
+Por defecto, `pam_rssh` acepta las claves de `~/.ssh/authorized_keys`, un fichero que tu usuario puede modificar. Eso significa que cualquier programa que se ejecute con tu usuario podría añadir su propia clave y conseguir `sudo` sin que te enteres. [El propio proyecto lo avisa](https://github.com/z4yx/pam_rssh#security-notice) y recomienda usar un fichero que solo pueda escribir root:
+
+```bash
+sudo mkdir -p /etc/security/sudo_keys
+sudo cp ~/.ssh/authorized_keys /etc/security/sudo_keys/$USER.keys
+sudo chown root:root /etc/security/sudo_keys/$USER.keys
+sudo chmod 644 /etc/security/sudo_keys/$USER.keys
+```
+
+```
+auth      sufficient  libpam_rssh.so auth_key_file=/etc/security/sudo_keys/${user}.keys
+```
+
+Revisa el fichero copiado y deja solo las claves que quieras aceptar para `sudo`. En Arch, recuerda que el módulo es `pam_rssh.so`.
+
 ---
 
 ## 4. El error tonto
@@ -160,6 +202,57 @@ ssh-add -l
 sudo ls /root
 # → Touch ID prompt en el Mac ✓
 ```
+
+---
+
+## 6. Errores frecuentes
+
+Cuando algo falla, `sudo` se limita a pedirte la contraseña, sin decir por qué. El motivo está en el log. Olvida primero la autenticación anterior con `sudo -k`, para que `sudo` no reutilice la que tiene guardada, y mira qué ha pasado:
+
+```bash
+sudo -k && sudo true
+sudo journalctl -t sudo -n 20
+```
+
+Estos son los mensajes que deja `pam_rssh` y lo que hay que revisar en cada caso:
+
+| Mensaje en el log | Qué pasa |
+|---|---|
+| `SSH agent socket address not configured` | `sudo` no ve `SSH_AUTH_SOCK`. Si `echo $SSH_AUTH_SOCK` sale vacío, falla el reenvío: revisa `ForwardAgent` y `AllowAgentForwarding`. Si tiene valor, falta la línea `env_keep` en `sudoers` |
+| `No such file or directory (os error 2)` | La variable apunta a un socket que ya no existe. Es mi error tonto de antes, y también puede pasar en una sesión de `tmux` abierta antes de reconectar |
+| `None of these keys passed authentication` | El agente responde, pero no tiene ninguna de las claves autorizadas. Compara `ssh-add -L` con tu `authorized_keys` |
+| `Failed to authenticate key 0: SSH-Agent reports failure` | La clave es correcta, pero el agente no ha firmado. Es lo que ocurre si rechazas la petición |
+| `Failed to read` y la ruta de un fichero | El fichero de `auth_key_file` no existe o el nombre no coincide con tu usuario |
+| `PAM unable to dlopen(pam_rssh.so)` | El nombre del módulo no es el de tu distribución: `pam_rssh.so` en Arch, `libpam_rssh.so` en Debian y Ubuntu |
+
+Si el log no dice nada de `pam_rssh`, comprueba que su línea esté antes que las demás de `auth`. Si está al final, `sudo` te pedirá primero la contraseña.
+
+Para ver cada paso, añade `debug` al final de la línea en `/etc/pam.d/sudo` y quítalo cuando termines.
+
+---
+
+## 7. `pam_rssh` o `pam_ssh_agent_auth`
+
+`pam_ssh_agent_auth` es el módulo veterano para hacer esto mismo, y seguramente te lo encuentres en otras guías. Los dos funcionan en Debian 13, Ubuntu 24.04 y Ubuntu 26.04 con claves Ed25519, ECDSA y RSA. Estas son las diferencias:
+
+- **Instalación en Debian y Ubuntu**: `pam_ssh_agent_auth` está en `apt`; `pam_rssh` se instala con el `.deb` de GitHub.
+- **Mantenimiento**: `pam_rssh` ha publicado versión en diciembre de 2026. La última de `pam_ssh_agent_auth` es de [julio de 2020](https://github.com/jbeverly/pam_ssh_agent_auth/releases).
+- **Llaves de seguridad FIDO2** (`ed25519-sk`): `pam_rssh` las admite. En `pam_ssh_agent_auth` hay [una petición abierta desde 2020](https://github.com/jbeverly/pam_ssh_agent_auth/issues/23).
+- **Claves autorizadas**: `pam_rssh` lee por defecto tu `~/.ssh/authorized_keys`. A `pam_ssh_agent_auth` le indicas el fichero con `file=` y, si es de tu usuario, lo rechaza salvo que lo permitas expresamente.
+
+Si prefieres `pam_ssh_agent_auth`, instálalo y pon esta línea en `/etc/pam.d/sudo` en lugar de la de `pam_rssh`:
+
+```bash
+sudo apt install libpam-ssh-agent-auth
+```
+
+```
+auth      sufficient  pam_ssh_agent_auth.so file=/etc/security/authorized_keys
+```
+
+El fichero tiene que ser de root. Si apuntas a `~/.ssh/authorized_keys`, verás `Authentication refused: bad ownership or modes` en el log. La línea `env_keep` de `sudoers` también hace falta.
+
+Yo me quedo con `pam_rssh`, porque sigue recibiendo versiones y admite llaves FIDO2. Si administras servidores Debian y prefieres que todo venga de `apt`, `pam_ssh_agent_auth` también te vale.
 
 ---
 
