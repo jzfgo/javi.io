@@ -97,6 +97,8 @@ StreamLocalBindUnlink yes
 
 ### `/etc/pam.d/sudo`
 
+Antes de tocar este fichero, abre otra sesión con `sudo -i` y no la cierres hasta comprobar que todo funciona. Si te equivocas aquí, te puedes quedar sin `sudo`.
+
 ```
 #%PAM-1.0
 auth      sufficient  pam_rssh.so
@@ -121,7 +123,7 @@ Por defecto `sudo` limpia las variables de entorno, así que `SSH_AUTH_SOCK` des
 
 ### Si usas Debian o Ubuntu
 
-`pam_rssh` no está en los repositorios de Debian ni de Ubuntu, pero no hace falta compilarlo: el proyecto publica paquetes `.deb` en [su página de _releases_](https://github.com/z4yx/pam_rssh/releases). Elige el de tu versión y tu arquitectura:
+`pam_rssh` no está en los repositorios de Debian ni de Ubuntu, pero no hace falta compilarlo: el proyecto publica paquetes `.deb` en [su página de _releases_](https://github.com/z4yx/pam_rssh/releases). Elige el de tu versión y tu arquitectura (también los hay para arm64). Al escribir esto, la última publicada es la 1.2.4, con la etiqueta `v1.2.4-rc1`:
 
 ```bash
 # Debian 13 (amd64)
@@ -131,6 +133,10 @@ sudo apt install ./debian-trixie-amd64-pam-rssh_1.2.4-1_amd64.deb
 # Ubuntu 24.04 (amd64)
 wget https://github.com/z4yx/pam_rssh/releases/download/v1.2.4-rc1/ubuntu-24.04-pam-rssh_1.2.4-1_amd64.deb
 sudo apt install ./ubuntu-24.04-pam-rssh_1.2.4-1_amd64.deb
+
+# Ubuntu 26.04 (amd64)
+wget https://github.com/z4yx/pam_rssh/releases/download/v1.2.4-rc1/ubuntu-26.04-pam-rssh_1.2.4-1_amd64.deb
+sudo apt install ./ubuntu-26.04-pam-rssh_1.2.4-1_amd64.deb
 ```
 
 La configuración de `sshd` y la de `sudoers` son las mismas que en Arch. Cambia `/etc/pam.d/sudo`, por dos motivos: el módulo se llama `libpam_rssh.so` (con `lib` delante) y no existe `system-auth`. No copies mi fichero entero; deja el que tienes y añade solo la línea de `auth` al principio, antes de los `@include`:
@@ -139,8 +145,6 @@ La configuración de `sshd` y la de `sudoers` son las mismas que en Arch. Cambia
 #%PAM-1.0
 auth      sufficient  libpam_rssh.so
 ```
-
-Antes de tocar nada en `/etc/pam.d`, abre otra sesión con `sudo -i` y no la cierres hasta comprobar que todo funciona. Si te equivocas en ese fichero, te puedes quedar sin `sudo`.
 
 Los pasos están probados en contenedores de Debian 13, Ubuntu 24.04 y Ubuntu 26.04, con un agente SSH normal en lugar del de 1Password. En Ubuntu 26.04 funciona tanto con el `sudo` de siempre como con `sudo-rs`.
 
@@ -154,6 +158,8 @@ sudo cp ~/.ssh/authorized_keys /etc/security/sudo_keys/$USER.keys
 sudo chown root:root /etc/security/sudo_keys/$USER.keys
 sudo chmod 644 /etc/security/sudo_keys/$USER.keys
 ```
+
+En `/etc/pam.d/sudo`, **sustituye** la línea de `pam_rssh` por esta. No dejes las dos, porque la anterior seguiría aceptando las claves de tu _home_:
 
 ```
 auth      sufficient  libpam_rssh.so auth_key_file=/etc/security/sudo_keys/${user}.keys
