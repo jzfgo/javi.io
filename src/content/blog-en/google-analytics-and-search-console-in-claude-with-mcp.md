@@ -7,7 +7,7 @@ translationKey: "google-analytics-search-console-mcp"
 hero: "../../assets/blog/google-analytics-search-console-mcp/hero.jpg"
 ---
 
-**TL;DR:** **Google** has MCP servers for **Analytics** and **Search Console**, and you can connect them to **Claude** with your own OAuth client. You can use them to ask about your data, to schedule a weekly report and, from **Claude Code**, to check that data against your website's code. One warning: the **Search Console** one isn't official yet and could disappear at any moment.
+**TL;DR:** **Google** has MCP servers for **Analytics** and **Search Console**, and you can connect them to **Claude** with your own OAuth client. You can use them to ask about your data, to schedule a weekly report and, from **Claude Code**, to check that data against your website's code. One warning: the **Search Console** one isn't official yet and **Google** has confirmed it will take it down.
 
 ---
 
