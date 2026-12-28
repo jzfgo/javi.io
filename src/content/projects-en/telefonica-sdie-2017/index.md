@@ -1,7 +1,7 @@
 ---
 title: "Telefónica SDiE 2017"
 seoTitle: "Telefónica SDiE 2017: data visualization"
-description: "Interactive data visualization single-page application for Fundación Telefónica's annual digital society report."
+description: "Fundación Telefónica’s annual report on digital society in Spain, as a website with interactive charts built with React and Recharts."
 date: 2017-01-01
 type: "professional"
 translationKey: "telefonica-sdie-2017"
@@ -11,14 +11,9 @@ skills:
 hero: ../../../assets/projects/telefonica-sdie-2017/hero.png
 ---
 
-**Telefónica SDiE 2017** was an interactive web application developed for **Fundación Telefónica** to present the data and findings of their annual report on digital society in Spain.
+**Fundación Telefónica** publishes a report every year on digital society in Spain (SDiE). For the 2017 edition they wanted to present the data and the findings on an interactive website, and we built it at **Piensa Diferente**.
 
-As **Frontend Developer** at **Piensa Diferente**, I built an interactive single-page application that brought the report's data to life through charts and visualizations.
-
-## Technologies
-
-- **React** for the single-page application.
-- **Recharts** for data visualization and interactive charts.
+I took care of the frontend: a single-page application, with **React**, where you explore the report's data through interactive charts made with **Recharts**.
 
 ![SDiE 2017 – Small screens](../../../assets/projects/telefonica-sdie-2017/sdie-2017-mobile.png)
 

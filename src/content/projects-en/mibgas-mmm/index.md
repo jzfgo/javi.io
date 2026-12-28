@@ -1,7 +1,7 @@
 ---
 title: "Market Maker Monitoring"
 seoTitle: "Market Maker Monitoring for MIBGAS"
-description: "Internal MIBGAS system to automate regulatory oversight of Market Makers in Spain's organized natural gas market — from market data ingestion to compliance report generation."
+description: "The system MIBGAS uses to monitor the Market Makers in Spain’s gas market. I designed the microservices architecture and implemented the backend."
 date: 2025-12-01
 type: "professional"
 translationKey: "mibgas-mmm"
@@ -21,28 +21,25 @@ skills:
   - "TypeScript"
 ---
 
-**MIBGAS** operates the organized natural gas market in Spain and is subject to official regulation requiring continuous monitoring of Market Makers operating on its platform. **MMM (Market Maker Monitoring)** is the internal system that automates this oversight — from market data ingestion to regulatory compliance report generation.
+**MIBGAS** operates the organized natural gas market in Spain. Regulation requires it to monitor the Market Makers (who commit to offering both buy and sell prices) that work on its platform. **MMM** (Market Maker Monitoring) is the internal system that automates that monitoring: it collects the market data, works out whether each one complies, and generates the reports.
 
-As **Tech Lead / Software Architect**, I designed the microservices architecture, implemented the backend service (BFF), defined gRPC inter-service communication and REST backend-to-frontend communication, and made the key technology decisions for the project. Team of 2–3 engineers over approximately one year.
+I was the **Tech Lead** and software architect, in a team of 2 or 3 people and for about a year. I designed the architecture, made the main technology decisions, and implemented the backend.
 
 ## Architecture
 
-Turborepo monorepo with 6 applications deployed on **Google Cloud Platform**:
+It's a **Turborepo** monorepo, deployed on **Google Cloud**, with six applications:
 
-- **Frontend** (Next.js 15 / React 19): operator interface for market data visualization, manual collection triggers, and report downloads.
-- **Backend BFF** (NestJS / PostgreSQL): REST API with JWT. Single entry point for the frontend — microservices are never exposed directly.
-- **Collection Service** (NestJS / gRPC / SOAP): daily ingestion of order books, offers, and trades from MIBGAS's external SOAP API. Triggered by Cloud Scheduler or manually from the frontend.
-- **Compliance Service** (NestJS / gRPC / stateless): compliance algorithm built from scratch, implementing the official Spanish regulatory standard.
-- **Reporting Service** (NestJS / gRPC / stateless): PDF generation (Puppeteer + Handlebars), Excel (ExcelJS), GCS storage, and email delivery (SendGrid).
-- **Backtesting** (React / Vite / standalone): internal tool to validate compliance algorithm changes by comparing CSV datasets using statistical metrics (MAE, RMSE, MAPE).
+- **Frontend** (**Next.js 15** and **React 19**): where operators look at the market data, start the collection by hand if needed, and download the reports.
+- **Backend** (**NestJS** and **PostgreSQL**): a REST API with JWT that works as a BFF (Backend For Frontend), meaning it's the only way in for the frontend.
+- **Data collection** (**NestJS**): fetches the order books, offers, and trades every day from **MIBGAS**'s SOAP API. **Cloud Scheduler** starts it.
+- **Compliance** (**NestJS**): the algorithm that decides whether the rules are met. We implemented it from scratch from the Spanish regulations.
+- **Reports** (**NestJS**): generates the PDFs (**Puppeteer** and **Handlebars**) and the Excel files (**ExcelJS**), stores them in **Cloud Storage**, and emails them with **SendGrid**.
+- **Backtesting** (**React** and **Vite**): an internal tool to check changes to the algorithm. It compares two CSV datasets and measures how far apart they are (MAE, RMSE, and MAPE).
 
-## Key technical decisions
+## Technical decisions
 
-- **gRPC unary** for all inter-service communication.
-- **BFF pattern**: the frontend never calls microservices directly. Next.js API routes act as a secure proxy, centralizing authentication and authorization.
-- **Stateless Compliance and Reporting services**: no database in these services; all persistence delegated to the Backend BFF's single shared PostgreSQL instance, simplifying deployment and scaling.
-- **Static mutexes** to prevent duplicate concurrent compliance calculations for the same period (single Cloud SQL instance by design).
+- **The microservices aren't exposed.** The frontend only talks to the backend, through **Next.js** API routes, and authentication and permissions are handled in one place. Between services, communication goes over **gRPC**.
+- **Compliance and reports keep no state.** All the persistence is in the backend's database, which makes them simpler to deploy and scale.
+- **Nothing gets calculated twice.** A mutex (a lock) stops two calculations for the same period from running at once.
 
-## Outcome
-
-System in production monitoring ~10 Market Makers, with automated generation of regulatory compliance reports per Spanish regulation.
+The system is in production, monitors around 10 Market Makers, and generates the compliance reports automatically.

@@ -1,7 +1,7 @@
 ---
 title: "javi.io"
 seoTitle: "javi.io: portfolio bilingüe con Astro"
-description: "Portfolio bilingüe construido con Astro 7: blog, historial de proyectos, CV autogenerado con Playwright y algoritmo de decay temporal para curar el listado de skills."
+description: "Mi web personal, en español e inglés y hecha con Astro 7. El CV se genera solo desde el mismo código, con las skills ordenadas por lo recientes que son."
 date: 2026-03-01
 type: "personal"
 repoURL: "https://github.com/jzfgo/javi.io"
@@ -15,24 +15,20 @@ skills:
   - "TypeScript"
 ---
 
-Este sitio. Portfolio, blog, historial laboral y CV en formato de sitio estático completamente versionado.
+Es la web que estás viendo. Aquí tengo el blog, los proyectos, mi historial laboral y el CV, todo en un sitio estático que vive en un repositorio de **GitHub**.
 
-## Arquitectura
+## Dos idiomas
 
-Astro 7 con colecciones de contenido tipadas por Zod: `blog`, `work`, `projects` y `education`, cada una en dos idiomas. El sistema de i18n usa rutas sin prefijo para español (`/blog/`) y prefijo `/en/` para inglés (`/en/blog/`), con `translationKey` para emparejar traducciones en blog y proyectos.
+Está hecha con **Astro 7**. El español va sin prefijo (`/blog/`) y el inglés cuelga de `/en/`. Cada artículo y cada proyecto existen en los dos idiomas, y un campo común, `translationKey`, le dice al selector de idioma cuál es la pareja de cada página. El contenido se valida con **Zod**, así que si me dejo un campo obligatorio, la web no compila.
 
-## Algoritmo de skills
+## El CV se hace solo
 
-El CV incluye una lista curada de skills generada algorítmicamente: cada entrada de trabajo o proyecto declara sus tecnologías y una fecha (última fecha de trabajo en el proyecto). Un algoritmo de decay exponencial con half-life de 3 años acumula un score por skill, filtrando las que no han aparecido en los últimos 5 años y limitando el resultado a las 25 más relevantes.
+El CV sale del mismo código **TypeScript** que pinta la página `/cv`. Un comando, `pnpm generate:cv`, genera el PDF con **Playwright** y el Word con la librería `docx`, en los dos idiomas.
 
-## Generación de CV
-
-`pnpm generate:cv` genera automáticamente `javier-zapata-{lang}-{hash}.pdf` y `.docx` desde el mismo código TypeScript que renderiza `/cv` en la web. PDF vía Playwright (Chromium headless); DOCX vía la librería `docx`.
+La lista de skills tampoco la escribo a mano. Cada trabajo y cada proyecto dicen qué tecnologías usan y de qué fecha son, y un algoritmo les da puntos, que valen la mitad cada tres años. Lo que no he tocado en cinco años desaparece, y de lo que queda salen las 25 primeras.
 
 ## Despliegue
 
-Sitio estático en GitHub Pages via `gh-pages`. CI con GitHub Actions: lint + build en PR, despliegue automático en push a `main`.
+Está en **GitHub Pages**. En cada PR, **GitHub Actions** pasa el lint, el _build_ y los tests, y al llegar a `master` se publica sola.
 
-## Metodología
-
-Construido y mantenido íntegramente con Claude Code.
+Toda la web está hecha con **Claude Code**, y también la mantengo con él.

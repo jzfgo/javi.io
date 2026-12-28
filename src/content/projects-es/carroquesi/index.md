@@ -1,7 +1,7 @@
 ---
-title: "carroquesi"
-seoTitle: "carroquesi: lista de la compra compartida y offline"
-description: "Lista de la compra colaborativa con PWA offline-first, escaneado de tickets con Gemini, búsqueda por código de barras, precios de comunidad (Open Food Facts) y sugerencias algorítmicas de reposición."
+title: "CarroQueSí"
+seoTitle: "CarroQueSí: lista de la compra compartida"
+description: "Lista de la compra compartida que recuerda lo que costó cada cosa y sugiere cuándo reponerla. PWA con React y FastAPI que lee tickets con Gemini."
 date: 2026-03-26
 type: "personal"
 repoURL: "https://github.com/jzfgo/carroquesi"
@@ -38,83 +38,48 @@ skills:
 
 _Juntos compramos mejor_
 
-Varios usuarios comparten listas, marcan artículos como comprados, escanean tickets con IA, buscan
-productos por código de barras y siguen el historial de precios por producto y tienda. Un algoritmo
-propio predice cuándo toca reponer cada artículo en función del intervalo mediano de compra del
-usuario.
+**CarroQueSí** es una lista de la compra para compartir. Uno añade cosas desde casa, otro las va marcando en el súper, y los dos ven lo mismo en cuestión de segundos.
 
-## Stack
+Además, la lista tiene memoria. Sabe qué se compra en casa, cada cuánto y a qué precio, y con eso sugiere lo que toca reponer. Los precios salen de los tickets: les haces una foto, **Gemini** los lee y tú revisas el resultado antes de guardarlo.
 
-| Capa          | Tecnología                                           |
-| ------------- | ---------------------------------------------------- |
-| Frontend      | React 19 · TypeScript · Vite 8                       |
-| Backend       | Python 3.13 · FastAPI · SQLModel                     |
-| Base de datos | PostgreSQL (producción) · SQLite (tests y local)     |
-| Auth / IA     | Firebase Auth · Gemini 3.5 Flash via Firebase AI SDK |
-| Despliegue    | Firebase Hosting · Google Cloud Run · Docker         |
+La vara de medir es que alguien de la familia que no sepa nada de tecnología pueda usarla sin que nadie se la explique. Si una función solo la iba a usar yo, se queda fuera.
 
-## Arquitectura
+## Qué hace
 
-```
-carroquesi/
-├── frontend/   # React + TypeScript (Vite) → Firebase Hosting
-└── backend/    # Python + FastAPI + PostgreSQL → Cloud Run
-```
+- **Entrada rápida.** Puedes escribir "leche" y ya está, o afinar con `+cantidad`, `#marca`, `@tienda` y `|EAN`. También lee códigos de barras, y saca los datos del producto de **Open Food Facts**.
+- **Reconoce las marcas blancas.** Si escribes "Hacendado", ya sabe que es de Mercadona. Conoce 63 marcas propias de 13 cadenas.
+- **Avisa de lo que toca reponer.** A partir de la tercera compra de un producto, calcula cada cuánto lo compras (la mediana de los intervalos). Lo sugiere cuando ha pasado entre 0,9 y 1,5 veces ese tiempo. Es una cuenta sencilla, aquí no hay IA.
+- **Lee tickets.** El backend empareja cada línea con un producto de la lista. Primero busca los nombres que ya se han confirmado en otros tickets de esa tienda, y si no encuentra ninguno, busca el más parecido (_fuzzy matching_).
+- **Notificaciones** cuando alguien añade algo o empieza a comprar, aunque tengas la app cerrada.
 
-- **Auth e IA:** Firebase gestiona el inicio de sesión con Google y el escaneado de tickets
-  (Gemini 3.5 Flash via Firebase AI SDK + App Check reCAPTCHA v3). El frontend envía un Firebase
-  ID token; el backend lo valida con el Firebase Admin SDK. La API key nunca está expuesta en el
-  bundle — App Check emite tokens de corta duración.
-- **Datos:** Todo el CRUD pasa por el backend FastAPI. Sin Firestore.
-- **Sincronización:** Short-polling — `GET /lists/{id}/updated-at` cada 5 s; recarga la lista
-  completa solo si el timestamp cambió. Pausado automáticamente mientras la pestaña está oculta.
-- **Offline-first:** Cola de escritura en IndexedDB que se drena al recuperar conexión, resolviendo
-  tempId → ID real para operaciones encadenadas (añadir un artículo sin conexión y actualizarlo
-  antes de sincronizar funciona correctamente).
-- **Feature flags:** Sistema propio de flags por usuario en PostgreSQL. Se gestionan por CLI, se
-  evalúan en el backend y se sincronizan al cliente al iniciar sesión, sin redespliegue.
+## Cómo está hecha
 
-## Funcionalidades
+| Capa          | Tecnología                                  |
+| ------------- | ------------------------------------------- |
+| Frontend      | React 19, TypeScript y Vite 8 (PWA)         |
+| Backend       | Python 3.14, FastAPI y SQLModel             |
+| Base de datos | PostgreSQL en Neon (SQLite en local y tests) |
+| Login         | Firebase Auth, con cuenta de Google         |
+| IA            | Gemini en Vertex AI                         |
+| Despliegue    | Firebase Hosting y Cloud Run                |
 
-- **Entrada en lenguaje natural:** Mini-DSL con sigils — `+cantidad #marca @tienda |EAN` — con
-  soporte de literales entre comillas para nombres compuestos.
-- **Inferencia de marca blanca:** ~50 marcas propias españolas (Hacendado, Milbona, Bosque
-  Verde…) mapeadas a su supermercado; se sugiere la tienda automáticamente al escribir la marca.
-- **Historial de precios normalizado:** Los precios se normalizan a €/kg cuando hay unidades SI
-  compatibles, permitiendo comparar registros de formatos distintos en el mismo gráfico.
-- **Sugerencias de reposición:** Algoritmo SQL que calcula la ventana `[0,9 × mediana, 1,5 ×
-mediana]` del intervalo de compra y solo sugiere artículos dentro de ese rango. Sin ML externo.
-- **Escaneado de tickets:** Gemini extrae tienda, fecha, total y líneas (clasificación
-  UNIT/KILOGRAM/MULTI). El resultado pasa por un pipeline de dos fases — lookup exacto en mapeos
-  aprendidos de confirmaciones previas, luego fuzzy matching — antes de aplicar precios en bloque.
-- **Precios de comunidad:** Integración con Open Food Facts y Open Prices API. Caché en PostgreSQL
-  con TTL de 7 días y negative cache para no relanzar peticiones fallidas.
+El frontend y el backend viven en el mismo repo. Dentro de la app, **Firebase** solo se encarga del login y de las notificaciones; todos los datos pasan por la API de **FastAPI** y se guardan en **PostgreSQL**.
 
-## Prácticas de ingeniería
+## Decisiones, y alguna marcha atrás
 
-**ADRs:** Cinco Architecture Decision Records en `docs/decisions/` con alternativas evaluadas y
-trade-offs aceptados: estrategia de sync, split Firebase-auth/Postgres-data, elección de SQLModel,
-integración de IA client-side con App Check y feature flags propios.
+Las decisiones importantes las dejo por escrito en [ADR](https://github.com/jzfgo/carroquesi/tree/main/docs/decisions) (_Architecture Decision Records_), con las alternativas que descarté y lo que cuesta cada una. Ya son 27. Estas son las que más han marcado el proyecto:
 
-**CI/CD:** GitHub Actions con jobs paralelos en PR (typecheck + lint en frontend, pytest en
-backend). Despliegues automáticos path-filtered al hacer push a `main`: `frontend/**` despliega a
-Firebase Hosting, `backend/**` construye la imagen Docker y la despliega en Cloud Run via Artifact
-Registry.
+- **Preguntar cada 5 segundos, en vez de usar WebSockets.** La app pregunta si la lista ha cambiado, y solo la descarga si la respuesta es que sí. Enterarte cinco segundos tarde de que alguien ha cogido la leche no es un problema, y así **Cloud Run** puede apagarse cuando nadie la usa.
+- **Sin conexión, solo se puede leer.** Al principio los cambios se guardaban en una cola y se enviaban al recuperar la señal. Aquello provocaba errores reales, porque los cambios se reenviaban en mal orden, así que la quité. Ahora la lista se sigue viendo, y la app te dice claramente que no puede guardar. Eso sí, ya no puedes tachar cosas en un súper sin cobertura.
+- **Gemini se llama desde el backend.** Antes lo llamaba el navegador, con el SDK de **Firebase**. Lo moví para tener toda la IA en un mismo sitio, y volví a pasar 20 tickets guardados para comprobar que leía lo mismo. Solo cambió la fecha de uno, y eso lo corrige el servidor.
+- **_Feature flags_ propios.** Son una tabla en **PostgreSQL** que activa funciones usuario a usuario, sin volver a desplegar. La lectura de tickets, por ejemplo, viene apagada por defecto, y también pide consentimiento.
 
-**Tests:** Backend con pytest sobre SQLite in-memory (`StaticPool`) — sin Postgres ni Firebase
-emulator en CI. ~2.900 líneas cubriendo todos los routers, el algoritmo de sugerencias, el
-pipeline de fuzzy matching, la gestión de feature flags y el bypass de auth para desarrollo local.
+## Tests y despliegue
 
-**Developer experience:** `overmind` para arrancar ambos servidores, `just` como task runner,
-`DEV_AUTH_BYPASS` para evitar Firebase en local, script de seed con 3 usuarios + 4 listas + 128
-artículos con historial de precios en 6 tiendas.
+En cada PR, **GitHub Actions** pasa los tipos, el lint y los tests del frontend y del backend. Los del backend corren sobre **SQLite** en memoria, así que no hay que levantar nada. Los _end-to-end_, con **Playwright**, se ejecutan en mi máquina antes de cada push que pueda afectarles: en CI tardaban seis minutos y medio y nadie los esperaba, y aquí tardan unos 90 segundos.
 
-## Despliegue
+Lo que entra en `develop` va a staging, y lo que entra en `main`, a producción.
 
-| Capa     | Destino                   |
-| -------- | ------------------------- |
-| Frontend | Firebase Hosting          |
-| Backend  | Google Cloud Run (Docker) |
+## Probarla
 
-> Alpha cerrada — los usuarios pueden solicitar acceso a través de la lista de espera; cada
-> miembro puede invitar hasta a otras 5 personas.
+De momento el acceso es limitado. Puedes apuntarte a la lista de espera en [carroquesi.web.app](https://carroquesi.web.app/), o entrar si alguien te invita a su lista (caben cinco personas en cada una). El código está en [GitHub](https://github.com/jzfgo/carroquesi), con licencia AGPL v3.

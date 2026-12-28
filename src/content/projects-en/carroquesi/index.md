@@ -1,7 +1,7 @@
 ---
-title: "carroquesi"
-seoTitle: "carroquesi: shared, offline-first shopping list"
-description: "Collaborative grocery shopping PWA with offline-first write queue, Gemini-powered receipt scanning, barcode lookup, community prices via Open Food Facts, and algorithmic restocking suggestions."
+title: "CarroQueSí"
+seoTitle: "CarroQueSí: a shared grocery list"
+description: "A shared grocery list that remembers what each thing cost and suggests when to buy it again. A React and FastAPI PWA that reads receipts with Gemini."
 date: 2026-03-26
 type: "personal"
 repoURL: "https://github.com/jzfgo/carroquesi"
@@ -38,80 +38,50 @@ skills:
 
 _Together we shop better_
 
-Multiple users share lists, mark items as purchased, scan receipts with AI, look up products by
-barcode, and track per-item price history across stores. A built-in algorithm predicts when each
-item needs restocking based on the user's median purchase interval.
+**CarroQueSí** is a grocery list made for sharing. One person adds things from home, another ticks them off at the supermarket, and both see the same list within seconds.
 
-## Stack
+The list also has a memory. It knows what gets bought at home, how often, and at what price, and it uses that to suggest what's due again. The prices come from the receipts: you take a photo, **Gemini** reads it, and you review the result before saving it.
 
-| Layer      | Technology                                           |
-| ---------- | ---------------------------------------------------- |
-| Frontend   | React 19 · TypeScript · Vite 8                       |
-| Backend    | Python 3.13 · FastAPI · SQLModel                     |
-| Database   | PostgreSQL (production) · SQLite (tests & local)     |
-| Auth / AI  | Firebase Auth · Gemini 3.5 Flash via Firebase AI SDK |
-| Deployment | Firebase Hosting · Google Cloud Run · Docker         |
+The yardstick is that someone in the family who knows nothing about technology can use it without anyone explaining it. If a feature was only going to be used by me, it stays out.
 
-## Architecture
+The name is a Spanish pun on _carro_ (shopping cart), and the interface is in Spanish.
 
-```
-carroquesi/
-├── frontend/   # React + TypeScript (Vite) → Firebase Hosting
-└── backend/    # Python + FastAPI + PostgreSQL → Cloud Run
-```
+## What it does
 
-- **Auth & AI:** Firebase handles Google Sign-In and receipt scanning (Gemini 3.5 Flash via
-  Firebase AI SDK + App Check reCAPTCHA v3). The frontend sends a Firebase ID token; the backend
-  validates it via the Firebase Admin SDK. The API key is never exposed in the bundle — App Check
-  issues short-lived tokens instead.
-- **Data:** All CRUD goes through the FastAPI backend. No Firestore.
-- **Real-time sync:** Short-polling — `GET /lists/{id}/updated-at` every 5 s; re-fetches items
-  only when the timestamp changes. Paused automatically while the tab is hidden.
-- **Offline-first:** An IndexedDB write queue drains on reconnect, resolving tempId → real server
-  ID for chained operations (adding an item offline then updating it before sync works correctly).
-- **Feature flags:** A custom per-user flag system stored in PostgreSQL. Flags are toggled via
-  CLI, evaluated server-side, and synced to the client at login — no redeploy needed.
+- **Quick entry.** You can type "leche" (milk) and be done, or be more precise with `+quantity`, `#brand`, `@store`, and `|EAN`. It also reads barcodes, and gets the product data from **Open Food Facts**.
+- **It recognises own brands.** If you type "Hacendado", it already knows it's from Mercadona. It knows 63 own brands from 13 Spanish supermarket chains.
+- **It tells you what's due again.** From the third purchase of a product, it works out how often you buy it (the median of the intervals). It suggests it when between 0.9 and 1.5 times that interval has gone by. It's simple maths, there's no AI here.
+- **It reads receipts.** The backend matches each line to a product on the list. First it looks for names already confirmed on other receipts from that store, and if it finds none, it looks for the closest one (fuzzy matching).
+- **Notifications** when someone adds something or starts shopping, even if you have the app closed.
 
-## Features
+## How it's built
 
-- **Natural language input:** Mini-DSL with sigils — `+quantity #brand @store |EAN` — with
-  quoted-literal support for compound names.
-- **Own-brand inference:** ~50 Spanish private-label brands (Hacendado, Milbona, Bosque
-  Verde…) mapped to their parent supermarket; the store is suggested automatically when the
-  brand is typed.
-- **Normalised price history:** Prices are normalised to €/kg when SI quantities are available,
-  enabling cross-format comparison in the same chart.
-- **Restocking suggestions:** A SQL algorithm computes the window `[0.9 × median, 1.5 × median]`
-  of each item's purchase interval and only surfaces items currently in range. No external ML.
-- **Receipt scanning:** Gemini extracts store, date, total, and line items (UNIT/KILOGRAM/MULTI
-  classification). The result passes through a two-phase pipeline — exact lookup against learned
-  store × product-name mappings, then fuzzy matching — before bulk-applying prices.
-- **Community prices:** Integration with Open Food Facts and the Open Prices API. Cached in
-  PostgreSQL with a 7-day TTL and negative caching to avoid redundant failed lookups.
+| Layer      | Technology                                       |
+| ---------- | ------------------------------------------------ |
+| Frontend   | React 19, TypeScript, and Vite 8 (PWA)           |
+| Backend    | Python 3.14, FastAPI, and SQLModel               |
+| Database   | PostgreSQL on Neon (SQLite locally and in tests) |
+| Login      | Firebase Auth, with a Google account             |
+| AI         | Gemini on Vertex AI                              |
+| Deployment | Firebase Hosting and Cloud Run                   |
 
-## Engineering practices
+The frontend and the backend live in the same repo. Inside the app, **Firebase** only handles login and notifications; all the data goes through the **FastAPI** API and is stored in **PostgreSQL**.
 
-**ADRs:** Five Architecture Decision Records in `docs/decisions/` covering key decisions with
-evaluated alternatives and accepted trade-offs: sync strategy, Firebase-auth/Postgres-data split,
-SQLModel choice, client-side AI integration with App Check, and custom feature flags.
+## Decisions, and a few U-turns
 
-**CI/CD:** GitHub Actions with parallel PR jobs (typecheck + lint for frontend, pytest for
-backend). Path-filtered automatic deploys on push to `main`: `frontend/**` deploys to Firebase
-Hosting, `backend/**` builds the Docker image and deploys to Cloud Run via Artifact Registry.
+I write down the important decisions as [ADRs](https://github.com/jzfgo/carroquesi/tree/main/docs/decisions) (Architecture Decision Records), with the alternatives I discarded and what each one costs. There are 27 so far. These are the ones that have shaped the project the most:
 
-**Tests:** Backend pytest runs on SQLite in-memory (`StaticPool`) — no Postgres or Firebase
-emulator needed in CI. ~2,900 lines covering all routers, the suggestions algorithm, the
-fuzzy-matching pipeline, feature flag management, and the local dev auth bypass.
+- **Asking every 5 seconds, instead of using WebSockets.** The app asks whether the list has changed, and only downloads it if the answer is yes. Finding out five seconds late that someone has picked up the milk isn't a problem, and this way **Cloud Run** can shut down when nobody's using it.
+- **Offline, you can only read.** At first, changes were kept in a queue and sent when the signal came back. That caused real bugs, because changes were replayed in the wrong order, so I removed it. Now you can still see the list, and the app tells you clearly that it can't save. The catch is that you can't tick things off in a supermarket with no signal any more.
+- **Gemini is called from the backend.** Before, the browser called it, with the **Firebase** SDK. I moved it to have all the AI in one place, and I ran 20 saved receipts through it again to check that it read the same. Only the date on one of them changed, and the server corrects that.
+- **My own feature flags.** They're a table in **PostgreSQL** that turns features on user by user, without redeploying. Receipt reading, for example, is off by default, and it also asks for consent.
 
-**Developer experience:** `overmind` to start both servers, `just` as the task runner,
-`DEV_AUTH_BYPASS` to skip Firebase locally, and a seed script with 3 users, 4 lists, 128 items
-and price history across 6 stores.
+## Tests and deployment
 
-## Deployment
+On every PR, **GitHub Actions** runs the type checks, the lint, and the tests for the frontend and the backend. The backend ones run on in-memory **SQLite**, so there's nothing to start up. The end-to-end ones, with **Playwright**, run on my machine before every push that could affect them: in CI they took six and a half minutes and nobody waited for them, and here they take about 90 seconds.
 
-| Layer    | Target                    |
-| -------- | ------------------------- |
-| Frontend | Firebase Hosting          |
-| Backend  | Google Cloud Run (Docker) |
+Whatever goes into `develop` goes to staging, and whatever goes into `main`, to production.
 
-> Closed alpha — users can request access via the waitlist; each member can invite up to 5 others.
+## Trying it
+
+Access is limited for now. You can join the waitlist at [carroquesi.web.app](https://carroquesi.web.app/), or get in if someone invites you to their list (each one has room for five people). The code is on [GitHub](https://github.com/jzfgo/carroquesi), under the AGPL v3 licence.

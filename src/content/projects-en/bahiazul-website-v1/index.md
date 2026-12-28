@@ -1,7 +1,7 @@
 ---
 title: "Bahiazul Website (v1)"
 seoTitle: "Bahiazul Resort’s first website, in PHP"
-description: "First version of Bahiazul Resort's website — a full-stack PHP platform with custom UI design built as the company's primary online presence and booking platform."
+description: "Bahiazul Resort’s first website, bookings included. I designed it and programmed it from scratch with PHP, CodeIgniter, and jQuery."
 date: 2014-01-01
 type: "professional"
 translationKey: "bahiazul-website-v1"
@@ -14,19 +14,8 @@ skills:
 hero: ../../../assets/projects/bahiazul-website-v1/hero.jpg
 ---
 
-The first version of the **Bahiazul Resort** website was developed as the company's primary digital presence and main booking platform.
+This was the first version of the **Bahiazul Resort** website, and also its booking platform. I made it from scratch, both the design and the code.
 
-As **Full Stack Developer** and **UI Designer**, I was responsible for both the design and the technical implementation of the platform from the ground up.
+I designed the visual identity and the interface with **Sketch**, with the idea of showing off the resort's surroundings and facilities.
 
-## Design
-
-Designed the visual identity and user interface of the website using **Sketch**, with a focus on showcasing the resort's unique environment and facilities.
-
-## Development
-
-Built the platform using a traditional server-side stack:
-
-- **PHP** with **CodeIgniter** as the web framework.
-- **jQuery** for frontend interactivity.
-
-This website was later replaced by a modernized [v2](/en/projects/bahiazul-website/) built with Next.js and TypeScript.
+I programmed it in **PHP** with **CodeIgniter**, and with **jQuery** on the frontend. Years later we replaced it with [version 2](/en/projects/bahiazul-website/), which is built with **Next.js** and **TypeScript**.

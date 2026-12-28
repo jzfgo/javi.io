@@ -1,7 +1,7 @@
 ---
 title: "Email Marketing Bahiazul"
 seoTitle: "Email marketing para Bahiazul Resort"
-description: "Serie de campañas de email marketing segmentadas para impulsar las reservas post-pandemia de Bahiazul Resort, usando segmentación, A/B testing y automatización."
+description: "Campañas de email para que los huéspedes volvieran a Bahiazul Resort tras la pandemia, con segmentación, tests A/B y contenido dinámico."
 date: 2020-01-01
 type: "professional"
 translationKey: "bahiazul-email-marketing"
@@ -14,20 +14,16 @@ skills:
   - "Email Templates"
 ---
 
-Durante mi etapa en **Bahiazul Resort**, lideré una serie de **campañas de email marketing** segmentadas con el objetivo de atraer huéspedes de vuelta al resort tras las disrupciones causadas por la pandemia de COVID-19.
+Con la pandemia, los huéspedes dejaron de venir a **Bahiazul Resort**. Para que volvieran preparamos una serie de campañas de email, y yo, como consultor tecnológico, llevé la estrategia técnica, la configuración y la optimización.
 
-Como **Consultor Tecnológico**, fui responsable de la estrategia técnica, la configuración y la optimización de las campañas.
+Las enviamos con **Campaign Monitor**, y esto es lo que hicimos:
 
-## Enfoque
+- **Tests A/B** para ver qué asuntos y qué mensajes funcionaban mejor. En uno de ellos comparamos una versión clara con fotos de día y otra oscura con fotos de noche.
+- **Segmentación y contenido dinámico**, para que cada perfil de huésped recibiera lo que le interesaba. Había bloques, por ejemplo, que solo veían los suscriptores que estaban en España.
+- **Automatizaciones** para enviar los seguimientos en su momento.
+- **Una plantilla modular**, que se podía reutilizar de una campaña a otra.
 
-- **A/B Testing** para identificar los mensajes y asuntos más efectivos.
-- **Segmentación** y **Contenido Dinámico** para adaptar los mensajes a diferentes perfiles de huéspedes.
-- Flujos de **Automatización** para enviar seguimientos personalizados en el momento oportuno.
-- **Analítica** para medir el rendimiento de las campañas e iterar sobre los resultados.
-
-## Herramientas
-
-- **Campaign Monitor** para el envío y la gestión de las campañas.
+Después de cada envío mirábamos los datos, y con eso ajustábamos el siguiente.
 
 ![Test A/B – Versión modo claro con fotos de día](../../../assets/projects/bahiazul-email-marketing/news-1-light.png)
 

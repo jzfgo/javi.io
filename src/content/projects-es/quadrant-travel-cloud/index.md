@@ -1,7 +1,7 @@
 ---
 title: "Quadrant Travel Cloud"
 seoTitle: "Quadrant Travel Cloud: gestión de viajes"
-description: "Plataforma de gestión de viajes que simplifica las reservas, la gestión de gastos y el cumplimiento de políticas."
+description: "Plataforma para gestionar viajes, gastos y políticas de empresa. Entré como desarrollador frontend y acabé con un papel de liderazgo, entre 40 personas."
 date: 2023-07-01
 type: "professional"
 translationKey: "quadrant-travel-cloud"
@@ -18,21 +18,15 @@ skills:
 hero: ../../../assets/projects/quadrant-travel-cloud/hero.webp
 ---
 
-**Quadrant Travel Cloud** es una plataforma integral de gestión de viajes que simplifica la reserva de viajes, la gestión de gastos y el cumplimiento de políticas, al tiempo que ofrece sólidos informes y análisis para optimizar el gasto y mejorar la eficiencia.
+**Quadrant Travel Cloud** es una plataforma para gestionar viajes: las reservas, los gastos y el cumplimiento de las políticas de viaje, con informes para controlar en qué se va el dinero.
 
-Mi participación en el proyecto duró 9 meses e involucró a un equipo de aproximadamente 40 personas. Inicialmente me uní como **Desarrollador Frontend** y pasé a desempeñar un papel de liderazgo frontend, colaborando estrechamente con el **Manager de Ingeniería Frontend** y los líderes de las tribus.
+Estuve 9 meses en el proyecto, en un equipo de unas 40 personas. Entré como desarrollador frontend y acabé con un papel de liderazgo, trabajando codo con codo con el responsable de ingeniería frontend y con los líderes de las tribus (grupos de equipos).
 
-## Contribuciones Clave
+## Lo que aporté
 
-- **Estandarización de APIs:** Identifiqué inconsistencias en las APIs entregadas por la tribu de backend y lideré una iniciativa para estandarizar las definiciones de API utilizando la especificación **API Blueprint**. Trabajé estrechamente con los ingenieros de backend para asegurar su cumplimiento.
-- **Cliente Tipo-Seguro:** Desarrollé un cliente API isomorphic y con tipos seguros aprovechando `class-transformer` y `class-validator` para parsear y validar peticiones y respuestas de API tanto en el lado del cliente como dentro del middleware del servidor de Next.js.
-- **Creación de Squad Fundacional:** Detecté que componentes críticos y transversales no estaban asignados a ningún equipo específico. Lideré la creación de un nuevo squad multifuncional enfocado exclusivamente en desarrollar estas piezas fundamentales.
-- **Validación de Diseño:** Representé a la tribu frontend en las revisiones de diseño, validando la viabilidad del diseño frente a nuestro **Sistema de Diseño** y biblioteca de componentes.
+- **Orden en las APIs.** Las que nos llegaban de la tribu de backend eran inconsistentes. Lideré una iniciativa para definirlas todas con **API Blueprint**, y trabajé con los ingenieros de backend para que se cumpliera.
+- **Un cliente de API con tipos.** Valida las peticiones y las respuestas con `class-transformer` y `class-validator`, y funciona igual en el navegador que en el servidor de **Next.js**.
+- **Un equipo nuevo.** Me di cuenta de que había componentes críticos, de los que usa todo el mundo, que no eran de nadie. Lideré la creación de un _squad_ multidisciplinar dedicado solo a ellos.
+- **Revisión de los diseños.** Representaba a la tribu de frontend en las revisiones, para comprobar que lo que se proponía era viable con nuestro sistema de diseño y nuestra biblioteca de componentes.
 
-## Tecnologías
-
-- **Next.js** y **React** para la plataforma web.
-- **React Query** para la gestión del estado del servidor.
-- **Tailwind CSS** para maquetación y estilos.
-- **Jest** y **Testing Library** para las suites de pruebas.
-- **TypeScript** para la seguridad de tipos en toda la aplicación.
+La plataforma está hecha con **Next.js**, **React** y **TypeScript**, con **React Query** para los datos del servidor, **Tailwind CSS** para los estilos y **Jest** y **Testing Library** para los tests.

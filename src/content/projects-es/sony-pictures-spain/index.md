@@ -1,7 +1,7 @@
 ---
 title: "Sony Pictures Spain"
 seoTitle: "Web de Sony Pictures España: migración a AWS"
-description: "Web oficial en España de Sony Pictures Entertainment — migración de infraestructura de GCP a AWS, y mantenimiento y entrega continua de funcionalidades."
+description: "La web de Sony Pictures en España. Me incorporé para desbloquear su migración de Google Cloud a AWS, que estaba parada por la base de datos."
 date: 2023-01-01
 type: "professional"
 translationKey: "sony-pictures-spain"
@@ -18,20 +18,16 @@ demoURL: "https://sonypictures.es/"
 hero: ../../../assets/projects/sony-pictures-spain/hero.webp
 ---
 
-**Sony Pictures Spain** es el sitio web oficial de **Sony Pictures Entertainment** en España, con información sobre películas, series y contenido de entretenimiento.
+La web oficial de **Sony Pictures** en España, con información sobre sus películas y series, tenía que pasar de la infraestructura de **Interacso** en **Google Cloud** a la de **Sony** en **AWS**. A finales de 2023 la migración estaba bloqueada, y me incorporé como **Tech Lead** para sacarla adelante.
 
-Como **Tech Lead** en **Interacso**, me incorporé al proyecto a finales de 2023 para desbloquear la migración de la plataforma desde la infraestructura de Interacso en **Google Cloud Platform** a la de Sony en **Amazon Web Services**.
+## El problema era la base de datos
 
-El obstáculo era la base de datos: el proyecto usaba **SQLite** y AWS exigía un motor compatible con RDS, para lo cual se eligió **PostgreSQL**. El equipo había agotado las herramientas nativas de migración de Strapi y me pidió buscar alternativas.
+El proyecto usaba **SQLite**, y en **AWS** hacía falta un motor compatible con RDS. Se eligió **PostgreSQL**, pero el equipo ya había probado todas las herramientas de migración de **Strapi** (el CMS) sin éxito, y me pidieron que buscara otra salida.
 
-Tras analizar el problema y buscar soluciones, encontré [pgloader](https://pgloader.io/), una herramienta open source para migración a PostgreSQL. Implementé un script en su DSL que cubría la conversión de tipos (`datetime→timestamp` con normalización de epoch, `integer→serial`, `json→jsonb`), la regeneración de secuencias, índices y claves foráneas, y la limpieza posterior. La migración resultó transparente: Strapi continuó operando sin ningún cambio desde el punto de vista del CMS.
+Buscando encontré [pgloader](https://pgloader.io/), una herramienta _open source_ para migrar bases de datos a **PostgreSQL**. Escribí un script que convertía los tipos (`datetime` a `timestamp`, `integer` a `serial` y `json` a `jsonb`), regeneraba las secuencias, los índices y las claves foráneas, y hacía limpieza al terminar. Funcionó, y **Strapi** siguió trabajando como si nada hubiera cambiado.
 
-Tras la migración, asumí el mantenimiento y la evolución continua del sitio, colaborando con el PM y el desarrollador frontend para entregar nuevas funcionalidades y correcciones.
+## Después de la migración
 
-## Tecnologías
+Me quedé a cargo del mantenimiento y de la evolución de la web, junto al PM y al desarrollador frontend.
 
-- **Next.js** y **React** para el frontend.
-- **Strapi** como headless CMS.
-- **PostgreSQL** como base de datos.
-- **Tailwind CSS** para los estilos.
-- **TypeScript** en todo el stack.
+Está hecha con **Next.js**, **React** y **TypeScript**, con **Tailwind CSS** para los estilos, **Strapi** como CMS y **PostgreSQL** como base de datos.
