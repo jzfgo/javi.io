@@ -54,14 +54,14 @@ La vara de medir es que alguien de la familia que no sepa nada de tecnología pu
 
 ## Cómo está hecha
 
-| Capa          | Tecnología                                  |
-| ------------- | ------------------------------------------- |
-| Frontend      | React 19, TypeScript y Vite 8 (PWA)         |
-| Backend       | Python 3.14, FastAPI y SQLModel             |
+| Capa          | Tecnología                                   |
+| ------------- | -------------------------------------------- |
+| Frontend      | React 19, TypeScript y Vite 8 (PWA)          |
+| Backend       | Python 3.14, FastAPI y SQLModel              |
 | Base de datos | PostgreSQL en Neon (SQLite en local y tests) |
-| Login         | Firebase Auth, con cuenta de Google         |
-| IA            | Gemini en Vertex AI                         |
-| Despliegue    | Firebase Hosting y Cloud Run                |
+| Login         | Firebase Auth, con cuenta de Google          |
+| IA            | Gemini en Vertex AI                          |
+| Despliegue    | Firebase Hosting y Cloud Run                 |
 
 El frontend y el backend viven en el mismo repo. Dentro de la app, **Firebase** solo se encarga del login y de las notificaciones; todos los datos pasan por la API de **FastAPI** y se guardan en **PostgreSQL**.
 
