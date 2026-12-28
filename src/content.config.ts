@@ -32,6 +32,8 @@ const blogSchema = ({ image }: SchemaContext) =>
     updatedDate: z.coerce.date().optional(),
     // Only used to pick related posts; not rendered.
     tags: z.array(z.string()).optional(),
+    // Highlighted on the homepage; if several are set, the most recent wins.
+    featured: z.boolean().optional(),
     draft: z.boolean().optional(),
     translationKey: z.string().optional(),
     hero: image().optional(),
