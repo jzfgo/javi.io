@@ -95,6 +95,8 @@ StreamLocalBindUnlink yes
 
 `sshd` keeps the first value it finds, so another file in `sshd_config.d` can override this one. Check the result with `sudo sshd -T | grep -i passwordauthentication`, which should say `no`. If it says `yes`, look for that line in the other files in `sshd_config.d` (on Ubuntu it's often in `50-cloud-init.conf`) and change or remove it.
 
+Once it says `no`, reload the service with `sudo systemctl reload sshd` (`ssh` on Debian and Ubuntu). `sshd -T` reads the files, not the running service, so the old settings stay active until you do.
+
 ### `/etc/pam.d/sudo`
 
 Before touching this file, open a second session with `sudo -i` and keep it open until you've checked that everything works. A mistake here can leave you without `sudo`.
