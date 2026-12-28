@@ -6,6 +6,7 @@
 //   og:locale:alternate, og:url === canonical, valid og:image in dist/, and name="twitter:*"
 //   with zero property="twitter:*" tags
 // - Homepages (/ and /en/) emit Person (sameAs from SOCIALS) and WebSite JSON-LD
+// - Homepages highlight the same featured post in both languages, without repeating it
 // - Blog posts emit og:type="article", article:published_time, and BlogPosting JSON-LD
 // - Projects emit SoftwareSourceCode (when repoURL exists) or CreativeWork JSON-LD
 // - 404.html emits noindex and omits canonical/hreflang
@@ -647,6 +648,32 @@ try {
       latestEditorialLastmod,
       "sitemap-index.xml <lastmod> must match latest editorial date"
     );
+  });
+
+  await step("homepages highlight the same featured post and do not repeat it", async () => {
+    const featuredKeys = [];
+    for (const [file, collection, prefix] of [
+      ["index.html", "blog-es", "/blog/"],
+      ["en/index.html", "blog-en", "/en/blog/"],
+    ]) {
+      const [expected] = Array.from(readPublishedCollection(collection))
+        .filter(([, data]) => data.featured)
+        .sort(([, a], [, b]) => new Date(b.date) - new Date(a.date));
+      // Without a key the ES/EN comparison below would pass as undefined === undefined.
+      assert.ok(!expected || expected[1].translationKey, `${collection}/${expected?.[0]}: featured post needs a translationKey`);
+      featuredKeys.push(expected?.[1].translationKey);
+      await page.setContent(readFileSync(join(DIST_DIR, file), "utf8"), { waitUntil: "domcontentloaded" });
+      const hrefsOf = (selector) =>
+        page.locator(selector).evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+      const expectedHrefs = expected ? [`${prefix}${expected[0]}/`] : [];
+      assert.deepEqual(await hrefsOf("[data-featured-post] a"), expectedHrefs, `${file}: featured post mismatch`);
+      // Only catches a repeat while the featured post is recent enough for "latest posts".
+      const allHrefs = await hrefsOf("main a");
+      for (const href of expectedHrefs) {
+        assert.equal(allHrefs.filter((h) => h === href).length, 1, `${file}: ${href} must be linked once`);
+      }
+    }
+    assert.equal(featuredKeys[0], featuredKeys[1], "featured post must be the same in ES and EN");
   });
 } finally {
   await browser?.close();

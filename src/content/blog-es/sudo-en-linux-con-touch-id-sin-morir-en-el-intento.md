@@ -4,6 +4,7 @@ description: "Autoriza sudo en un servidor Linux remoto con la huella de tu Mac,
 date: 2026-05-01
 tags: ["linux", "ssh", "tooling"]
 translationKey: "sudo-touch-id"
+featured: true
 hero: "../../assets/blog/sudo-touch-id/0a0a3aa8-69a7-43f9-8dbb-df2ab9e4c8c5.png"
 ---
 
