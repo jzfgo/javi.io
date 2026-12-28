@@ -93,7 +93,7 @@ StreamLocalBindUnlink yes
 - `StreamLocalBindUnlink yes`: removes stale Unix sockets on reconnect; prevents failures when a previous session didn't close cleanly
 - `PasswordAuthentication no` and `KbdInteractiveAuthentication no`: together they stop anyone logging in over SSH with a password; if you're using keys only, this is good security practice. Before applying them, check that you can log in with your key
 
-`sshd` keeps the first value it finds, so another file in `sshd_config.d` can override this one. Check the result with `sudo sshd -T | grep -i passwordauthentication`, which should say `no`.
+`sshd` keeps the first value it finds, so another file in `sshd_config.d` can override this one. Check the result with `sudo sshd -T | grep -i passwordauthentication`, which should say `no`. If it says `yes`, look for that line in the other files in `sshd_config.d` (on Ubuntu it's often in `50-cloud-init.conf`) and change or remove it.
 
 ### `/etc/pam.d/sudo`
 

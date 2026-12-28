@@ -91,9 +91,9 @@ StreamLocalBindUnlink yes
 
 - `AllowAgentForwarding yes`: imprescindible para que el servidor acepte el agente reenviado
 - `StreamLocalBindUnlink yes`: elimina sockets Unix obsoletos al reconectar; evita fallos si la sesión anterior no cerró limpiamente
-- `PasswordAuthentication no` y `KbdInteractiveAuthentication no`: juntas impiden entrar por SSH con contraseña; si usas sólo claves, es buena práctica de seguridad. Antes de aplicarlas, comprueba que puedes entrar con tu clave
+- `PasswordAuthentication no` y `KbdInteractiveAuthentication no`: juntas impiden entrar por SSH con contraseña; si usas solo claves, es buena práctica de seguridad. Antes de aplicarlas, comprueba que puedes entrar con tu clave
 
-`sshd` se queda con el primer valor que encuentra, así que otro fichero de `sshd_config.d` puede ganarle a este. Comprueba el resultado con `sudo sshd -T | grep -i passwordauthentication`, que tiene que decir `no`.
+`sshd` se queda con el primer valor que encuentra, así que otro fichero de `sshd_config.d` puede ganarle a este. Comprueba el resultado con `sudo sshd -T | grep -i passwordauthentication`, que tiene que decir `no`. Si dice `yes`, busca esa línea en los demás ficheros de `sshd_config.d` (en Ubuntu suele estar en `50-cloud-init.conf`) y cámbiala o quítala.
 
 ### `/etc/pam.d/sudo`
 
