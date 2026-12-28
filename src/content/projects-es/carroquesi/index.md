@@ -5,7 +5,7 @@ description: "Lista de la compra compartida que recuerda lo que costó cada cosa
 date: 2026-03-26
 type: "personal"
 repoURL: "https://github.com/jzfgo/carroquesi"
-demoURL: "https://carroquesi.web.app/"
+demoURL: "https://app.carroquesi.es/"
 translationKey: "carroquesi"
 skills:
   - "Architectural Decision Records (ADR)"
@@ -82,4 +82,4 @@ Lo que entra en `develop` va a staging, y lo que entra en `main`, a producción.
 
 ## Probarla
 
-De momento el acceso es limitado. Puedes apuntarte a la lista de espera en [carroquesi.web.app](https://carroquesi.web.app/), o entrar si alguien te invita a su lista (caben cinco personas en cada una). El código está en [GitHub](https://github.com/jzfgo/carroquesi), con licencia AGPL v3.
+De momento el acceso es limitado. Puedes apuntarte a la lista de espera en [app.carroquesi.es](https://app.carroquesi.es/), o entrar si alguien te invita a su lista (caben cinco personas en cada una). El código está en [GitHub](https://github.com/jzfgo/carroquesi), con licencia AGPL v3.

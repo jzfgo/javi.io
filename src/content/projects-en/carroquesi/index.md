@@ -5,7 +5,7 @@ description: "A shared grocery list that remembers what each thing cost and sugg
 date: 2026-03-26
 type: "personal"
 repoURL: "https://github.com/jzfgo/carroquesi"
-demoURL: "https://carroquesi.web.app/"
+demoURL: "https://app.carroquesi.es/"
 translationKey: "carroquesi"
 skills:
   - "Architectural Decision Records (ADR)"
@@ -84,4 +84,4 @@ Whatever goes into `develop` goes to staging, and whatever goes into `main`, to 
 
 ## Trying it
 
-Access is limited for now. You can join the waitlist at [carroquesi.web.app](https://carroquesi.web.app/), or get in if someone invites you to their list (each one has room for five people). The code is on [GitHub](https://github.com/jzfgo/carroquesi), under the AGPL v3 licence.
+Access is limited for now. You can join the waitlist at [app.carroquesi.es](https://app.carroquesi.es/), or get in if someone invites you to their list (each one has room for five people). The code is on [GitHub](https://github.com/jzfgo/carroquesi), under the AGPL v3 licence.
