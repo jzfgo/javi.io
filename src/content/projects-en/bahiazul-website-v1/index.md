@@ -2,7 +2,7 @@
 title: "Bahiazul Website (v1)"
 seoTitle: "Bahiazul Resort’s first website, in PHP"
 description: "Bahiazul Resort’s first website, bookings included. I designed it and programmed it from scratch with PHP, CodeIgniter, and jQuery."
-date: 2014-01-01
+date: 2013-01-01
 type: "professional"
 translationKey: "bahiazul-website-v1"
 skills:

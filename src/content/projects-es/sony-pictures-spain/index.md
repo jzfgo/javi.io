@@ -2,7 +2,7 @@
 title: "Sony Pictures Spain"
 seoTitle: "Web de Sony Pictures España: migración a AWS"
 description: "La web de Sony Pictures en España. Me incorporé para desbloquear su migración de Google Cloud a AWS, que estaba parada por la base de datos."
-date: 2023-01-01
+date: 2023-11-02
 type: "professional"
 translationKey: "sony-pictures-spain"
 skills:

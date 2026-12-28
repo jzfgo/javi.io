@@ -2,7 +2,7 @@
 title: "Bahiazul Website (v1)"
 seoTitle: "Primera web de Bahiazul Resort en PHP"
 description: "La primera web de Bahiazul Resort, con reservas incluidas. La diseñé y la programé desde cero con PHP, CodeIgniter y jQuery."
-date: 2014-01-01
+date: 2013-01-01
 type: "professional"
 translationKey: "bahiazul-website-v1"
 skills:

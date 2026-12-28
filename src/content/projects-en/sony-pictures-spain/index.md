@@ -2,7 +2,7 @@
 title: "Sony Pictures Spain"
 seoTitle: "Sony Pictures Spain website: migration to AWS"
 description: "The Sony Pictures website in Spain. I joined to unblock its migration from Google Cloud to AWS, which was stuck because of the database."
-date: 2023-01-01
+date: 2023-11-02
 type: "professional"
 translationKey: "sony-pictures-spain"
 skills:
