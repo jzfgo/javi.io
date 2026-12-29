@@ -7,7 +7,7 @@ translationKey: "google-analytics-search-console-mcp"
 hero: "../../assets/blog/google-analytics-search-console-mcp/hero.jpg"
 ---
 
-**TL;DR:** **Google** has MCP servers for **Analytics** and **Search Console**, and you can connect them to **Claude** with your own OAuth client. You can use them to ask about your data, to schedule a weekly report and, from **Claude Code**, to check that data against your website's code. One warning: the **Search Console** one isn't official yet and **Google** has confirmed it will take it down.
+**TL;DR:** **Google** has MCP servers for **Analytics** and **Search Console**, and you can connect them to **Claude** with your own OAuth client. You can use them to ask about your data, to schedule a weekly report and, from **Claude Code**, to check that data against your website's code. One warning: the **Search Console** one isn't official yet and **Google** has confirmed it will take it down, so enjoy it while it lasts.
 
 ---
 
@@ -27,7 +27,7 @@ Every tool they offer today is declared read-only: the agent can query your data
 
 ### **Before you get attached**
 
-John Mueller, from **Google**, said of the **Search Console** one that "it's not an official MCP server yet" and [has confirmed that it will be taken down](https://www.seroundtable.com/google-search-console-mcp-going-away-42854.html). For anything permanent he recommends the normal API.
+John Mueller, from **Google**, said of the **Search Console** one that "it's not an official MCP server yet" and [has confirmed that it will be taken down](https://www.seroundtable.com/google-search-console-mcp-going-away-42854.html). For anything permanent he recommends the normal API. So its days are numbered. But it's free to connect and it only reads, so I'd squeeze everything I can out of it while it's still standing.
 
 For **Analytics**, the documented option is a different one: [`analytics-mcp`](https://developers.google.com/analytics/devguides/MCP), a server also made by **Google** that you run on your own computer. If you depend on this data for work, start there. I'm using the hosted ones: there's nothing to install and, if they stop working one day, this website carries on as usual.
 
@@ -80,7 +80,7 @@ I use them as **Claude** connectors. These last two routes come from each tool's
 
 ## The weekly report
 
-This is the first thing I'm going to set up. **Claude** has [scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) on every paid plan; they run in the cloud and can use your connectors. You describe the task in a conversation, say how often it should run, and confirm it. This is my starting point:
+This is the first thing I'm going to set up. **Claude** has [scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) on every paid plan; they run in the cloud and can use your connectors. You describe the task in a conversation, say how often it should run, and confirm it. When the **Search Console** server is taken down, that part of the report will stop working. This is my starting point:
 
 ```txt
 Every Monday at 9:00, prepare a report on javi.io for me.

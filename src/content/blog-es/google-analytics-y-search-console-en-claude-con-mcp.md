@@ -7,7 +7,7 @@ translationKey: "google-analytics-search-console-mcp"
 hero: "../../assets/blog/google-analytics-search-console-mcp/hero.jpg"
 ---
 
-**TL;DR:** **Google** tiene servidores MCP para **Analytics** y **Search Console**, y se pueden conectar a **Claude** con un cliente OAuth propio. Sirven para preguntar por tus datos, para programar un informe semanal y, desde **Claude Code**, para cruzarlos con el código de tu web. Eso sí: el de **Search Console** no es oficial todavía y **Google** ha confirmado que lo retirará.
+**TL;DR:** **Google** tiene servidores MCP para **Analytics** y **Search Console**, y se pueden conectar a **Claude** con un cliente OAuth propio. Sirven para preguntar por tus datos, para programar un informe semanal y, desde **Claude Code**, para cruzarlos con el código de tu web. Eso sí: el de **Search Console** no es oficial todavía y **Google** ha confirmado que lo retirará, así que aprovéchalo mientras dure.
 
 ---
 
@@ -27,7 +27,7 @@ Todas las herramientas que ofrecen hoy se declaran de solo lectura: el agente pu
 
 ### **Antes de que te encariñes**
 
-John Mueller, de **Google**, ha dicho del de **Search Console** que «no es un servidor MCP oficial todavía» y [ha confirmado que lo retirarán](https://www.seroundtable.com/google-search-console-mcp-going-away-42854.html). Para algo permanente recomienda la API de siempre.
+John Mueller, de **Google**, ha dicho del de **Search Console** que «no es un servidor MCP oficial todavía» y [ha confirmado que lo retirarán](https://www.seroundtable.com/google-search-console-mcp-going-away-42854.html). Para algo permanente recomienda la API de siempre. Vamos, que tiene los días contados. Pero conectarlo es gratis y solo lee, así que yo lo exprimiría mientras siga en pie.
 
 En **Analytics** la opción documentada es otra: [`analytics-mcp`](https://developers.google.com/analytics/devguides/MCP), un servidor también de **Google** que ejecutas en tu ordenador. Si dependes de estos datos para trabajar, empieza por ahí. Yo estoy usando los alojados: no hay que instalar nada y, si un día dejan de funcionar, esta web sigue igual.
 
@@ -80,7 +80,7 @@ Yo los uso como conectores de **Claude**. Estas dos últimas vías salen de la d
 
 ## El informe semanal
 
-Es lo primero que voy a montar. **Claude** tiene [tareas programadas](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) en todos los planes de pago, se ejecutan en la nube y pueden usar tus conectores. Le describes la tarea en una conversación, le dices cada cuánto y la confirmas. Este es mi punto de partida:
+Es lo primero que voy a montar. **Claude** tiene [tareas programadas](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) en todos los planes de pago, se ejecutan en la nube y pueden usar tus conectores. Le describes la tarea en una conversación, le dices cada cuánto y la confirmas. Cuando retiren el servidor de **Search Console**, esa parte del informe dejará de funcionar. Este es mi punto de partida:
 
 ```txt
 Todos los lunes a las 9:00, prepárame un informe de javi.io.
