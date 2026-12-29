@@ -80,7 +80,7 @@ Yo los uso como conectores de **Claude**. Estas dos últimas vías salen de la d
 
 ## El informe semanal
 
-Es lo primero que voy a montar. **Claude** tiene [tareas programadas](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) en todos los planes de pago, se ejecutan en la nube y pueden usar tus conectores. Le describes la tarea en una conversación, le dices cada cuánto y la confirmas. Cuando retiren el servidor de **Search Console**, esa parte del informe dejará de funcionar. Este es mi punto de partida:
+Es lo primero que voy a montar. **Claude** tiene [tareas programadas](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) en todos los planes de pago, se ejecutan en la nube y pueden usar tus conectores. Le describes la tarea en una conversación, le dices cada cuánto y la confirmas. La parte de **Search Console** dejará de funcionar cuando retiren el servidor. Este es mi punto de partida:
 
 ```txt
 Todos los lunes a las 9:00, prepárame un informe de javi.io.

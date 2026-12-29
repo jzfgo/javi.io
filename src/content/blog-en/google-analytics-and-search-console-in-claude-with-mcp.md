@@ -80,7 +80,7 @@ I use them as **Claude** connectors. These last two routes come from each tool's
 
 ## The weekly report
 
-This is the first thing I'm going to set up. **Claude** has [scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) on every paid plan; they run in the cloud and can use your connectors. You describe the task in a conversation, say how often it should run, and confirm it. When the **Search Console** server is taken down, that part of the report will stop working. This is my starting point:
+This is the first thing I'm going to set up. **Claude** has [scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) on every paid plan; they run in the cloud and can use your connectors. You describe the task in a conversation, say how often it should run, and confirm it. The **Search Console** part will stop working when the server is taken down. This is my starting point:
 
 ```txt
 Every Monday at 9:00, prepare a report on javi.io for me.
